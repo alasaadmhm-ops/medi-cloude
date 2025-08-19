@@ -22,7 +22,7 @@ const documentFieldConfigs = [
   {
     name: 'url',
     label: 'Document URL',
-    type: 'url' as const,
+    type: 'text' as const,
     placeholder: 'Enter document URL',
     required: true,
   },

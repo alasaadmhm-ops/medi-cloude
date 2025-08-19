@@ -111,7 +111,7 @@ export default function UpdateAppointmentDialog({
                                 <Label htmlFor="clinic">Clinic *</Label>
                                 <ClinicSelect
                                     value={formData.clinic_id?.toString() || ''}
-                                    onChange={(value) => handleFieldChange('clinic_id', parseInt(value))}
+                                    onChange={(value) => handleFieldChange('clinic_id', value)}
                                     className='w-full'
                                 />
                             </div>

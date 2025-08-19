@@ -26,7 +26,7 @@ const surgeryFieldConfigs = [
     rows: 3,
     required: true,
   },
-] as const
+]
 
 export default function SurgeriesPage() {
   return (
