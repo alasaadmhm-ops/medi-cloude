@@ -28,7 +28,7 @@ const FlexScheduleGrid = React.memo(function FlexScheduleGrid({
         groupList.forEach(item => {
             grouped[item.id] = appointments.filter(appointment => groupBy === 'clinics' ? appointment.clinicId === item.id : appointment.doctorId === item.id);
         });
-        
+
         return grouped;
     }, [appointments, groupList]);
 

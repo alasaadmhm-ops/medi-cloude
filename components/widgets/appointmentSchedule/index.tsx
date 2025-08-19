@@ -3,13 +3,13 @@
 import React, { useState, useCallback, useEffect, useMemo } from 'react';
 import { TabsList, TabsTrigger, Tabs, TabsContent } from '@/components/ui/tabs';
 import { AppointmentScheduleProps, CreateAppointmentDialogState, Appointment } from './types';
-import { dummyClinics, dummyDoctors } from './constants';
 import FlexScheduleGrid from './FlexScheduleGrid';
 import CreateAppointmentDialog from './CreateAppointmentDialog';
 import UpdateAppointmentDialog from './UpdateAppointmentDialog';
 import { appointmentsRepository, clinicsRepository, doctorsRepository } from '@/lib/repositories';
 import { AppointmentApiResponse, CreateAppointmentData } from '@/types/appointments';
 import { LoaderIcon } from 'lucide-react';
+import moment from '@/lib/moment'
 
 type AppointmentItem = {
     id: number;
@@ -74,8 +74,8 @@ function AppointmentSchedule({
             id: apiAppointment.id.toString(),
             clinicId: apiAppointment.clinic_id,
             doctorId: apiAppointment.doctor_id,
-            startTime: apiAppointment.start_time,
-            endTime: apiAppointment.end_time,
+            startTime: moment(apiAppointment.start_time).format('HH:mm'),
+            endTime: moment(apiAppointment.end_time).format('HH:mm'),
             title: apiAppointment.reason,
             patientName: `${apiAppointment.patient.first_name} ${apiAppointment.patient.last_name}`
         };
@@ -108,14 +108,13 @@ function AppointmentSchedule({
         loadData();
     }, []);
 
-    // Load appointments for a specific date
     const loadAppointments = useCallback(async (date: Date) => {
         try {
-            // Format date as YYYY-MM-DD for the API
             const year = date.getFullYear();
             const month = String(date.getMonth() + 1).padStart(2, '0');
             const day = String(date.getDate()).padStart(2, '0');
             const dateString = `${year}-${month}-${day}`;
+            
 
             setIsLoading(true);
 
