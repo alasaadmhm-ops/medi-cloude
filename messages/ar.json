@@ -1,0 +1,51 @@
+{
+    "sidebar": {
+        "dashboard": "الرئيسية",
+        "dashboard_description": "نظرة عامة على الرئيسية",
+        "patients": "المرضى",
+        "patients_description": "إدارة وعرض سجلات المرضى",
+        "appointments": "المواعيد",
+        "appointments_description": "إدارة وعرض المواعيد",
+        "calendar": "التقويم",
+        "calendar_description": "عرض وإدارة التقويم",
+        "materials": "المواد",
+        "materials_description": "الوصول وإدارة المواد",
+        "laser": "Laser",
+        "laser_description": "إدارة العلاجات الليزرية والسجلات",
+        "skin_care": "العناية بالبشرة",
+        "skin_care_description": "تتبع وإدارة الخدمات المخصصة للعناية بالبشرة",
+        "rooms": "الغرف",
+        "rooms_description": "عرض وتعيين الغرف",
+        "offers": "العروض",
+        "offers_description": "إنشاء وإدارة العروض الخاصة",
+        "payments": "المدفوعات",
+        "payments_description": "عرض ومعالجة المدفوعات",
+        "whatsapp": "واتساب",
+        "whatsapp_description": "التواصل مع المرضى عبر واتساب",
+        "reports": "التقارير",
+        "reports_description": "إنشاء وعرض التقارير",
+        "admins": "المديرين",
+        "admins_description": "إدارة مستخدمي النظام والصلاحيات",
+        "settings": "الإعدادات",
+        "settings_description": "إعدادات الرئيسية",
+        "data": "البيانات",
+        "data_description": "إدارة البيانات",
+        "doctors": "الأطباء",
+        "doctors_description": "إدارة الأطباء"
+    },
+    "appointmentSchedule": {
+        "create_appointment_on": "إنشاء موعد في {date}",
+        "create_a_new_appointment": "إنشاء موعد جديد",
+        "add": "إضافة"
+    },
+    "common": {
+        "close": "إغلاق",
+        "cancel": "إلغاء",
+        "save": "حفظ",
+        "delete": "حذف",
+        "edit": "تعديل",
+        "view": "عرض",
+        "add": "إضافة",
+        "search": "بحث"
+    }
+}

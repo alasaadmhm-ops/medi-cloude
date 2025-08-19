@@ -1,0 +1,70 @@
+{
+    "sidebar": {
+        "dashboard": "Dashboard",
+        "dashboard_description": "Overview of the dashboard",
+        "patients": "Patients",
+        "patients_description": "Manage and view patient records",
+        "appointments": "Appointments",
+        "appointments_description": "Schedule and review appointments",
+        "calendar": "Calendar",
+        "calendar_description": "View and manage your calendar",
+        "materials": "Materials",
+        "materials_description": "Access and organize materials",
+        "laser": "Laser",
+        "laser_description": "Manage laser treatments and records",
+        "skin_care": "Skin Care",
+        "skin_care_description": "Track and manage skin care services",
+        "rooms": "Rooms",
+        "rooms_description": "View and assign rooms",
+        "offers": "Offers",
+        "offers_description": "Create and manage special offers",
+        "payments": "Payments",
+        "payments_description": "View and process payments",
+        "whatsapp": "Whatsapp",
+        "whatsapp_description": "Communicate with patients via Whatsapp",
+        "reports": "Reports",
+        "reports_description": "Generate and view reports",
+        "admins": "Admins",
+        "admins_description": "Manage admin users and permissions",
+        "settings": "Settings",
+        "settings_description": "Configure dashboard settings",
+        "data": "Data",
+        "data_description": "Manage data",
+        "doctors": "Doctors",
+        "doctors_description": "Manage doctors"
+    },
+    "appointmentSchedule": {
+        "create_appointment": "Create a new appointment",
+        "create_a_new_appointment": "Create a new appointment",
+        "add": "Add"
+    },
+    "crud": {
+        "title": "Data Management",
+        "description": "Manage your data with create, read, update, and delete operations",
+        "create_new": "Create New",
+        "create_item": "Create Item",
+        "edit_item": "Edit Item",
+        "delete_confirmation": "Are you sure?",
+        "delete_description": "This action cannot be undone. This will permanently delete the item."
+    },
+    "common": {
+        "actions": "Actions",
+        "cancel": "Cancel",
+        "close": "Close",
+        "create": "Create",
+        "update": "Update",
+        "delete": "Delete",
+        "edit": "Edit",
+        "save": "Save",
+        "saving": "Saving...",
+        "loading": "Loading...",
+        "no_results": "No results found"
+    },
+    "pagination": {
+        "showing": "Showing",
+        "of": "of",
+        "results": "results",
+        "previous": "Previous",
+        "next": "Next"
+    }
+}

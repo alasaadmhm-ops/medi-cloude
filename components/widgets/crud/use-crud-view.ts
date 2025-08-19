@@ -1,0 +1,160 @@
+import { CrudRepository } from "@/lib/repositories/crud.repository";
+import { Entity } from "@/types";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+interface PaginationState {
+  page: number;
+  perPage: number;
+  total: number;
+}
+
+interface UseCrudViewProps {
+  repository: CrudRepository;
+  hasPagination: boolean;
+  hasSearch?: boolean;
+}
+
+export default function useCrudView({
+  repository,
+  hasPagination,
+  hasSearch = false,
+}: UseCrudViewProps) {
+  const [data, setData] = useState<Entity<any>[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [paginationState, setPaginationState] = useState<PaginationState>({
+    page: 1,
+    perPage: 10,
+    total: 0,
+  });
+
+  // Use refs to track current values and avoid stale closures
+  const repositoryRef = useRef(repository);
+  const hasPaginationRef = useRef(hasPagination);
+  const hasSearchRef = useRef(hasSearch);
+  const paginationRef = useRef(paginationState);
+  const searchQueryRef = useRef(searchQuery);
+
+  // Update refs when props/state change
+  repositoryRef.current = repository;
+  hasPaginationRef.current = hasPagination;
+  hasSearchRef.current = hasSearch;
+  paginationRef.current = paginationState;
+  searchQueryRef.current = searchQuery;
+
+  // Single stable fetch function that uses refs
+  const fetchData = useCallback(
+    async (page?: number, perPage?: number, query?: string) => {
+      setLoading(true);
+
+      try {
+        const currentPage = page ?? paginationRef.current.page;
+        const currentPerPage = perPage ?? paginationRef.current.perPage;
+        const currentQuery = query !== undefined ? query : searchQueryRef.current;
+
+        // Use search endpoint if search is enabled and query exists
+        if (hasSearchRef.current && currentQuery) {
+          const params = {
+            pagination: hasPaginationRef.current
+              ? { page: currentPage, perPage: currentPerPage }
+              : null,
+            filters: {},
+            sort: {},
+          };
+
+          const result = await repositoryRef.current.search(currentQuery, params);
+          setData(result.data);
+          setPaginationState({
+            page: currentPage,
+            perPage: currentPerPage,
+            total: result.total,
+          });
+        } else {
+          // Use regular findMany for non-search or empty query
+          const params = {
+            filters: {},
+            sort: {},
+            pagination: hasPaginationRef.current
+              ? { page: currentPage, perPage: currentPerPage }
+              : null,
+          };
+
+          const result = await repositoryRef.current.findMany(params);
+
+          if (Array.isArray(result)) {
+            setData(result);
+          } else {
+            setData(result.data);
+            setPaginationState({
+              page: currentPage,
+              perPage: currentPerPage,
+              total: result.total,
+            });
+          }
+        }
+      } catch (error) {
+        console.error("Error fetching data:", error);
+        setData([]);
+      } finally {
+        setLoading(false);
+      }
+    },
+    []
+  ); // No dependencies - completely stable
+
+  const goToPage = useCallback(
+    (page: number) => {
+      fetchData(page);
+    },
+    [fetchData]
+  );
+
+  const deleteItem = useCallback(
+    async (id: number) => {
+      setLoading(true);
+      try {
+        await repositoryRef.current.delete(id);
+        await fetchData();
+      } catch (error) {
+        console.error("Error deleting item:", error);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [fetchData]
+  );
+
+  const refreshData = useCallback(() => {
+    fetchData();
+  }, [fetchData]);
+
+  const performSearch = useCallback((query: string) => {
+    setSearchQuery(query);
+    // Reset to page 1 when searching and fetch with new query
+    fetchData(1, paginationRef.current.perPage, query);
+  }, [fetchData]);
+
+  const clearSearch = useCallback(() => {
+    setSearchQuery('');
+    // Reset to page 1 and fetch without query
+    fetchData(1, paginationRef.current.perPage, '');
+  }, [fetchData]);
+
+  
+  useEffect(() => {
+    fetchData();
+  }, []); 
+
+  return {
+    data,
+    loading,
+    searchQuery,
+    paginationState,
+    setPaginationState,
+    goToPage,
+    deleteItem,
+    refreshData,
+    performSearch,
+    clearSearch,
+  };
+}

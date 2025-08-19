@@ -1,0 +1,35 @@
+'use client'
+
+import { type ReactNode, createContext, useRef, useContext, useEffect } from 'react'
+import { useStore } from 'zustand'
+import { type AuthStore, type AuthStoreApi, createAuthStore, defaultAuthState, initAuthState } from '@/lib/stores/auth.store'
+import { AuthState } from '@/types/auth'
+import { useRouter } from 'next/router'
+
+const AuthStoreContext = createContext<AuthStoreApi | undefined>(undefined)
+
+export interface AuthProviderProps {
+  children: ReactNode
+  initialState: AuthState
+}
+
+export const AuthProvider = ({ children, initialState }: AuthProviderProps) => {
+  const storeRef = useRef<AuthStoreApi | null>(null)
+  if (storeRef.current === null) {
+    storeRef.current = createAuthStore(initialState)
+  }
+
+  return (
+    <AuthStoreContext.Provider value={storeRef.current}>
+      {children}
+    </AuthStoreContext.Provider>
+  )
+}
+
+export const useAuthStore = <T,>(selector: (store: AuthStore) => T): T => {
+  const authStoreContext = useContext(AuthStoreContext)
+  if (!authStoreContext) {
+    throw new Error('useAuthStore must be used within AuthProvider')
+  }
+  return useStore(authStoreContext, selector)
+}

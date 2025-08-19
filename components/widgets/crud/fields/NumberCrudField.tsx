@@ -1,0 +1,41 @@
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
+import { Input } from '@/components/ui/input'
+import { Control } from 'react-hook-form'
+
+interface NumberCrudFieldProps {
+  control: Control<any>
+  name: string
+  label: string
+  placeholder?: string
+  min?: number
+  max?: number
+  required?: boolean
+}
+
+export function NumberCrudField({ control, name, label, placeholder, min, max, required }: NumberCrudFieldProps) {
+  return (
+    <FormField
+      control={control}
+      name={name}
+      render={({ field }) => (
+        <FormItem>
+          <FormLabel>
+            {label}
+            {required && <span className="text-destructive ml-1">*</span>}
+          </FormLabel>
+          <FormControl>
+            <Input
+              type="number"
+              placeholder={placeholder}
+              min={min}
+              max={max}
+              {...field}
+              onChange={e => field.onChange(Number(e.target.value))}
+            />
+          </FormControl>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  )
+}

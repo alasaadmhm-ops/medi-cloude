@@ -1,0 +1,5 @@
+export { AuthRepository, authRepository } from './auth.repository'
+export { CrudRepository } from './crud.repository'
+export { AppointmentsRepository, appointmentsRepository } from './appointments.repository'
+export { ClinicsRepository, clinicsRepository } from './clinics.repository'
+export { DoctorsRepository, doctorsRepository } from './doctors.repository'

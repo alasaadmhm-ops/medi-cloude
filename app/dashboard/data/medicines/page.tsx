@@ -1,0 +1,57 @@
+'use client'
+
+import React from 'react'
+import CRUD from '@/components/widgets/crud'
+import * as yup from 'yup'
+
+const medicineSchema = yup.object({
+  name: yup.string().required('Name is required'),
+  brand: yup.string().required('Brand is required'),
+  description: yup.string().required('Description is required'),
+  strength: yup.number().required('Strength is required').positive('Strength must be positive'),
+})
+
+const medicineFieldConfigs = [
+  {
+    name: 'name',
+    label: 'Medicine Name',
+    type: 'text' as const,
+    placeholder: 'Enter medicine name',
+    required: true,
+  },
+  {
+    name: 'brand',
+    label: 'Brand',
+    type: 'text' as const,
+    placeholder: 'Enter brand name',
+    required: true,
+  },
+  {
+    name: 'description',
+    label: 'Description',
+    type: 'textarea' as const,
+    placeholder: 'Enter medicine description',
+    rows: 3,
+    required: true,
+  },
+  {
+    name: 'strength',
+    label: 'Strength',
+    type: 'number' as const,
+    placeholder: 'Enter strength',
+    required: true,
+  },
+]
+
+export default function MedicinesPage() {
+  return (
+    <CRUD
+      resourceEndpoint="backoffice/medicines"
+      schema={medicineSchema}
+      fieldConfigs={medicineFieldConfigs}
+      title="Medicines Management"
+      createButtonText="Add New Medicine"
+      hasPagination={true}
+    />
+  )
+}

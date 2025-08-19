@@ -1,0 +1,246 @@
+import React, { useState, useRef, useMemo, useCallback, useEffect } from 'react';
+import { cn } from '@/lib/utils';
+import { Plus } from 'lucide-react';
+import { Appointment } from './types';
+import { timeSlots } from './constants';
+import { useSelection } from './SelectionContext';
+
+const ScheduleCell = React.memo(function ScheduleCell({
+    rowIndex,
+    isSelected,
+    onMouseDown,
+    onMouseEnter,
+    hasAppointment
+}: {
+    rowIndex: number;
+    isSelected: boolean;
+    onMouseDown: (rowIndex: number) => void;
+    onMouseEnter: (rowIndex: number) => void;
+    hasAppointment: boolean;
+}) {
+    const handleMouseDown = useCallback(() => {
+        onMouseDown(rowIndex);
+    }, [onMouseDown, rowIndex]);
+
+    const handleMouseEnter = useCallback(() => {
+        onMouseEnter(rowIndex);
+    }, [onMouseEnter, rowIndex]);
+
+    return (
+        <div
+            className={cn(
+                'h-12 px-3 py-3 cursor-pointer relative flex items-center justify-center transition-colors select-none',
+                isSelected && 'bg-muted/80',
+                !hasAppointment && 'hover:bg-muted/50'
+            )}
+            onMouseDown={handleMouseDown}
+            onMouseEnter={handleMouseEnter}
+        >
+            {!hasAppointment && <Plus className='w-4 h-4 text-muted-foreground opacity-40' />}
+        </div>
+    );
+});
+
+const AppointmentBlock = React.memo(function AppointmentBlock({
+    appointment,
+    startRow,
+    duration,
+    isSelected,
+    onClick
+}: {
+    appointment: Appointment;
+    startRow: number;
+    duration: number;
+    isSelected: boolean;
+    onClick?: (appointment: Appointment) => void;
+}) {
+    const height = duration * 48;
+    const top = startRow * 48;
+
+    const handleClick = useCallback((e: React.MouseEvent) => {
+        e.stopPropagation();
+        console.log('AppointmentBlock clicked:', appointment);
+        onClick?.(appointment);
+    }, [onClick, appointment]);
+
+    return (
+        <div
+            className={cn(
+                'absolute z-10 left-1 right-1 rounded-lg px-3 py-2 flex flex-col justify-center transition-all duration-200 cursor-pointer',
+                'bg-primary/30 border border-primary hover:bg-primary/40',
+                isSelected && 'ring-2 ring-primary bg-primary/35'
+            )}
+            style={{
+                top: `${top + 2}px`,
+                height: `${height - 4}px`
+            }}
+            onClick={handleClick}
+        >
+            <div className="text-xs text-left truncate">
+                <div className="font-medium text-foreground mb-0.5 leading-tight">
+                    {appointment.title || 'Appointment'}
+                </div>
+                {appointment.patientName && (
+                    <div className="text-muted-foreground leading-tight">
+                        {appointment.patientName}
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+});
+
+const ScheduleColumn = React.memo(function ScheduleColumn({
+    columnId,
+    title,
+    appointments,
+    onAppointmentClick
+}: {
+    columnId: number;
+    title: string;
+    appointments: Appointment[];
+    onAppointmentClick?: (appointment: Appointment) => void;
+}) {
+    const { selectionState, setSelectionState, onSelectionComplete } = useSelection();
+    const [isDragging, setIsDragging] = useState(false);
+    const dragStartRef = useRef<number>(-1);
+
+    // Create appointment data for this column
+    const appointmentData = useMemo(() => {
+        const occupiedSlots = new Set<number>();
+        const appointmentBlocks: Array<{
+            appointment: Appointment;
+            startRow: number;
+            duration: number;
+        }> = [];
+
+        appointments.forEach(appointment => {
+            const startIndex = timeSlots.findIndex(slot => slot === appointment.startTime);
+            const endIndex = timeSlots.findIndex(slot => slot === appointment.endTime);
+            
+            if (startIndex !== -1 && endIndex !== -1) {
+                const duration = endIndex - startIndex;
+                appointmentBlocks.push({
+                    appointment,
+                    startRow: startIndex,
+                    duration
+                });
+
+                // Mark all slots as occupied
+                for (let i = startIndex; i < endIndex; i++) {
+                    occupiedSlots.add(i);
+                }
+            }
+        });
+
+        return { occupiedSlots, appointmentBlocks };
+    }, [appointments]);
+
+    const isAppointmentSelected = useCallback((startRow: number, duration: number): boolean => {
+        if (!selectionState || selectionState.columnId !== columnId) return false;
+        
+        const selectionStart = Math.min(selectionState.startRow, selectionState.endRow);
+        const selectionEnd = Math.max(selectionState.startRow, selectionState.endRow);
+        const appointmentEnd = startRow + duration - 1;
+
+        return !(appointmentEnd < selectionStart || startRow > selectionEnd);
+    }, [selectionState, columnId]);
+
+    const handleMouseDown = useCallback((rowIndex: number) => {
+        setIsDragging(true);
+        dragStartRef.current = rowIndex;
+        setSelectionState({
+            columnId,
+            startRow: rowIndex,
+            endRow: rowIndex,
+            isSelecting: true
+        });
+    }, [columnId, setSelectionState]);
+
+    const handleMouseEnter = useCallback((rowIndex: number) => {
+        if (isDragging && dragStartRef.current !== -1) {
+            setSelectionState({
+                columnId,
+                startRow: dragStartRef.current,
+                endRow: rowIndex,
+                isSelecting: true
+            });
+        }
+    }, [isDragging, columnId, setSelectionState]);
+
+    const handleMouseUp = useCallback(() => {
+        if (isDragging && selectionState && selectionState.columnId === columnId) {
+            const startRow = Math.min(selectionState.startRow, selectionState.endRow);
+            const endRow = Math.max(selectionState.startRow, selectionState.endRow);
+            
+            let hasAppointments = false;
+            for (let i = startRow; i <= endRow; i++) {
+                if (appointmentData.occupiedSlots.has(i)) {
+                    hasAppointments = true;
+                    break;
+                }
+            }
+            
+            if (!hasAppointments) {
+                const startTime = timeSlots[startRow];
+                const endTime = timeSlots[endRow + 1] || timeSlots[timeSlots.length - 1];
+                onSelectionComplete(columnId, startTime, endTime);
+            }
+        }
+        
+        setIsDragging(false);
+        dragStartRef.current = -1;
+        setSelectionState(null);
+    }, [isDragging, selectionState, columnId, onSelectionComplete, setSelectionState, appointmentData.occupiedSlots]);
+
+    useEffect(() => {
+        if (isDragging) {
+            document.addEventListener('mouseup', handleMouseUp);
+            return () => document.removeEventListener('mouseup', handleMouseUp);
+        }
+    }, [isDragging, handleMouseUp]);
+
+    const isCellSelected = useCallback((rowIndex: number): boolean => {
+        if (!selectionState || selectionState.columnId !== columnId) return false;
+        
+        const minRow = Math.min(selectionState.startRow, selectionState.endRow);
+        const maxRow = Math.max(selectionState.startRow, selectionState.endRow);
+        
+        return rowIndex >= minRow && rowIndex <= maxRow;
+    }, [selectionState, columnId]);
+
+    return (
+        <div className="flex-1 min-w-32 border-e last:border-e-0">
+            <div className="h-10 px-2 font-medium text-start text-foreground border-b flex items-center whitespace-nowrap">
+                {title}
+            </div>
+            <div className="relative">
+                {/* Render time slot cells */}
+                {timeSlots.map((_, rowIndex) => (
+                    <ScheduleCell
+                        key={rowIndex}
+                        rowIndex={rowIndex}
+                        hasAppointment={appointmentData.occupiedSlots.has(rowIndex)}
+                        isSelected={isCellSelected(rowIndex)}
+                        onMouseDown={handleMouseDown}
+                        onMouseEnter={handleMouseEnter}
+                    />
+                ))}
+                
+                {/* Render appointment blocks */}
+                {appointmentData.appointmentBlocks.map((block, index) => (
+                    <AppointmentBlock
+                        key={`${block.appointment.id}-${block.startRow}`}
+                        appointment={block.appointment}
+                        startRow={block.startRow}
+                        duration={block.duration}
+                        isSelected={isAppointmentSelected(block.startRow, block.duration)}
+                        onClick={onAppointmentClick}
+                    />
+                ))}
+            </div>
+        </div>
+    );
+});
+
+export default ScheduleColumn;

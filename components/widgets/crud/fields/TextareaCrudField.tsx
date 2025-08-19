@@ -1,0 +1,37 @@
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
+import { Textarea } from '@/components/ui/textarea'
+import { Control } from 'react-hook-form'
+
+interface TextareaCrudFieldProps {
+  control: Control<any>
+  name: string
+  label: string
+  placeholder?: string
+  rows?: number
+  required?: boolean
+}
+
+export function TextareaCrudField({ control, name, label, placeholder, rows, required }: TextareaCrudFieldProps) {
+  return (
+    <FormField
+      control={control}
+      name={name}
+      render={({ field }) => (
+        <FormItem>
+          <FormLabel>
+            {label}
+            {required && <span className="text-destructive ml-1">*</span>}
+          </FormLabel>
+          <FormControl>
+            <Textarea
+              placeholder={placeholder}
+              rows={rows}
+              {...field}
+            />
+          </FormControl>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  )
+}

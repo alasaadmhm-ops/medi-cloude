@@ -1,0 +1,36 @@
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
+import { Control } from 'react-hook-form'
+import ClinicSelect from '@/components/form/clinicSelect'
+
+interface ClinicSelectCrudFieldProps {
+  control: Control<any>
+  name: string
+  label: string
+  placeholder?: string
+  required?: boolean
+}
+
+export function ClinicSelectCrudField({ control, name, label, placeholder, required }: ClinicSelectCrudFieldProps) {
+  return (
+    <FormField
+      control={control}
+      name={name}
+      render={({ field }) => (
+        <FormItem>
+          <FormLabel>
+            {label}
+            {required && <span className="text-destructive ml-1">*</span>}
+          </FormLabel>
+          <FormControl>
+            <ClinicSelect
+              value={field.value}
+              onChange={field.onChange}
+              placeholder={placeholder}
+            />
+          </FormControl>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  )
+}

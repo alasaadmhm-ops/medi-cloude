@@ -1,0 +1,43 @@
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Control } from 'react-hook-form'
+
+interface SocialStatusSelectCrudFieldProps {
+  control: Control<any>
+  name: string
+  label: string
+  placeholder?: string
+  required?: boolean
+}
+
+export function SocialStatusSelectCrudField({ control, name, label, placeholder, required }: SocialStatusSelectCrudFieldProps) {
+  return (
+    <FormField
+      control={control}
+      name={name}
+      render={({ field }) => (
+        <FormItem>
+          <FormLabel>
+            {label}
+            {required && <span className="text-destructive ml-1">*</span>}
+          </FormLabel>
+          <Select onValueChange={field.onChange} defaultValue={field.value}>
+            <FormControl>
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder={placeholder || 'Select social status'} />
+              </SelectTrigger>
+            </FormControl>
+            <SelectContent>
+              <SelectItem value="single">Single</SelectItem>
+              <SelectItem value="married">Married</SelectItem>
+              <SelectItem value="divorced">Divorced</SelectItem>
+              <SelectItem value="widowed">Widowed</SelectItem>
+              <SelectItem value="separated">Separated</SelectItem>
+            </SelectContent>
+          </Select>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  )
+}
