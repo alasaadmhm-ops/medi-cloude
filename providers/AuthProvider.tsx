@@ -4,7 +4,8 @@ import { type ReactNode, createContext, useRef, useContext, useEffect } from 're
 import { useStore } from 'zustand'
 import { type AuthStore, type AuthStoreApi, createAuthStore, defaultAuthState, initAuthState } from '@/lib/stores/auth.store'
 import { AuthState } from '@/types/auth'
-import { useRouter } from 'next/router'
+import { useRouter } from 'next/navigation'
+import { authEvents } from '@/lib/api'
 
 const AuthStoreContext = createContext<AuthStoreApi | undefined>(undefined)
 
@@ -14,10 +15,21 @@ export interface AuthProviderProps {
 }
 
 export const AuthProvider = ({ children, initialState }: AuthProviderProps) => {
+  const router = useRouter()
   const storeRef = useRef<AuthStoreApi | null>(null)
   if (storeRef.current === null) {
     storeRef.current = createAuthStore(initialState)
   }
+
+  useEffect(() => {
+    const unsubscribe = authEvents.on('unauthorized', async () => {
+      await storeRef.current?.getState().logout()
+      router.push('/auth/login')
+      unsubscribe()
+    })
+
+    return () => {}
+  }, [router, storeRef.current])
 
   return (
     <AuthStoreContext.Provider value={storeRef.current}>

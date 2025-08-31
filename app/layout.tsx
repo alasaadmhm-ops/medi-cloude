@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
+import { Inter } from "next/font/google";
 import { getLocale } from "next-intl/server";
 import { NextIntlClientProvider } from "next-intl";
 import { AuthProvider } from "@/providers/AuthProvider";
 import { cookies } from "next/headers";
 import { initAuthState } from "@/lib/stores/auth.store";
-import { apiClient } from "@/lib/api";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -31,7 +30,7 @@ export default async function RootLayout({
   const authState = await initAuthState(token)
 
   return (
-    <html lang={locale} dir={dir}>
+    <html lang={locale} dir={dir} translate="no">
       <body
         className={`${inter.variable} ${inter.className} antialiased`}
         suppressHydrationWarning

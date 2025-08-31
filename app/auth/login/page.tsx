@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label'
 import { Eye, EyeOff, Loader2 } from 'lucide-react'
 import { useAuthStore } from '@/providers/AuthProvider'
 import { loginSchema } from '@/lib/schema'
+import Link from 'next/link'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -123,6 +124,16 @@ export default function LoginPage() {
               )}
             </Button>
           </form>
+          <Link href='/auth/doctors/login' className='block w-full'>
+            <Button
+              type="button"
+              variant='outline'
+              className="w-full mt-2"
+              disabled={isLoading}
+            >
+              Sign In as Doctor
+            </Button>
+          </Link>
         </CardContent>
       </Card>
     </div>

@@ -11,13 +11,16 @@ import PatientSelect from '@/components/form/patientSelect';
 import DoctorSelect from '@/components/form/doctorSelect';
 import ClinicSelect from '@/components/form/clinicSelect';
 import { Appointment, CreateAppointmentDialogState } from './types';
-import { CreateAppointmentData } from '@/types/appointments';
+import { CreateAppointmentData, AppointmentApiResponse } from '@/types/appointments';
 import { appointmentsRepository } from '@/lib/repositories/appointments.repository'
+import ProcedureTypeSelect from '@/components/form/procedureTypeSelect';
+import { cn } from '@/lib/utils'
+import ProcedureSelect from '@/components/form/procedureSelect'
 
 interface CreateAppointmentDialogProps {
     state: CreateAppointmentDialogState;
     onClose: () => void;
-    onCreatedAppointment: () => void;
+    onCreatedAppointment: (newAppointment: AppointmentApiResponse) => void;
 }
 
 const appointmentTypes = [
@@ -31,7 +34,8 @@ export default function CreateAppointmentDialog(props: CreateAppointmentDialogPr
     const t = useTranslations('appointmentSchedule');
     const [formData, setFormData] = useState<Partial<CreateAppointmentData>>({
         appointment_type: 'consultation',
-        fee: 0
+        fee: 0,
+        procedure_id: undefined
     })
 
     const [loading, setLoading] = useState(false);
@@ -52,8 +56,8 @@ export default function CreateAppointmentDialog(props: CreateAppointmentDialogPr
     const handleDialogSubmit = useCallback(async (appointmentData: CreateAppointmentData) => {
         try {
             setLoading(true);
-            await appointmentsRepository.createAppointment(appointmentData);
-            props.onCreatedAppointment();
+            const newAppointment = await appointmentsRepository.createAppointment(appointmentData);
+            props.onCreatedAppointment(newAppointment);
             props.onClose();
         } catch (error) {
             console.error('Failed to create appointment:', error);
@@ -61,6 +65,8 @@ export default function CreateAppointmentDialog(props: CreateAppointmentDialogPr
             setLoading(false);
         }
     }, [props.state.date, props.onClose, props.onCreatedAppointment]);
+
+
 
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -98,7 +104,8 @@ export default function CreateAppointmentDialog(props: CreateAppointmentDialogPr
             appointment_type: formData.appointment_type || 'consultation',
             reason: formData.reason,
             notes: formData.notes || '',
-            fee: formData.fee || 0
+            fee: formData.fee || 0,
+            procedure_id: formData.procedure_id || null
         };
 
         handleDialogSubmit(appointmentData);
@@ -109,13 +116,15 @@ export default function CreateAppointmentDialog(props: CreateAppointmentDialogPr
         if (!props.state.open) {
             setFormData({
                 appointment_type: 'consultation',
-                fee: 0
+                fee: 0,
+                procedure_id: undefined,
             });
         } else if (appointmentInfo) {
             // Pre-fill clinic or doctor based on the column clicked
             const updatedFormData: Partial<CreateAppointmentData> = {
                 appointment_type: 'consultation',
-                fee: 0
+                fee: 0,
+                procedure_id: undefined
             };
 
             if (appointmentInfo.locationType === 'clinics' && appointmentInfo.location) {
@@ -137,7 +146,7 @@ export default function CreateAppointmentDialog(props: CreateAppointmentDialogPr
 
     return (
         <Dialog open={props.state.open} onOpenChange={(open) => !open && props.onClose()}>
-            <DialogContent className='sm:max-w-3xl'>
+            <DialogContent className='sm:max-w-3xl max-h-[90vh] overflow-y-auto'>
                 <DialogTitle>
                     {t('create_appointment')}
                 </DialogTitle>
@@ -147,34 +156,6 @@ export default function CreateAppointmentDialog(props: CreateAppointmentDialogPr
                 <form onSubmit={handleSubmit}>
 
                     <div className='space-y-4'>
-                        <div className='grid grid-cols-2 gap-4'>
-                            <div className='space-y-2'>
-                                <Label htmlFor="patient">Patient *</Label>
-                                <PatientSelect
-                                    value={formData.patient_id?.toString() || ''}
-                                    onChange={(value) => {
-                                        console.log('Patient selected:', value);
-                                        handleFieldChange('patient_id', parseInt(value));
-                                    }}
-                                    className='w-full'
-                                />
-                            </div>
-                            <div className='space-y-2'>
-                                <Label htmlFor="doctor">Doctor *</Label>
-                                <DoctorSelect
-                                    value={formData.doctor_id?.toString() || ''}
-                                    onChange={(value) => {
-                                        console.log('Doctor selected:', value);
-                                        handleFieldChange('doctor_id', parseInt(value));
-                                    }}
-                                    className='w-full'
-                                    options={appointmentInfo.locationType === 'doctors' ? props.state.availableDoctors : undefined}
-                                    disabled={appointmentInfo.locationType === 'doctors'}
-                                    dontFetch={appointmentInfo.locationType === 'doctors'}
-                                />
-                            </div>
-                        </div>
-
                         <div className='space-y-2'>
                             <Label htmlFor="clinic">Clinic *</Label>
                             <ClinicSelect
@@ -184,7 +165,7 @@ export default function CreateAppointmentDialog(props: CreateAppointmentDialogPr
                                     console.log('Clinic selected:', value);
                                     handleFieldChange('clinic_id', parseInt(value as string));
                                 }}
-                                className='w-full'
+                                className={cn('w-full', appointmentInfo.locationType === 'clinics' ? 'bg-muted' : '')}
                                 options={appointmentInfo.locationType === 'clinics' ? props.state.availableClinics : undefined}
                                 disabled={appointmentInfo.locationType === 'clinics'}
                                 dontFetch={appointmentInfo.locationType === 'clinics'}
@@ -221,24 +202,65 @@ export default function CreateAppointmentDialog(props: CreateAppointmentDialogPr
                             </div>
                         </div>
 
+                        <div className='space-y-2'>
+                            <Label htmlFor="patient">Patient *</Label>
+                            <PatientSelect
+                                value={formData.patient_id?.toString() || ''}
+                                onChange={(value) => {
+                                    console.log('Patient selected:', value);
+                                    handleFieldChange('patient_id', parseInt(value));
+                                }}
+                                className='w-full'
+                            />
+                        </div>
+                        <div className='space-y-2'>
+                            <Label htmlFor="doctor">Doctor *</Label>
+                            <DoctorSelect
+                                value={formData.doctor_id?.toString() || ''}
+                                onChange={(value) => {
+                                    console.log('Doctor selected:', value);
+                                    handleFieldChange('doctor_id', parseInt(value));
+                                }}
+                                className='w-full'
+                                options={appointmentInfo.locationType === 'doctors' ? props.state.availableDoctors : undefined}
+                                disabled={appointmentInfo.locationType === 'doctors'}
+                                dontFetch={appointmentInfo.locationType === 'doctors'}
+                            />
+                        </div>
+
+                        <div className='space-y-2'>
+                            <Label htmlFor="type">Appointment Type *</Label>
+                            <Select
+                                value={formData.appointment_type || ''}
+                                onValueChange={(value) => handleFieldChange('appointment_type', value)}
+                            >
+                                <SelectTrigger className='w-full'>
+                                    <SelectValue placeholder="Select appointment type" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {appointmentTypes.map((type) => (
+                                        <SelectItem key={type.value} value={type.value}>
+                                            {type.label}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+
                         <div className='grid grid-cols-2 gap-4'>
                             <div className='space-y-2'>
-                                <Label htmlFor="type">Appointment Type *</Label>
-                                <Select
-                                    value={formData.appointment_type || ''}
-                                    onValueChange={(value) => handleFieldChange('appointment_type', value)}
-                                >
-                                    <SelectTrigger className='w-full'>
-                                        <SelectValue placeholder="Select appointment type" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {appointmentTypes.map((type) => (
-                                            <SelectItem key={type.value} value={type.value}>
-                                                {type.label}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
+                                <Label htmlFor="procedure">Procedure</Label>
+                                <ProcedureSelect
+                                    value={formData.procedure_id ?? null}
+                                    onChange={(value) => {
+                                        const procedure = Array.isArray(value) ? null : value;
+                                        handleFieldChange('procedure_id', procedure?.id ?? null);
+                                        handleFieldChange('fee', parseFloat(procedure?.est_cost || '0'));
+                                    }}
+                                    placeholder="No Procedure"
+                                    className='w-full'
+                                    multiple={false}
+                                />
                             </div>
                             <div className='space-y-2'>
                                 <Label htmlFor="fee">Fee *</Label>

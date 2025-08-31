@@ -1,24 +1,17 @@
+import { Entity } from "@/types";
+import { RawData } from "@/types";
+import { Doctor } from "@/types/auth";
 import { CrudRepository } from "./crud.repository";
-
-interface Doctor {
-  id: number;
-  first_name: string;
-  last_name: string;
-  email: string;
-  phone_number: string;
-  license_number: string;
-  specialization: string;
-  address: string;
-  consultation_fee: string;
-  status: string;
-  notes?: string;
-  created_at?: string;
-  updated_at?: string;
-}
+import { apiClient } from "../api";
 
 export class DoctorsRepository extends CrudRepository<Doctor> {
   constructor() {
     super("/doctors");
+  }
+
+  public async create(data: RawData<Doctor>): Promise<Entity<Doctor>> {
+    const response = await apiClient.post<Entity<Doctor>>('doctor/register', data);
+    return response.data;
   }
 
   async getAllDoctors(): Promise<Doctor[]> {

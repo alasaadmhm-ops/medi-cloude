@@ -2,7 +2,6 @@ import React from 'react'
 import DataNav from '@/components/navigation/DataNav'
 
 export default function DataLayout({ children }: { children: React.ReactNode }) {
-    console.log("---- data page")
     return (
         <div className='w-full'>
             <div className='w-full flex gap-4'>

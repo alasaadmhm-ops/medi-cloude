@@ -1,0 +1,36 @@
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
+import { Control } from 'react-hook-form'
+import ProcedureTypeSelect from '@/components/form/procedureTypeSelect'
+
+interface ProcedureTypeSelectCrudFieldProps {
+  control: Control<any>
+  name: string
+  label: string
+  placeholder?: string
+  required?: boolean
+}
+
+export function ProcedureTypeSelectCrudField({ control, name, label, placeholder, required }: ProcedureTypeSelectCrudFieldProps) {
+  return (
+    <FormField
+      control={control}
+      name={name}
+      render={({ field }) => (
+        <FormItem>
+          <FormLabel>
+            {label}
+            {required && <span className="text-destructive ml-1">*</span>}
+          </FormLabel>
+          <FormControl>
+            <ProcedureTypeSelect
+              value={field.value}
+              onChange={field.onChange}
+              placeholder={placeholder}
+            />
+          </FormControl>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  )
+}

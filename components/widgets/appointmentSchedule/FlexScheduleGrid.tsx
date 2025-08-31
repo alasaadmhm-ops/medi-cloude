@@ -14,13 +14,15 @@ const FlexScheduleGrid = React.memo(function FlexScheduleGrid({
     appointments,
     groupBy,
     onCreateAppointment,
-    onAppointmentClick
+    onAppointmentClick,
+    loadingAppointments
 }: {
     groupList: AppointmentItem[];
     appointments: Appointment[];
     groupBy: 'clinics' | 'doctors';
     onCreateAppointment: (columnId: number, columnType: 'clinics' | 'doctors', startTime: string, endTime: string) => void;
     onAppointmentClick?: (appointment: Appointment) => void;
+    loadingAppointments: Set<string>;
 }) {
     const appointmentsByColumn = useMemo(() => {
         const grouped: { [key: string]: Appointment[] } = {};
@@ -44,6 +46,7 @@ const FlexScheduleGrid = React.memo(function FlexScheduleGrid({
                             title={item.title}
                             appointments={appointmentsByColumn[item.id] || []}
                             onAppointmentClick={onAppointmentClick}
+                            loadingAppointments={loadingAppointments}
                         />
                     ))}
                 </div>

@@ -9,6 +9,7 @@ export interface CreateAppointmentData {
   reason: string;
   notes?: string;
   fee: number;
+  procedure_id?: number | null;
 }
 
 export interface AppointmentApiResponse {
@@ -76,6 +77,9 @@ export interface AppointmentApiResponse {
     created_at: string;
     updated_at: string;
   };
+  visit?: {
+    id: number
+  }
 }
 
 export interface UpdateAppointmentData extends Partial<CreateAppointmentData> {

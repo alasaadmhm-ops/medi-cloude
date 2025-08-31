@@ -8,9 +8,10 @@ interface TextCrudFieldProps {
   label: string
   placeholder?: string
   required?: boolean
+  type?: 'text' | 'password'
 }
 
-export function TextCrudField({ control, name, label, placeholder, required }: TextCrudFieldProps) {
+export function TextCrudField({ control, name, label, placeholder, required, type = 'text' }: TextCrudFieldProps) {
   return (
     <FormField
       control={control}
@@ -23,7 +24,9 @@ export function TextCrudField({ control, name, label, placeholder, required }: T
           </FormLabel>
           <FormControl>
             <Input 
+              autoComplete='new-password'
               placeholder={placeholder} 
+              type={type}
               {...field} 
             />
           </FormControl>

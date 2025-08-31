@@ -3,7 +3,7 @@
 import React, { memo } from 'react'
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
-import { Database, Building2, Stethoscope, Pill, Shield, Scissors, Brain, AlertTriangle, Heart, FileText, FileImage, Users, Settings } from 'lucide-react'
+import { Database, Building2, Stethoscope, Pill, Shield, Scissors, Brain, AlertTriangle, Heart, FileText, FileImage, Users, Settings, Activity } from 'lucide-react'
 import clsx from 'clsx'
 import { Button } from '@/components/ui/button'
 
@@ -68,6 +68,16 @@ const navigationItems: NavItem[] = [
     label: 'Referrals',
     href: '/dashboard/data/referrals',
     icon: Users,
+  },
+  {
+    label: 'Procedure Types',
+    href: '/dashboard/data/procedure-types',
+    icon: Scissors,
+  },
+  {
+    label: 'Procedures',
+    href: '/dashboard/data/procedures',
+    icon: Activity,
   },
 ]
 

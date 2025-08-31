@@ -2,18 +2,10 @@
 
 import React from 'react'
 import CRUD from '@/components/widgets/crud'
+import DoctorPatientsList from '@/components/widgets/doctorPatients'
+import { useAuthStore } from '@/providers/AuthProvider'
 import * as yup from 'yup'
 import { ColumnDef } from '@tanstack/react-table'
-import { MoreHorizontal } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
 
 // Define the validation schema for patient data
 const patientSchema = yup.object({
@@ -95,7 +87,7 @@ const patientFieldConfigs = [
   {
     name: 'nationality',
     label: 'Nationality',
-    type: 'text' as const,
+    type: 'nationality-select' as const,
     placeholder: 'Enter nationality',
     required: true,
   },
@@ -255,6 +247,12 @@ const patientColumns: ColumnDef<any, any>[] = [
 ]
 
 export default function Patients() {
+  const isDoctor = useAuthStore(state => state.isDoctor)
+  
+  if (isDoctor) {
+    return <DoctorPatientsList />
+  }
+
   return (
     <CRUD
       resourceEndpoint="patients"
@@ -266,6 +264,7 @@ export default function Patients() {
       hasPagination={true}
       hasSearch={true}
       searchPlaceholder="Search patients by name, email, or phone..."
+      hasDocumentUpload={true}
     />
   )
 }

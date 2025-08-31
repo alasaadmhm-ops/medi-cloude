@@ -1,13 +1,14 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useCallback, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
-import { Home, Users, Calendar, Menu, User as UserIcon, Globe, CircleX, Settings, File as FileIcon, Zap, Droplet, Building, Tag, CreditCard, MessageCircle, BarChart, UserCog, Database } from 'lucide-react'
+import { Home, Users, Calendar, Menu, User as UserIcon, Globe, CircleX, Settings, File as FileIcon, Zap, Droplet, Building, Tag, CreditCard, MessageCircle, BarChart, UserCog, Database, Loader2 } from 'lucide-react'
 import clsx from 'clsx'
 import ModuleLink from '@/components/layout/moduleLink'
 import { useTranslations } from 'next-intl'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { useAuthStore } from '@/providers/AuthProvider'
+import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover'
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
     const [collapsed, setCollapsed] = useState(true)
@@ -44,8 +45,12 @@ function Sidebar({
     onNavigate: (label: { label: string, icon: React.ElementType }) => void
 }) {
     const t = useTranslations('sidebar');
+    const isDoctor = useAuthStore(state => state.isDoctor);
 
-    const navItems: NavItem[] = [
+    const navItems: NavItem[] = isDoctor ? [
+        { label: 'Appointments', description: 'View your scheduled appointments', href: '/dashboard', icon: Calendar },
+        { label: 'Patients', description: 'View patient information', href: '/dashboard/patients', icon: Users },
+    ] : [
         { label: t('dashboard'), description: t('dashboard_description'), href: '/dashboard', icon: Home },
         { label: t('patients'), description: t('patients_description'), href: '/dashboard/patients', icon: Users },
         { label: t('doctors'), description: t('doctors_description'), href: '/dashboard/doctors', icon: Users },
@@ -62,7 +67,7 @@ function Sidebar({
         // { label: t('admins'), description: t('admins_description'), href: '/dashboard/admins', icon: UserCog },
         // { label: t('settings'), description: t('settings_description'), href: '/dashboard/settings', icon: Settings },
         { label: t('data'), description: t('data_description'), href: '/dashboard/data', icon: Database, colspan: 2 },
-    ]
+    ];
 
     const pathname = usePathname()
 
@@ -146,6 +151,16 @@ function Header({
         return slug.charAt(0).toUpperCase() + slug.slice(1)
     })())
     const user = useAuthStore(state => state.user)
+    const logout = useAuthStore(state => state.logout)
+    const hasRole = useAuthStore(state => state.hasRole)
+    const router = useRouter()
+    const [loggingOut, setLoggingOut] = useState(false)
+    const handleLogout = useCallback(async () => {
+        setLoggingOut(true)
+        await logout();
+        router.push('/auth/login');
+        setLoggingOut(false)
+    }, [logout, router])
     return (
         <header className="flex h-16 items-center justify-between gap-4 border-b border-border bg-background px-4">
             <button
@@ -160,20 +175,29 @@ function Header({
             </h1>
             <div className="ms-auto flex items-center gap-2">
                 <LocaleSwitcher />
-                <button className="rounded-md p-2 hover:bg-muted">
-                    {user ? (
-                        <span className="flex items-center gap-2">
-                            {user.avatar ? (
-                                <img src={user.avatar} alt={user.name} className="w-6 h-6 rounded-full" />
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <button className="rounded-md p-2 hover:bg-muted">
+                            {user ? (
+                                <span className="flex items-center gap-2">
+                                    {user.avatar ? (
+                                        <img src={user.avatar} alt={user.name} className="w-6 h-6 rounded-full" />
+                                    ) : (
+                                        <UserIcon className="h-5 w-5" />
+                                    )}
+                                    <span className="hidden md:inline text-sm font-medium">{hasRole('doctor') ? 'Dr. ' : ''} {user.name}</span>
+                                </span>
                             ) : (
                                 <UserIcon className="h-5 w-5" />
                             )}
-                            <span className="hidden md:inline text-sm font-medium">{user.name}</span>
-                        </span>
-                    ) : (
-                        <UserIcon className="h-5 w-5" />
-                    )}
-                </button>
+                        </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent>
+                        <DropdownMenuItem onClick={handleLogout} disabled={loggingOut}>
+                            {loggingOut ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Logout'}
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
             </div>
         </header>
     )

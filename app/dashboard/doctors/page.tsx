@@ -4,6 +4,7 @@ import React from 'react'
 import CRUD from '@/components/widgets/crud'
 import * as yup from 'yup'
 import { ColumnDef } from '@tanstack/react-table'
+import { DoctorsRepository } from '@/lib/repositories/doctors.repository'
 
 // Define the validation schema for doctor data
 const doctorSchema = yup.object({
@@ -19,6 +20,8 @@ const doctorSchema = yup.object({
   notes: yup.string(),
   clinic_ids: yup.array().of(yup.number()).default([]),
   medical_specialty_ids: yup.array().of(yup.number()).required('At least one medical specialty is required').min(1, 'At least one medical specialty is required'),
+  password: yup.string().min(8, 'Password must be at least 8 characters').required('Password is required'),
+  password_confirmation: yup.string().oneOf([yup.ref('password')], 'Passwords must match').required('Password confirmation is required'),
 })
 
 // Define the field configurations for the form
@@ -123,6 +126,20 @@ const doctorFieldConfigs = [
     placeholder: 'Select medical specialties',
     required: true,
   },
+  {
+    name: 'password',
+    label: 'Password',
+    type: 'password' as const,
+    placeholder: 'Enter password',
+    required: true,
+  },
+  {
+    name: 'password_confirmation',
+    label: 'Confirm Password',
+    type: 'password' as const,
+    placeholder: 'Confirm password',
+    required: true,
+  },
 ]
 
 // Define custom table columns for doctors
@@ -195,7 +212,8 @@ export default function Doctors() {
       title="Doctors Management"
       createButtonText="Add New Doctor"
       hasPagination={true}
-      hasSearch={true}
+      useRepo={() => new DoctorsRepository()}
+      hasSearch={false}
       searchPlaceholder="Search doctors by name, email, or license number..."
     />
   )

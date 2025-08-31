@@ -13,6 +13,8 @@ export { ClinicSelectCrudField } from './ClinicSelectCrudField'
 export { ClinicMultiSelectCrudField } from './ClinicMultiSelectCrudField'
 export { MedicalSpecialtySelectCrudField } from './MedicalSpecialtySelectCrudField'
 export { MedicalSpecialtyMultiSelectCrudField } from './MedicalSpecialtyMultiSelectCrudField'
+export { ProcedureTypeSelectCrudField } from './ProcedureTypeSelectCrudField'
+export { NationalitySelectCrudField } from './NationalitySelectCrudField'
 
 // View Field Components
 export { TextCrudViewField } from './TextCrudViewField'

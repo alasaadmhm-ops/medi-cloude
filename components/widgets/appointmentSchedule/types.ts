@@ -6,6 +6,7 @@ export interface Appointment {
     endTime: string;
     title?: string;
     patientName?: string;
+    status: string;
 }
 
 export interface SelectionState {

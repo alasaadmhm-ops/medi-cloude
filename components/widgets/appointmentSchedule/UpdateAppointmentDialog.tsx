@@ -86,110 +86,109 @@ export default function UpdateAppointmentDialog({
                                 Modify the appointment details below
                             </DialogDescription>
                         </DialogHeader>
-                        
-                        <div className='space-y-4'>
-                            <div className='grid grid-cols-2 gap-4'>
-                                <div className='space-y-2'>
-                                    <Label htmlFor="patient">Patient *</Label>
-                                    <PatientSelect
-                                        value={formData.patient_id?.toString() || ''}
-                                        onChange={(value) => handleFieldChange('patient_id', parseInt(value))}
-                                        className='w-full'
-                                    />
-                                </div>
-                                <div className='space-y-2'>
-                                    <Label htmlFor="doctor">Doctor *</Label>
-                                    <DoctorSelect
-                                        value={formData.doctor_id?.toString() || ''}
-                                        onChange={(value) => handleFieldChange('doctor_id', parseInt(value))}
-                                        className='w-full'
-                                    />
-                                </div>
-                            </div>
 
+                        <div className='space-y-4'>
                             <div className='space-y-2'>
                                 <Label htmlFor="clinic">Clinic *</Label>
                                 <ClinicSelect
                                     value={formData.clinic_id?.toString() || ''}
-                                    onChange={(value) => handleFieldChange('clinic_id', value)}
+                                    multiple={false}
+                                    onChange={(value) => handleFieldChange('clinic_id', parseInt(value as string))}
                                     className='w-full'
                                 />
                             </div>
 
                             <div className='grid grid-cols-3 gap-4'>
                                 <div className='space-y-2'>
-                                    <Label htmlFor="date">Date *</Label>
+                                    <Label htmlFor="date">Date</Label>
                                     <Input
                                         id="date"
-                                        type="date"
                                         value={formData.appointment_date || ''}
+                                        type="date"
                                         onChange={(e) => handleFieldChange('appointment_date', e.target.value)}
                                         required
                                     />
                                 </div>
                                 <div className='space-y-2'>
-                                    <Label htmlFor="startTime">Start Time *</Label>
+                                    <Label htmlFor="startTime">Start Time</Label>
                                     <Input
                                         id="startTime"
-                                        type="time"
                                         value={formData.start_time || ''}
+                                        type="time"
                                         onChange={(e) => handleFieldChange('start_time', e.target.value)}
                                         required
                                     />
                                 </div>
                                 <div className='space-y-2'>
-                                    <Label htmlFor="endTime">End Time *</Label>
+                                    <Label htmlFor="endTime">End Time</Label>
                                     <Input
                                         id="endTime"
-                                        type="time"
                                         value={formData.end_time || ''}
+                                        type="time"
                                         onChange={(e) => handleFieldChange('end_time', e.target.value)}
                                         required
                                     />
                                 </div>
                             </div>
 
-                            <div className='grid grid-cols-2 gap-4'>
-                                <div className='space-y-2'>
-                                    <Label htmlFor="type">Appointment Type *</Label>
-                                    <Select
-                                        value={formData.appointment_type || ''}
-                                        onValueChange={(value) => handleFieldChange('appointment_type', value)}
-                                    >
-                                        <SelectTrigger>
-                                            <SelectValue placeholder="Select appointment type" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {appointmentTypes.map((type) => (
-                                                <SelectItem key={type.value} value={type.value}>
-                                                    {type.label}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-                                <div className='space-y-2'>
-                                    <Label htmlFor="fee">Fee *</Label>
-                                                                            <Input
-                                            id="fee"
-                                            type="number"
-                                            step="0.01"
-                                            min="0"
-                                            value={formData.fee || ''}
-                                            onChange={(e) => handleFieldChange('fee', e.target.value)}
-                                            required
-                                        />
-                                </div>
+                            <div className='space-y-2'>
+                                <Label htmlFor="patient">Patient *</Label>
+                                <PatientSelect
+                                    value={formData.patient_id?.toString() || ''}
+                                    onChange={(value) => handleFieldChange('patient_id', parseInt(value))}
+                                    className='w-full'
+                                />
+                            </div>
+                            <div className='space-y-2'>
+                                <Label htmlFor="doctor">Doctor *</Label>
+                                <DoctorSelect
+                                    value={formData.doctor_id?.toString() || ''}
+                                    onChange={(value) => handleFieldChange('doctor_id', parseInt(value))}
+                                    className='w-full'
+                                />
                             </div>
 
                             <div className='space-y-2'>
-                                <Label htmlFor="reason">Reason *</Label>
-                                <Input
-                                    id="reason"
-                                    value={formData.reason || ''}
-                                    onChange={(e) => handleFieldChange('reason', e.target.value)}
-                                    required
-                                />
+                                <Label htmlFor="type">Appointment Type *</Label>
+                                <Select
+                                    value={formData.appointment_type || ''}
+                                    onValueChange={(value) => handleFieldChange('appointment_type', value)}
+                                >
+                                    <SelectTrigger className='w-full'>
+                                        <SelectValue placeholder="Select appointment type" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {appointmentTypes.map((type) => (
+                                            <SelectItem key={type.value} value={type.value}>
+                                                {type.label}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+
+                            <div className='grid grid-cols-2 gap-4'>
+                                <div className='space-y-2'>
+                                    <Label htmlFor="fee">Fee *</Label>
+                                    <Input
+                                        id="fee"
+                                        type="number"
+                                        step="0.01"
+                                        min="0"
+                                        value={formData.fee || ''}
+                                        onChange={(e) => handleFieldChange('fee', parseFloat(e.target.value))}
+                                        required
+                                    />
+                                </div>
+                                <div className='space-y-2'>
+                                    <Label htmlFor="reason">Reason *</Label>
+                                    <Input
+                                        id="reason"
+                                        value={formData.reason || ''}
+                                        onChange={(e) => handleFieldChange('reason', e.target.value)}
+                                        required
+                                    />
+                                </div>
                             </div>
 
                             <div className='space-y-2'>
@@ -204,6 +203,9 @@ export default function UpdateAppointmentDialog({
                         </div>
 
                         <DialogFooter className='flex justify-between'>
+                            <Button type="button" variant="outline" onClick={onClose}>
+                                Cancel
+                            </Button>
                             <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
                                 <AlertDialogTrigger asChild>
                                     <Button type="button" variant="destructive">
@@ -226,14 +228,9 @@ export default function UpdateAppointmentDialog({
                                 </AlertDialogContent>
                             </AlertDialog>
 
-                            <div className='flex gap-2'>
-                                <Button type="button" variant="outline" onClick={onClose}>
-                                    Cancel
-                                </Button>
-                                <Button type="submit">
-                                    Update Appointment
-                                </Button>
-                            </div>
+                            <Button type="submit">
+                                Update Appointment
+                            </Button>
                         </DialogFooter>
                     </DialogContent>
                 </form>

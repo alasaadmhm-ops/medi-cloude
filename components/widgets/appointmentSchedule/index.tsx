@@ -6,6 +6,7 @@ import { AppointmentScheduleProps, CreateAppointmentDialogState, Appointment } f
 import FlexScheduleGrid from './FlexScheduleGrid';
 import CreateAppointmentDialog from './CreateAppointmentDialog';
 import UpdateAppointmentDialog from './UpdateAppointmentDialog';
+import AppointmentStatusDialog from './AppointmentStatusDialog';
 import { appointmentsRepository, clinicsRepository, doctorsRepository } from '@/lib/repositories';
 import { AppointmentApiResponse, CreateAppointmentData } from '@/types/appointments';
 import { LoaderIcon } from 'lucide-react';
@@ -22,7 +23,8 @@ const GroupedAppointmentSchedule = React.memo(function GroupedAppointmentSchedul
     className = '',
     appointments,
     onCreateAppointment,
-    onAppointmentClick
+    onAppointmentClick,
+    loadingAppointments
 }: {
     groupBy: 'clinics' | 'doctors'
     groupList: AppointmentItem[]
@@ -30,6 +32,7 @@ const GroupedAppointmentSchedule = React.memo(function GroupedAppointmentSchedul
     appointments: AppointmentScheduleProps['appointments']
     onCreateAppointment: (columnId: number, columnType: 'clinics' | 'doctors', startTime: string, endTime: string) => void
     onAppointmentClick?: (appointment: Appointment) => void
+    loadingAppointments: Set<string>
 }) {
     return (
         <div className={className}>
@@ -38,6 +41,8 @@ const GroupedAppointmentSchedule = React.memo(function GroupedAppointmentSchedul
                 appointments={appointments || []}
                 groupBy={groupBy}
                 onCreateAppointment={onCreateAppointment}
+                onAppointmentClick={onAppointmentClick}
+                loadingAppointments={loadingAppointments}
             />
         </div>
     );
@@ -61,12 +66,19 @@ function AppointmentSchedule({
         open: boolean;
         appointment: AppointmentApiResponse | null;
     }>({ open: false, appointment: null });
+    const [statusDialogState, setStatusDialogState] = useState<{
+        open: boolean;
+        appointment: AppointmentApiResponse | null;
+    }>({ open: false, appointment: null });
 
     const [appointments, setAppointments] = useState<Appointment[]>(initialAppointments);
     const [clinicsData, setClinicsData] = useState<Array<{ id: number; title: string }>>([]);
     const [doctorsData, setDoctorsData] = useState<Array<{ id: number; title: string }>>([]);
     const [selectedDate, setSelectedDate] = useState<Date>(externalSelectedDate || new Date());
     const [isLoading, setIsLoading] = useState(false);
+
+    // Add a loading state for each appointment
+    const [loadingAppointments, setLoadingAppointments] = useState<Set<string>>(new Set());
 
     // Convert API response to UI format
     const convertApiAppointmentToUI = useCallback((apiAppointment: AppointmentApiResponse): Appointment => {
@@ -77,7 +89,8 @@ function AppointmentSchedule({
             startTime: moment(apiAppointment.start_time).format('HH:mm'),
             endTime: moment(apiAppointment.end_time).format('HH:mm'),
             title: apiAppointment.reason,
-            patientName: `${apiAppointment.patient.first_name} ${apiAppointment.patient.last_name}`
+            patientName: `${apiAppointment.patient.first_name} ${apiAppointment.patient.last_name}`,
+            status: apiAppointment.status
         };
     }, []);
 
@@ -108,7 +121,7 @@ function AppointmentSchedule({
         loadData();
     }, []);
 
-    const loadAppointments = useCallback(async (date: Date) => {
+    const loadAppointments = useCallback(async (date: Date, skipLoading = false) => {
         try {
             const year = date.getFullYear();
             const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -116,7 +129,7 @@ function AppointmentSchedule({
             const dateString = `${year}-${month}-${day}`;
             
 
-            setIsLoading(true);
+            if (!skipLoading) setIsLoading(true);
 
             const apiAppointments = await appointmentsRepository.getAppointmentsByDate(dateString);
             const uiAppointments = apiAppointments.map(convertApiAppointmentToUI);
@@ -124,7 +137,7 @@ function AppointmentSchedule({
         } catch (error) {
             console.error('Failed to load appointments:', error);
         } finally {
-            setIsLoading(false);
+            if (!skipLoading) setIsLoading(false);
         }
     }, [convertApiAppointmentToUI]);
 
@@ -145,9 +158,14 @@ function AppointmentSchedule({
         onDateChange?.(selectedDate);
     }, [selectedDate, onDateChange]);
 
-    const handleCreatedAppointment = useCallback(() => {
-        loadAppointments(selectedDate);
-    }, [selectedDate, loadAppointments]);
+    const handleCreatedAppointment = useCallback((newAppointment: AppointmentApiResponse) => {
+        // Immediately add the new appointment to the UI for better UX
+        const newUIAppointment = convertApiAppointmentToUI(newAppointment);
+        setAppointments(prev => [...prev, newUIAppointment]);
+        
+        // Reload in the background to ensure data integrity
+        loadAppointments(selectedDate, true);
+    }, [selectedDate, loadAppointments, convertApiAppointmentToUI]);
 
     const handleCreateAppointment = useCallback((
         columnId: number,
@@ -155,6 +173,7 @@ function AppointmentSchedule({
         startTime: string,
         endTime: string
     ) => {
+        if (loadingAppointments.size > 0) return; // Disable if any appointment is loading
         setDialogState({
             open: true,
             columnId,
@@ -165,7 +184,7 @@ function AppointmentSchedule({
             availableClinics: clinicsData,
             availableDoctors: doctorsData
         });
-    }, [clinicsData, doctorsData, selectedDate]);
+    }, [clinicsData, doctorsData, selectedDate, loadingAppointments]);
 
     const handleCloseDialog = useCallback(() => {
         setDialogState({ open: false });
@@ -175,20 +194,52 @@ function AppointmentSchedule({
         setUpdateDialogState({ open: false, appointment: null });
     }, []);
 
+    const handleCloseStatusDialog = useCallback(() => {
+        setStatusDialogState({ open: false, appointment: null });
+    }, []);
+
+    // Update handleAppointmentClick to manage loading state
     const handleAppointmentClick = useCallback(async (appointment: Appointment) => {
         console.log('Appointment clicked:', appointment);
+        setLoadingAppointments(prev => new Set(prev).add(appointment.id));
         try {
             // Fetch full appointment details from API
             const fullAppointment = await appointmentsRepository.getAppointment(parseInt(appointment.id));
             console.log('Full appointment data:', fullAppointment);
-            setUpdateDialogState({
+            setStatusDialogState({
                 open: true,
                 appointment: fullAppointment
             });
         } catch (error) {
             console.error('Failed to fetch appointment details:', error);
+        } finally {
+            setLoadingAppointments(prev => {
+                const newSet = new Set(prev);
+                newSet.delete(appointment.id);
+                return newSet;
+            });
         }
     }, []);
+
+    const handleStatusUpdated = useCallback((updatedAppointment: AppointmentApiResponse) => {
+        // Update the appointment in the local state without reloading all appointments
+        const updatedUIAppointment = convertApiAppointmentToUI(updatedAppointment);
+        setAppointments(prev => 
+            prev.map(appointment => 
+                appointment.id === updatedUIAppointment.id ? updatedUIAppointment : appointment
+            )
+        );
+    }, [convertApiAppointmentToUI]);
+
+    const handleMoreOptions = useCallback(() => {
+        const appointment = statusDialogState.appointment;
+        if (appointment) {
+            setUpdateDialogState({
+                open: true,
+                appointment
+            });
+        }
+    }, [statusDialogState.appointment]);
 
     const handleUpdateAppointment = useCallback(async (id: number, data: Partial<CreateAppointmentData>) => {
         try {
@@ -250,6 +301,7 @@ function AppointmentSchedule({
                         appointments={appointments}
                         onCreateAppointment={handleCreateAppointment}
                         onAppointmentClick={handleAppointmentClick}
+                        loadingAppointments={loadingAppointments}
                     />
                 </TabsContent>
                 <TabsContent value="doctors">
@@ -259,6 +311,7 @@ function AppointmentSchedule({
                         appointments={appointments}
                         onCreateAppointment={handleCreateAppointment}
                         onAppointmentClick={handleAppointmentClick}
+                        loadingAppointments={loadingAppointments}
                     />
                 </TabsContent>
             </Tabs>
@@ -275,6 +328,14 @@ function AppointmentSchedule({
                 onClose={handleCloseUpdateDialog}
                 onUpdate={handleUpdateAppointment}
                 onDelete={handleDeleteAppointment}
+            />
+
+            <AppointmentStatusDialog
+                appointment={statusDialogState.appointment}
+                open={statusDialogState.open}
+                onClose={handleCloseStatusDialog}
+                onStatusUpdated={handleStatusUpdated}
+                onMoreOptions={handleMoreOptions}
             />
         </div>
     )

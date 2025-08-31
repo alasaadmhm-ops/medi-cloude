@@ -1,10 +1,42 @@
-import { ofetch } from 'ofetch'
+import { FetchOptions, FetchRequest, ofetch } from 'ofetch'
+import Cookies from 'js-cookie'
 
 export interface ApiResponse<T = any> {
   data: T
   message?: string
   success?: boolean
 }
+
+// Simple event emitter for auth events
+class AuthEvents {
+  private listeners: { [key: string]: Function[] } = {}
+
+  on(event: string, callback: Function) {
+    if (!this.listeners[event]) {
+      this.listeners[event] = []
+    }
+    this.listeners[event].push(callback)
+    
+    return () => {
+      this.off(event, callback)
+    }
+  }
+
+  off(event: string, callback: Function) {
+    if (this.listeners[event]) {
+      this.listeners[event] = this.listeners[event].filter(cb => cb !== callback)
+    }
+  }
+
+  emit(event: string) {
+    if (this.listeners[event]) {
+      // Create a copy of the listeners array to prevent issues if listeners are added/removed during iteration
+      [...this.listeners[event]].forEach(callback => callback())
+    }
+  }
+}
+
+export const authEvents = new AuthEvents()
 
 class ApiClient {
   private baseURL: string
@@ -16,7 +48,6 @@ class ApiClient {
       const cookieJar = await cookies()
       return () => cookieJar.get("auth_token")?.value;
     } else {
-      const Cookies = require("js-cookie");
       return () => Cookies.get("auth_token");
     }
   }
@@ -26,16 +57,23 @@ class ApiClient {
     this.client = ofetch.create({
       baseURL: this.baseURL,
       headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
+        'Accept': 'application/json'
       },
       onRequest: async (config) => {
         const token = (await this.getToken())() || ''
+        if (!(config.options.body instanceof FormData)) {
+          config.options.headers.append('Content-Type', 'application/json')
+        }
         if (token) {
           config.options.headers.append('Authorization', `Bearer ${token}`)
         }
       },
-      timeout: 10000,
+      onResponseError: ({ response, options }) => { 
+        if (response.status === 401 && !options.preventLogout) {
+          authEvents.emit('unauthorized')
+        }
+      },
+      timeout: 1000 * 30,
     })
   }
 
@@ -44,15 +82,21 @@ class ApiClient {
   }
 
   async post<T>(url: string, data?: any, options?: any): Promise<ApiResponse<T>> {
-    return this.client(url, { method: 'POST', body: data, ...options })
+    const config: any = { method: 'POST', body: data, ...options }
+    return this.client(url, config)
   }
 
   async put<T>(url: string, data?: any, options?: any): Promise<ApiResponse<T>> {
-    return this.client(url, { method: 'PUT', body: data, ...options })
+    const config: any = { method: 'PUT', body: data, ...options }
+    return this.client(url, config)
   }
 
   async delete<T>(url: string, options?: any): Promise<ApiResponse<T>> {
     return this.client(url, { method: 'DELETE', ...options })
+  }
+
+  async patch<T>(url: string, data?: any, options?: any): Promise<ApiResponse<T>> {
+    return this.client(url, { method: 'PATCH', body: data, ...options })
   }
 }
 

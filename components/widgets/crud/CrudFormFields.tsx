@@ -16,7 +16,9 @@ import {
   ClinicSelectCrudField,
   ClinicMultiSelectCrudField,
   MedicalSpecialtySelectCrudField,
-  MedicalSpecialtyMultiSelectCrudField
+  MedicalSpecialtyMultiSelectCrudField,
+  ProcedureTypeSelectCrudField,
+  NationalitySelectCrudField
 } from './fields'
 import InsuranceRecordsField from '@/components/form/insuranceRecordsField'
 import MedicalRecordsField from '@/components/form/medicalRecordsField'
@@ -36,11 +38,14 @@ type FieldType =
   | 'clinic-multi-select'
   | 'medical-specialty-select'
   | 'medical-specialty-multi-select'
+  | 'procedure-type-select'
+  | 'nationality-select'
   | 'insurance-records'
   | 'surgeries'
   | 'medicines'
   | 'sensitivities'
   | 'diseases'
+  | 'password'
 
 // Configuration types (used for fieldConfigs array)
 interface BaseFieldConfig {
@@ -117,12 +122,27 @@ interface MedicalSpecialtyMultiSelectFieldConfig extends BaseFieldConfig {
   placeholder?: string
 }
 
+interface ProcedureTypeSelectFieldConfig extends BaseFieldConfig {
+  type: 'procedure-type-select'
+  placeholder?: string
+}
+
+interface NationalitySelectFieldConfig extends BaseFieldConfig {
+  type: 'nationality-select'
+  placeholder?: string
+}
+
 interface InsuranceRecordsFieldConfig extends BaseFieldConfig {
   type: 'insurance-records'
 }
 
 interface MedicalRecordsFieldConfig extends BaseFieldConfig {
   type: 'surgeries' | 'medicines' | 'sensitivities' | 'diseases'
+}
+
+interface PasswordFieldConfig extends BaseFieldConfig {
+  type: 'password'
+  placeholder?: string
 }
 
 interface ClinicMultiSelectFieldConfig extends BaseFieldConfig {
@@ -145,8 +165,12 @@ type CrudFieldProps =
   | ClinicMultiSelectFieldConfig
   | MedicalSpecialtySelectFieldConfig
   | MedicalSpecialtyMultiSelectFieldConfig
+  | ProcedureTypeSelectFieldConfig
+  | NationalitySelectFieldConfig
   | InsuranceRecordsFieldConfig
   | MedicalRecordsFieldConfig
+  | PasswordFieldConfig
+  | NationalitySelectFieldConfig
 
 // Internal component types (with control prop)
 interface BaseFieldComponentProps extends BaseFieldConfig {
@@ -226,12 +250,27 @@ interface MedicalSpecialtyMultiSelectFieldComponentProps extends BaseFieldCompon
   placeholder?: string
 }
 
+interface ProcedureTypeSelectFieldComponentProps extends BaseFieldComponentProps {
+  type: 'procedure-type-select'
+  placeholder?: string
+}
+
+interface NationalitySelectFieldComponentProps extends BaseFieldComponentProps {
+  type: 'nationality-select'
+  placeholder?: string
+}
+
 interface InsuranceRecordsFieldComponentProps extends BaseFieldComponentProps {
   type: 'insurance-records'
 }
 
 interface MedicalRecordsFieldComponentProps extends BaseFieldComponentProps {
   type: 'surgeries' | 'medicines' | 'sensitivities' | 'diseases'
+}
+
+interface PasswordFieldComponentProps extends BaseFieldComponentProps {
+  type: 'password'
+  placeholder?: string
 }
 
 type CrudFieldComponentProps =
@@ -249,8 +288,11 @@ type CrudFieldComponentProps =
   | ClinicMultiSelectFieldComponentProps
   | MedicalSpecialtySelectFieldComponentProps
   | MedicalSpecialtyMultiSelectFieldComponentProps
+  | ProcedureTypeSelectFieldComponentProps
+  | NationalitySelectFieldComponentProps
   | InsuranceRecordsFieldComponentProps
   | MedicalRecordsFieldComponentProps
+  | PasswordFieldComponentProps
 
 export function CrudFormField(props: CrudFieldComponentProps) {
   const { name, label, control, required, type } = props
@@ -413,6 +455,28 @@ export function CrudFormField(props: CrudFieldComponentProps) {
         />
       )
 
+    case 'procedure-type-select':
+      return (
+        <ProcedureTypeSelectCrudField
+          control={control}
+          name={name}
+          label={label}
+          placeholder={props.placeholder}
+          required={required}
+        />
+      )
+
+    case 'nationality-select':
+      return (
+        <NationalitySelectCrudField
+          control={control}
+          name={name}
+          label={label}
+          placeholder={props.placeholder}
+          required={required}
+        />
+      )
+
     case 'insurance-records':
       return (
         <InsuranceRecordsField
@@ -434,6 +498,18 @@ export function CrudFormField(props: CrudFieldComponentProps) {
           label={label}
           type={type}
           required={required}
+        />
+      )
+
+    case 'password':
+      return (
+        <TextCrudField
+          control={control}
+          name={name}
+          label={label}
+          placeholder={props.placeholder}
+          required={required}
+          type="password"
         />
       )
 

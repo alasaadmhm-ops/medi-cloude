@@ -14,6 +14,7 @@ import CrudPagination from './CrudPagination'
 import CrudFormModal from './CrudFormModal'
 import CrudViewModal from './CrudViewModal'
 import CrudSearchInput from './CrudSearchInput'
+import DocumentUploadModal from './DocumentUploadModal'
 import { CrudFieldProps, FieldType } from './CrudFormFields'
 import useTraceUpdate from '@/hooks/useTraceUpdate'
 
@@ -27,6 +28,12 @@ interface CRUDProps {
   hasPagination?: boolean
   hasSearch?: boolean
   searchPlaceholder?: string
+  hasDocumentUpload?: boolean
+  useRepo?: () => CrudRepository
+  disableDelete?: boolean
+  disableCreate?: boolean
+  disableUpdate?: boolean
+  disableUpload?: boolean
 }
 
 function CRUD({
@@ -39,15 +46,23 @@ function CRUD({
   hasPagination = true,
   hasSearch = false,
   searchPlaceholder,
+  hasDocumentUpload = false,
+  useRepo,
+  disableDelete,
+  disableCreate,
+  disableUpdate,
+  disableUpload,
 }: CRUDProps) {
   const t = useTranslations()
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
   const [editingItem, setEditingItem] = useState<Entity<any> | undefined>()
   const [viewingItem, setViewingItem] = useState<Entity<any> | undefined>()
+  const [uploadingDocumentForItem, setUploadingDocumentForItem] = useState<Entity<any> | undefined>()
 
   const repository = useMemo(() => {
+    if (useRepo) return useRepo()
     return new CrudRepository(resourceEndpoint);
-  }, [resourceEndpoint])
+  }, [resourceEndpoint, useRepo])
   
   const {
     data,
@@ -102,6 +117,10 @@ function CRUD({
     await deleteItem(id)
   }, [deleteItem])
 
+  const handleUploadDocument = useCallback((item: Entity<any>) => {
+    setUploadingDocumentForItem(item)
+  }, [])
+
   const handleFormSuccess = useCallback(() => {
     refreshData()
     setEditingItem(undefined)
@@ -131,6 +150,15 @@ function CRUD({
     if (!open) setViewingItem(undefined)
   }, [])
 
+  const handleDocumentUploadModalClose = useCallback((open: boolean) => {
+    if (!open) setUploadingDocumentForItem(undefined)
+  }, [])
+
+  const handleDocumentUploadSuccess = useCallback(() => {
+    refreshData()
+    setUploadingDocumentForItem(undefined)
+  }, [refreshData])
+
   const displayTitle = useMemo(() => title || t('crud.title') || 'Data Management', [title, t])
   const displayCreateButtonText = useMemo(() => createButtonText || t('crud.create_new') || 'Create New', [createButtonText, t])
 
@@ -144,10 +172,12 @@ function CRUD({
             {t('crud.description') || 'Manage your data with create, read, update, and delete operations'}
           </p>
         </div>
-        <Button onClick={handleCreateModalOpen}>
-          <Plus className="mr-2 h-4 w-4" />
-          {displayCreateButtonText}
-        </Button>
+        {!disableCreate && (
+          <Button onClick={handleCreateModalOpen}>
+            <Plus className="mr-2 h-4 w-4" />
+            {displayCreateButtonText}
+          </Button>
+        )}
       </div>
 
       {/* Search */}
@@ -174,8 +204,9 @@ function CRUD({
         data={data}
         loading={loading}
         onView={handleView}
-        onEdit={handleEdit}
-        onDelete={handleDelete}
+        onEdit={!disableUpdate ? handleEdit : undefined}
+        onDelete={!disableDelete ? handleDelete : undefined}
+        onUploadDocument={!disableUpload && hasDocumentUpload ? handleUploadDocument : undefined}
       />
 
       {/* Pagination */}
@@ -216,6 +247,17 @@ function CRUD({
         editItem={editingItem}
         onSuccess={handleFormSuccess}
       />
+
+      {/* Document Upload Modal */}
+      {hasDocumentUpload && uploadingDocumentForItem && (
+        <DocumentUploadModal
+          open={!!uploadingDocumentForItem}
+          onOpenChange={handleDocumentUploadModalClose}
+          patientId={uploadingDocumentForItem.id}
+          patientName={`${uploadingDocumentForItem.first_name} ${uploadingDocumentForItem.last_name}`}
+          onSuccess={handleDocumentUploadSuccess}
+        />
+      )}
     </div>
   )
 }

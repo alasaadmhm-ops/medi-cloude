@@ -17,14 +17,12 @@ import {
 import { cn } from '@/lib/utils'
 import { CrudRepository } from '@/lib/repositories/crud.repository'
 
-interface SelectOption {
-    [key: string]: any
-}
+type SelectOption = Record<string, any>
 
 interface DataSelectProps<T> {
     endpoint: string
-    value?: T
-    onChange: (value: T) => void
+    value?: T | null
+    onChange: (value: T | null) => void
     placeholder?: string
     className?: string
     onAdd?: () => void
@@ -33,14 +31,21 @@ interface DataSelectProps<T> {
     searchPlaceholder?: string
     disabled?: boolean
     labelKey?: string | ((item: any) => string)
-    valueKey?: string
+    valueKey?: keyof SelectOption
     searchable?: boolean
     options?: SelectOption[]
     dontFetch?: boolean
     multiple?: boolean
+    refreshTrigger?: number
+    onAddOption?: (option: SelectOption) => void
+    selectRef?: null | React.RefObject<{ addOption: (option: SelectOption) => void }>
+    returnObject?: boolean
+    emptyOption?: boolean
+    emptyOptionText?: string
+    onOptionsChange?: (options: SelectOption[]) => void
 }
 
-export default function DataSelect<T extends string | string[]>({
+export default function DataSelect<T extends string | string[] | Record<string, any> | Record<string, any>[] | null>({
     endpoint,
     value,
     onChange,
@@ -56,7 +61,14 @@ export default function DataSelect<T extends string | string[]>({
     searchable = false,
     options: initialOptions = [],
     dontFetch = false,
-    multiple = false
+    multiple = false,
+    refreshTrigger = 0,
+    onAddOption,
+    selectRef,
+    returnObject = false,
+    emptyOption = false,
+    emptyOptionText = 'None',
+    onOptionsChange
 }: DataSelectProps<T>) {
     const [open, setOpen] = React.useState(false)
     const [options, setOptions] = React.useState<SelectOption[]>(initialOptions || [])
@@ -72,6 +84,23 @@ export default function DataSelect<T extends string | string[]>({
     React.useEffect(() => {
         loadingRef.current = loading
     }, [loading])
+
+    // Handle adding new option
+    const addOption = React.useCallback((newOption: SelectOption) => {
+        setOptions(prev => {
+            const newOptions = [newOption, ...prev]
+            onOptionsChange?.(newOptions)
+            return newOptions
+        })
+        if (onAddOption) {
+            onAddOption(newOption)
+        }
+    }, [onAddOption])
+
+    // Expose addOption through ref
+    React.useImperativeHandle(selectRef, () => ({
+        addOption
+    }), [addOption])
 
 
 
@@ -90,6 +119,10 @@ export default function DataSelect<T extends string | string[]>({
             
             try {
                 setLoading(true)
+                // Clear options when starting a new search
+                if (searchable && searchQuery.trim()) {
+                    setOptions([])
+                }
                 
                 let result: { data: SelectOption[], total: number }
                 
@@ -114,12 +147,14 @@ export default function DataSelect<T extends string | string[]>({
                 
                 const newOptions = result.data || []
                 setOptions(newOptions)
+                onOptionsChange?.(newOptions)
                 setHasMore(newOptions.length < result.total)
                 setPage(1)
                 
             } catch (error) {
                 console.error(`Failed to search data from ${endpoint}:`, error)
                 setOptions([])
+                onOptionsChange?.([])
             } finally {
                 setLoading(false)
             }
@@ -127,6 +162,7 @@ export default function DataSelect<T extends string | string[]>({
 
         if (dontFetch) {
             setOptions(initialOptions)
+            onOptionsChange?.(initialOptions)
             return
         }
 
@@ -135,7 +171,7 @@ export default function DataSelect<T extends string | string[]>({
         return () => {
             clearTimeout(timeoutId)
         }
-    }, [searchQuery, repository, endpoint, searchable, dontFetch])
+    }, [searchQuery, repository, endpoint, searchable, dontFetch, refreshTrigger])
 
     // Handle search input change
     const handleSearchChange = (search: string) => {
@@ -177,7 +213,11 @@ export default function DataSelect<T extends string | string[]>({
             }
             
             const newOptions = result.data || []
-            setOptions(prev => [...prev, ...newOptions])
+            setOptions(prev => {
+                const updatedOptions = [...prev, ...newOptions]
+                onOptionsChange?.(updatedOptions)
+                return updatedOptions
+            })
             
             // Calculate total by looking at current page and items per page
             const totalLoadedItems = (nextPage * 50) - 50 + newOptions.length
@@ -193,25 +233,97 @@ export default function DataSelect<T extends string | string[]>({
 
     // Handle selection
     const handleSelect = (selectedValue: string) => {
+        // Handle "none" option selection
+        if (selectedValue === '__none__') {
+            onChange(null as unknown as T);
+            if (!multiple) {
+                setOpen(false);
+            }
+            return;
+        }
+
         if (multiple) {
             const currentValues = Array.isArray(value) ? value : [] as string[];
             let newValues: string[];
-            if (currentValues.includes(selectedValue)) {
-                newValues = currentValues.filter(v => v !== selectedValue);
+            
+            if (returnObject) {
+                // For returnObject with multiple, check against both object values and string values
+                const isCurrentlySelected = currentValues.some(v => {
+                    if (typeof v === 'object' && v !== null) {
+                        return v[valueKey]?.toString() === selectedValue;
+                    }
+                    return v?.toString() === selectedValue;
+                });
+                
+                if (isCurrentlySelected) {
+                    newValues = ((currentValues as any[]).filter(v => {
+                        if (typeof v === 'object' && v !== null) {
+                            return v[valueKey]?.toString() !== selectedValue;
+                        }
+                        return v?.toString() !== selectedValue;
+                    }).map((v: any) => typeof v === 'object' ? v[valueKey]?.toString() : v?.toString()).filter(Boolean)) as string[];
+                } else {
+                    const mappedValues = (currentValues as any[]).map((v: any) => typeof v === 'object' ? v[valueKey]?.toString() : v?.toString()).filter(Boolean);
+                    newValues = [...mappedValues, selectedValue];
+                }
             } else {
-                newValues = [...currentValues, selectedValue];
+                if (currentValues.includes(selectedValue)) {
+                    newValues = currentValues.filter(v => v !== selectedValue);
+                } else {
+                    newValues = [...currentValues, selectedValue];
+                }
             }
-            onChange(newValues as T);
+            
+            if (returnObject) {
+                const selectedObjects = options.filter(option => 
+                    newValues.includes(option[valueKey].toString())
+                );
+                onChange(selectedObjects as T);
+            } else {
+                onChange(newValues as T);
+            }
         } else {
-            onChange(selectedValue === value ? '' as T : selectedValue as T);
+            // Check if currently selected (handles both object and single value)
+            const isCurrentlySelected = returnObject 
+                ? (typeof value === 'object' && value !== null 
+                    ? (value as Record<string, any>)[valueKey]?.toString() === selectedValue
+                    : value?.toString() === selectedValue)
+                : value === selectedValue;
+
+            if (returnObject) {
+                const selectedObject = isCurrentlySelected ? null : 
+                    options.find(option => option[valueKey].toString() === selectedValue);
+                onChange((selectedObject || '') as T);
+            } else {
+                onChange(isCurrentlySelected ? '' as T : selectedValue as T);
+            }
             setOpen(false);
         }
     }
 
     // Find selected option(s) for display
     const selectedOptions = multiple
-        ? options.filter(option => Array.isArray(value) && value.includes(option[valueKey].toString()))
-        : options.find(option => option[valueKey].toString() === value);
+        ? options.filter(option => {
+            if (returnObject && Array.isArray(value)) {
+                return value.some(v => {
+                    if (typeof v === 'object' && v !== null) {
+                        return v[valueKey]?.toString() === option[valueKey]?.toString();
+                    }
+                    return v?.toString() === option[valueKey]?.toString();
+                });
+            }
+            return Array.isArray(value) && value.includes(option[valueKey].toString());
+        })
+        : options.find(option => {
+            if (returnObject) {
+                if (typeof value === 'object' && value !== null) {
+                    return (value as Record<string, any>)[valueKey]?.toString() === option[valueKey]?.toString();
+                }
+                // Handle single value when returnObject is true
+                return option[valueKey].toString() === value?.toString();
+            }
+            return option[valueKey].toString() === value;
+        });
 
     // Handle scroll in command list
     const handleScroll = React.useCallback((event: React.UIEvent<HTMLDivElement>) => {
@@ -226,22 +338,24 @@ export default function DataSelect<T extends string | string[]>({
 
     return (
         <div className="flex items-center gap-2">
-            <Popover open={open} onOpenChange={setOpen}>
+            <Popover modal={true} open={open} onOpenChange={setOpen}>
                 <PopoverTrigger asChild>
                     <Button
                         variant="outline"
                         role="combobox"
                         aria-expanded={open}
-                        className={cn("w-full justify-between", className)}
+                        className={cn("w-full flex-1 justify-between", className)}
                         disabled={disabled}
                     >
                         {multiple
                             ? (Array.isArray(value) && value.length > 0
                                 ? `${value.length} selected`
                                 : placeholder)
-                            : (selectedOptions
-                                ? (typeof labelKey === 'function' ? labelKey(selectedOptions as SelectOption) : (selectedOptions as SelectOption)[labelKey])
-                                : placeholder)
+                            : (value === null && emptyOption
+                                ? emptyOptionText
+                                : (selectedOptions
+                                    ? (typeof labelKey === 'function' ? labelKey(selectedOptions as SelectOption) : (selectedOptions as SelectOption)[labelKey])
+                                    : placeholder))
                         }
                         <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                     </Button>
@@ -267,11 +381,39 @@ export default function DataSelect<T extends string | string[]>({
                                 )}
                             </CommandEmpty>
                             <CommandGroup>
+                                {emptyOption && !multiple && (
+                                    <CommandItem
+                                        key="__none__"
+                                        value="__none__"
+                                        onSelect={() => handleSelect('__none__')}
+                                        onClick={() => handleSelect('__none__')}
+                                        className="cursor-pointer"
+                                    >
+                                        <Check
+                                            className={cn(
+                                                "mr-2 h-4 w-4",
+                                                value === null ? "opacity-100" : "opacity-0"
+                                            )}
+                                        />
+                                        {emptyOptionText}
+                                    </CommandItem>
+                                )}
                                 {options.map((option) => {
                                     const optionValue = option[valueKey].toString();
                                     const isSelected = multiple
-                                        ? Array.isArray(value) && value.includes(optionValue)
-                                        : value === optionValue;
+                                        ? Array.isArray(value) && (returnObject 
+                                            ? value.some(v => {
+                                                if (typeof v === 'object' && v !== null) {
+                                                    return v[valueKey]?.toString() === optionValue;
+                                                }
+                                                return v?.toString() === optionValue;
+                                            })
+                                            : value.includes(optionValue))
+                                        : returnObject 
+                                            ? (typeof value === 'object' && value !== null 
+                                                ? (value as Record<string, any>)[valueKey]?.toString() === optionValue
+                                                : value?.toString() === optionValue)
+                                            : value === optionValue;
                                     return (
                                         <CommandItem
                                             key={optionValue}
