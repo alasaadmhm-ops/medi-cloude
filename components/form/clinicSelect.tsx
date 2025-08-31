@@ -2,7 +2,7 @@ import DataSelect from './DataSelect'
 
 interface ClinicSelectProps {
     value?: string | string[]
-    onChange: (value: string | string[]) => void
+    onChange: (value: string | string[] | null) => void
     placeholder?: string
     className?: string
     onAddClinic?: () => void

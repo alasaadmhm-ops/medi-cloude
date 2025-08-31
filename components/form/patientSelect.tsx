@@ -32,7 +32,7 @@ export default function PatientSelect({
 
     return (
         <>
-            <DataSelect
+            <DataSelect<string>
                 endpoint="patients"
                 value={value}
                 onChange={onChange}

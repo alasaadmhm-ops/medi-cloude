@@ -17,12 +17,12 @@ import {
 import { cn } from '@/lib/utils'
 import { CrudRepository } from '@/lib/repositories/crud.repository'
 
-type SelectOption = Record<string, any>
+export type SelectOption = Record<string, any>
 
 interface DataSelectProps<T> {
     endpoint: string
     value?: T | null
-    onChange: (value: T | null) => void
+    onChange: (value: T) => void
     placeholder?: string
     className?: string
     onAdd?: () => void
@@ -38,7 +38,7 @@ interface DataSelectProps<T> {
     multiple?: boolean
     refreshTrigger?: number
     onAddOption?: (option: SelectOption) => void
-    selectRef?: null | React.RefObject<{ addOption: (option: SelectOption) => void }>
+    selectRef?:  React.RefObject<{ addOption: (option: SelectOption) => void } | null>
     returnObject?: boolean
     emptyOption?: boolean
     emptyOptionText?: string
