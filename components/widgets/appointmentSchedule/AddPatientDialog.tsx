@@ -8,11 +8,12 @@ import { patientsRepository, CreatePatientData } from '@/lib/repositories/patien
 interface AddPatientDialogProps {
   open: boolean
   onClose: () => void
-  onPatientCreated: (patient: { id: number; first_name: string; last_name: string }) => void
+  onPatientCreated: (patient: { id: number; file_number: string; first_name: string; last_name: string }) => void
 }
 
 export default function AddPatientDialog({ open, onClose, onPatientCreated }: AddPatientDialogProps) {
   const [formData, setFormData] = useState<CreatePatientData>({
+    file_number: '',
     first_name: '',
     last_name: '',
     phone_number: ''
@@ -30,6 +31,10 @@ export default function AddPatientDialog({ open, onClose, onPatientCreated }: Ad
 
   const validateForm = () => {
     const newErrors: Partial<CreatePatientData> = {}
+    
+    if (!formData.file_number.trim()) {
+      newErrors.file_number = 'File number is required'
+    }
     
     if (!formData.first_name.trim()) {
       newErrors.first_name = 'First name is required'
@@ -60,7 +65,7 @@ export default function AddPatientDialog({ open, onClose, onPatientCreated }: Ad
       onPatientCreated(newPatient)
       
       // Reset form
-      setFormData({ first_name: '', last_name: '', phone_number: '' })
+      setFormData({ file_number: '', first_name: '', last_name: '', phone_number: '' })
       setErrors({})
       onClose()
     } catch (error) {
@@ -71,7 +76,7 @@ export default function AddPatientDialog({ open, onClose, onPatientCreated }: Ad
   }
 
   const handleClose = () => {
-    setFormData({ first_name: '', last_name: '', phone_number: '' })
+    setFormData({ file_number: '', first_name: '', last_name: '', phone_number: '' })
     setErrors({})
     onClose()
   }
@@ -88,6 +93,20 @@ export default function AddPatientDialog({ open, onClose, onPatientCreated }: Ad
         
         <form onSubmit={handleSubmit}>
           <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="file_number">File Number *</Label>
+              <Input
+                id="file_number"
+                value={formData.file_number}
+                onChange={(e) => handleFieldChange('file_number', e.target.value)}
+                placeholder="Enter file number"
+                className={errors.file_number ? 'border-red-500' : ''}
+              />
+              {errors.file_number && (
+                <p className="text-sm text-red-500">{errors.file_number}</p>
+              )}
+            </div>
+            
             <div className="space-y-2">
               <Label htmlFor="first_name">First Name *</Label>
               <Input

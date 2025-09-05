@@ -3,6 +3,7 @@ import { apiClient } from '@/lib/api'
 
 export interface Patient {
   id: number;
+  file_number: string;
   first_name: string;
   last_name: string;
   birthdate?: string;
@@ -60,12 +61,14 @@ export interface Patient {
 }
 
 export interface CreatePatientData {
+  file_number: string;
   first_name: string;
   last_name: string;
   phone_number: string;
 }
 
 export interface CreateFullPatientData {
+  file_number: string;
   first_name: string;
   last_name: string;
   birthdate: string;

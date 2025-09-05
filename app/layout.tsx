@@ -24,10 +24,13 @@ export default async function RootLayout({
 }>) {
   const locale = await getLocale();
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
-
-  const cookieJar = await cookies()
-  const token = cookieJar.get("auth_token")?.value;
-  const authState = await initAuthState(token)
+console.log("here")
+const cookieJar = await cookies()
+const token = cookieJar.get("auth_token")?.value;
+const isDoctor = cookieJar.get("is_doctor")?.value === "true";
+console.log("token", token)
+console.log("isDoctor", isDoctor)
+  const authState = await initAuthState(token, isDoctor)
 
   return (
     <html lang={locale} dir={dir} translate="no">

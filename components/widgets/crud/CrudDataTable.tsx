@@ -2,7 +2,7 @@
 
 import React, { memo } from 'react'
 import { ColumnDef, flexRender, getCoreRowModel, useReactTable } from '@tanstack/react-table'
-import { Edit, Trash2, Eye, Upload } from 'lucide-react'
+import { Edit, Trash2, Eye, Upload, FileText } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Button } from '@/components/ui/button'
@@ -28,6 +28,7 @@ interface CrudDataTableProps<TData extends Entity<any>, TValue> {
   onEdit?: (item: TData) => void
   onDelete?: (id: number) => void
   onUploadDocument?: (item: TData) => void
+  onViewDocuments?: (item: TData) => void
 }
 
 function CrudDataTable<TData extends Entity<any>, TValue>({
@@ -38,6 +39,7 @@ function CrudDataTable<TData extends Entity<any>, TValue>({
   onEdit,
   onDelete,
   onUploadDocument,
+  onViewDocuments,
 }: CrudDataTableProps<TData, TValue>) {
   const t = useTranslations()
 
@@ -59,6 +61,17 @@ function CrudDataTable<TData extends Entity<any>, TValue>({
                 title="View details"
               >
                 <Eye className="h-4 w-4" />
+              </Button>
+            )}
+            {onViewDocuments && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => onViewDocuments(item)}
+                className="h-8 w-8 p-0"
+                title="View documents"
+              >
+                <FileText className="h-4 w-4" />
               </Button>
             )}
             {onUploadDocument && (
@@ -138,6 +151,7 @@ function CrudDataTable<TData extends Entity<any>, TValue>({
     onEdit,
     onDelete,
     onUploadDocument,
+    onViewDocuments,
   }, "CrudDataTable")
 
   if (loading) {

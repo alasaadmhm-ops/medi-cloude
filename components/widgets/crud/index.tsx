@@ -15,6 +15,7 @@ import CrudFormModal from './CrudFormModal'
 import CrudViewModal from './CrudViewModal'
 import CrudSearchInput from './CrudSearchInput'
 import DocumentUploadModal from './DocumentUploadModal'
+import PatientDocumentsDialog from '../PatientDocumentsDialog'
 import { CrudFieldProps, FieldType } from './CrudFormFields'
 import useTraceUpdate from '@/hooks/useTraceUpdate'
 
@@ -29,6 +30,7 @@ interface CRUDProps {
   hasSearch?: boolean
   searchPlaceholder?: string
   hasDocumentUpload?: boolean
+  hasViewDocuments?: boolean
   useRepo?: () => CrudRepository
   disableDelete?: boolean
   disableCreate?: boolean
@@ -47,6 +49,7 @@ function CRUD({
   hasSearch = false,
   searchPlaceholder,
   hasDocumentUpload = false,
+  hasViewDocuments = false,
   useRepo,
   disableDelete,
   disableCreate,
@@ -58,6 +61,7 @@ function CRUD({
   const [editingItem, setEditingItem] = useState<Entity<any> | undefined>()
   const [viewingItem, setViewingItem] = useState<Entity<any> | undefined>()
   const [uploadingDocumentForItem, setUploadingDocumentForItem] = useState<Entity<any> | undefined>()
+  const [viewingDocumentsForItem, setViewingDocumentsForItem] = useState<Entity<any> | undefined>()
 
   const repository = useMemo(() => {
     if (useRepo) return useRepo()
@@ -94,7 +98,7 @@ function CRUD({
         header: field.label,
         cell: ({ getValue }) => {
           const value = getValue()
-          if (field.type === 'date' && value) {
+          if ((field.type === 'date' || field.type === 'birthdate') && value) {
             return new Date(value).toLocaleDateString()
           }
           if (field.type === 'gender-select') {
@@ -119,6 +123,10 @@ function CRUD({
 
   const handleUploadDocument = useCallback((item: Entity<any>) => {
     setUploadingDocumentForItem(item)
+  }, [])
+
+  const handleViewDocuments = useCallback((item: Entity<any>) => {
+    setViewingDocumentsForItem(item)
   }, [])
 
   const handleFormSuccess = useCallback(() => {
@@ -158,6 +166,10 @@ function CRUD({
     refreshData()
     setUploadingDocumentForItem(undefined)
   }, [refreshData])
+
+  const handleDocumentViewModalClose = useCallback(() => {
+    setViewingDocumentsForItem(undefined)
+  }, [])
 
   const displayTitle = useMemo(() => title || t('crud.title') || 'Data Management', [title, t])
   const displayCreateButtonText = useMemo(() => createButtonText || t('crud.create_new') || 'Create New', [createButtonText, t])
@@ -207,6 +219,7 @@ function CRUD({
         onEdit={!disableUpdate ? handleEdit : undefined}
         onDelete={!disableDelete ? handleDelete : undefined}
         onUploadDocument={!disableUpload && hasDocumentUpload ? handleUploadDocument : undefined}
+        onViewDocuments={hasViewDocuments ? handleViewDocuments : undefined}
       />
 
       {/* Pagination */}
@@ -256,6 +269,15 @@ function CRUD({
           patientId={uploadingDocumentForItem.id}
           patientName={`${uploadingDocumentForItem.first_name} ${uploadingDocumentForItem.last_name}`}
           onSuccess={handleDocumentUploadSuccess}
+        />
+      )}
+
+      {/* View Documents Modal */}
+      {hasViewDocuments && viewingDocumentsForItem && (
+        <PatientDocumentsDialog
+          open={!!viewingDocumentsForItem}
+          onOpenChange={handleDocumentViewModalClose}
+          patient={viewingDocumentsForItem}
         />
       )}
     </div>

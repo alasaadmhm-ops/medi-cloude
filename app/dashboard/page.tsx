@@ -23,9 +23,9 @@ export default function Dashboard() {
     return (
       <div className='w-full flex gap-2'>
         <div className='w-2xs h-full sticky top-0'>
-          <DaySelect 
-            selected={selectedDate} 
-            onSelect={handleDateChange} 
+          <DaySelect
+            selected={selectedDate}
+            onSelect={handleDateChange}
           />
         </div>
         <div className='flex-1'>
@@ -36,22 +36,20 @@ export default function Dashboard() {
   }
 
   return (
-    <div>
-      <div className='w-full hidden md:block'>
-        <div className='w-full flex gap-2'>
-          <div className='w-2xs h-full sticky top-0'>
-            <DaySelect 
-              selected={selectedDate} 
-              onSelect={handleDateChange} 
-            />
-          </div>
-          <div className='flex-1'>
-            <AppointmentSchedule 
+    <div className='w-full hidden overflow-hidden md:block'>
+      <div className='w-full flex gap-2'>
+        <div className='w-2xs h-full sticky top-0 flex-shrink-0'>
+          <DaySelect
+            selected={selectedDate}
+            onSelect={handleDateChange}
+          />
+        </div>
+        <div className='flex-1 min-w-0'>
+            <AppointmentSchedule
               selectedDate={selectedDate}
               onDateChange={handleDateChange}
-              onCreateAppointment={handleCreateAppointment} 
+              onCreateAppointment={handleCreateAppointment}
             />
-          </div>
         </div>
       </div>
     </div>

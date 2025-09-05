@@ -31,10 +31,10 @@ export const defaultAuthState: AuthState = {
   isDoctor: false,
 };
 
-export const initAuthState = async (initToken?: string): Promise<AuthState> => {
+export const initAuthState = async (initToken?: string, isDoctor: boolean = false): Promise<AuthState> => {
   let token = initToken || Cookies.get("auth_token");
   if (!token) return { ...defaultAuthState };
-  const user = await authRepository.getCurrentUser();
+  const user = isDoctor ? await authRepository.getCurrentDoctor() : await authRepository.getCurrentUser();
   if (user) {
     const roleNames = new Set(user.roles || []);
     return {
@@ -44,7 +44,7 @@ export const initAuthState = async (initToken?: string): Promise<AuthState> => {
       isLoading: false,
       failed: false,
       role: null,
-      isDoctor: false,
+      isDoctor: isDoctor,
     };
   }
 
@@ -114,6 +114,7 @@ export const createAuthStore = (initState: AuthState = defaultAuthState) => {
             isDoctor: true
           });
           Cookies.set("auth_token", token, { expires: 7, sameSite: "Lax" });
+          Cookies.set("is_doctor", "true", { expires: 7, sameSite: "Lax" });
           const user = await authRepository.getCurrentDoctor();
           if (user) {
             const roleNames = new Set(user.roles || []);
@@ -150,6 +151,7 @@ export const createAuthStore = (initState: AuthState = defaultAuthState) => {
     checkAuthStatus: async () => {
       set({ isLoading: true });
       const token = Cookies.get("auth_token");
+      const isDoctor = Cookies.get("is_doctor");
       if (!token) {
         set({
           user: null,
@@ -157,7 +159,7 @@ export const createAuthStore = (initState: AuthState = defaultAuthState) => {
           isAuthenticated: false,
           isLoading: false,
           role: null,
-          isDoctor: false,
+          isDoctor: isDoctor === "true",
         });
         return;
       }

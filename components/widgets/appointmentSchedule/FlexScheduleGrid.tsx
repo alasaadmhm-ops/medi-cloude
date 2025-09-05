@@ -36,8 +36,8 @@ const FlexScheduleGrid = React.memo(function FlexScheduleGrid({
 
     return (
         <SelectionProvider groupBy={groupBy} onCreateAppointment={onCreateAppointment}>
-            <div className="relative w-full overflow-x-auto">
-                <div className="flex w-full text-sm border border-border rounded-md overflow-hidden bg-white">
+            <div className='relative w-full min-w-0'>
+                <div className="flex text-sm border border-border rounded-md bg-white overflow-x-auto">
                     <TimeColumn />
                     {groupList.map((item: AppointmentItem) => (
                         <ScheduleColumn

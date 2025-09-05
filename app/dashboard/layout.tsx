@@ -2,23 +2,22 @@
 
 import React, { useCallback, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
-import { Home, Users, Calendar, Menu, User as UserIcon, Globe, CircleX, Settings, File as FileIcon, Zap, Droplet, Building, Tag, CreditCard, MessageCircle, BarChart, UserCog, Database, Loader2 } from 'lucide-react'
+import { Home, Users, Calendar, Menu, User as UserIcon, Globe, CircleX, Database, Loader2 } from 'lucide-react'
 import clsx from 'clsx'
 import ModuleLink from '@/components/layout/moduleLink'
 import { useTranslations } from 'next-intl'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { useAuthStore } from '@/providers/AuthProvider'
-import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover'
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
     const [collapsed, setCollapsed] = useState(true)
 
     return (
-        <div className="flex h-screen w-full overflow-hidden">
+        <div className="flex h-screen overflow-hidden w-full">
             <Sidebar onNavigate={() => { setCollapsed(true); }} collapsed={collapsed} onToggleSidebar={() => setCollapsed(true)} />
-            <div className="flex flex-1 flex-col">
+            <div className="flex flex-1 flex-col w-full">
                 <Header onToggleSidebar={() => setCollapsed(false)} collapsed={collapsed} />
-                <main className="flex-1 overflow-y-auto p-6">
+                <main className="flex-1 overflow-y-auto p-6 w-full">
                     {children}
                 </main>
             </div>

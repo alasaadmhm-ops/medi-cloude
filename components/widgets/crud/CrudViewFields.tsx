@@ -8,6 +8,7 @@ import {
   TextareaCrudViewField,
   SelectCrudViewField,
   DateCrudViewField,
+  BirthdateCrudViewField,
   GenderSelectCrudViewField,
   SocialStatusSelectCrudViewField,
   ArrayCrudViewField,
@@ -79,6 +80,14 @@ export function CrudViewField({ fieldConfig, data }: CrudViewFieldProps) {
     case 'date':
       return (
         <DateCrudViewField
+          label={label}
+          value={value}
+        />
+      )
+
+    case 'birthdate':
+      return (
+        <BirthdateCrudViewField
           label={label}
           value={value}
         />

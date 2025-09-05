@@ -10,6 +10,7 @@ import {
   SelectCrudField,
   PatientSelectCrudField,
   DateCrudField,
+  BirthdateCrudField,
   GenderSelectCrudField,
   SocialStatusSelectCrudField,
   ReferralSelectCrudField,
@@ -31,6 +32,7 @@ type FieldType =
   | 'select'
   | 'patient-select'
   | 'date'
+  | 'birthdate'
   | 'gender-select'
   | 'social-status-select'
   | 'referral-select'
@@ -90,6 +92,11 @@ interface PatientSelectFieldConfig extends BaseFieldConfig {
 
 interface DateFieldConfig extends BaseFieldConfig {
   type: 'date'
+  placeholder?: string
+}
+
+interface BirthdateFieldConfig extends BaseFieldConfig {
+  type: 'birthdate'
   placeholder?: string
 }
 
@@ -158,6 +165,7 @@ type CrudFieldProps =
   | SelectFieldConfig
   | PatientSelectFieldConfig
   | DateFieldConfig
+  | BirthdateFieldConfig
   | GenderSelectFieldConfig
   | SocialStatusSelectFieldConfig
   | ReferralSelectFieldConfig
@@ -213,6 +221,11 @@ interface PatientSelectFieldComponentProps extends BaseFieldComponentProps {
 
 interface DateFieldComponentProps extends BaseFieldComponentProps {
   type: 'date'
+  placeholder?: string
+}
+
+interface BirthdateFieldComponentProps extends BaseFieldComponentProps {
+  type: 'birthdate'
   placeholder?: string
 }
 
@@ -281,6 +294,7 @@ type CrudFieldComponentProps =
   | SelectFieldComponentProps
   | PatientSelectFieldComponentProps
   | DateFieldComponentProps
+  | BirthdateFieldComponentProps
   | GenderSelectFieldComponentProps
   | SocialStatusSelectFieldComponentProps
   | ReferralSelectFieldComponentProps
@@ -371,6 +385,17 @@ export function CrudFormField(props: CrudFieldComponentProps) {
     case 'date':
       return (
         <DateCrudField
+          control={control}
+          name={name}
+          label={label}
+          placeholder={props.placeholder}
+          required={required}
+        />
+      )
+
+    case 'birthdate':
+      return (
+        <BirthdateCrudField
           control={control}
           name={name}
           label={label}

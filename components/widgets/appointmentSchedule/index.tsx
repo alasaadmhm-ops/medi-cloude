@@ -11,6 +11,7 @@ import { appointmentsRepository, clinicsRepository, doctorsRepository } from '@/
 import { AppointmentApiResponse, CreateAppointmentData } from '@/types/appointments';
 import { LoaderIcon } from 'lucide-react';
 import moment from '@/lib/moment'
+import { cn } from '@/lib/utils';
 
 type AppointmentItem = {
     id: number;
@@ -289,7 +290,7 @@ function AppointmentSchedule({
 
     return (
         <div className="w-full space-y-4">
-            <Tabs defaultValue="clinics" className="w-full">
+            <Tabs defaultValue="clinics">
                 <TabsList className='translate-z-0'>
                     <TabsTrigger value="clinics">Clinics</TabsTrigger>
                     <TabsTrigger value="doctors">Doctors</TabsTrigger>

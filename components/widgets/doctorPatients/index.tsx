@@ -6,6 +6,7 @@ import moment from '@/lib/moment'
 import CrudDataTable from '../crud/CrudDataTable'
 import { ColumnDef } from '@tanstack/react-table'
 import CrudViewModal from '../crud/CrudViewModal'
+import PatientDocumentsDialog from '../PatientDocumentsDialog'
 
 export default function DoctorPatientsList() {
   const [patients, setPatients] = useState<Patient[]>([])
@@ -14,6 +15,8 @@ export default function DoctorPatientsList() {
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [viewingPatient, setViewingPatient] = useState<Patient | undefined>()
+  const [documentsDialogOpen, setDocumentsDialogOpen] = useState(false)
+  const [selectedPatientForDocuments, setSelectedPatientForDocuments] = useState<Patient | undefined>()
 
   const loadPatients = useCallback(async () => {
     setIsLoading(true)
@@ -54,6 +57,16 @@ export default function DoctorPatientsList() {
 
   const handleViewDetails = useCallback((patient: Patient) => {
     setViewingPatient(patient)
+  }, [])
+
+  const handleViewDocuments = useCallback((patient: Patient) => {
+    setSelectedPatientForDocuments(patient)
+    setDocumentsDialogOpen(true)
+  }, [])
+
+  const handleCloseDocumentsDialog = useCallback(() => {
+    setDocumentsDialogOpen(false)
+    setSelectedPatientForDocuments(undefined)
   }, [])
 
 
@@ -280,6 +293,7 @@ export default function DoctorPatientsList() {
         data={filteredPatients}
         loading={isLoading}
         onView={handleViewDetails}
+        onViewDocuments={handleViewDocuments}
       />
       <CrudViewModal
         open={!!viewingPatient}
@@ -288,6 +302,14 @@ export default function DoctorPatientsList() {
         viewItem={viewingPatient}
         title="Patient Details"
       />
+      {selectedPatientForDocuments && (
+        <PatientDocumentsDialog
+          open={documentsDialogOpen}
+          onOpenChange={handleCloseDocumentsDialog}
+          patient={selectedPatientForDocuments}
+          doctor
+        />
+      )}
     </>
   )
 }

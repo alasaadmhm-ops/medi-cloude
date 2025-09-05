@@ -170,14 +170,14 @@ export default function DoctorAppointmentsList({ selectedDate = new Date() }: Do
                       )}
                     </div>
                   </div>
-                  <div className="flex items-center gap-3">
+                  {appointment.visit && <div className="flex items-center gap-3">
                     <span className={`px-2 py-1 text-xs rounded-full font-medium ${getStatusColor(appointment.status)}`}>
                       {appointment.status}
                     </span>
                     <Button variant="outline" size="sm">
                       View Details
                     </Button>
-                  </div>
+                  </div>}
                 </div>
               ))}
             </div>

@@ -225,7 +225,7 @@ const ScheduleColumn = React.memo(function ScheduleColumn({
     }, [selectionState, columnId]);
 
     return (
-        <div className="flex-1 min-w-32 border-e last:border-e-0">
+        <div className="min-w-32 grow shrink-0 border-e last:border-e-0">
             <div className="h-10 px-2 font-medium text-start text-foreground border-b flex items-center whitespace-nowrap">
                 {title}
             </div>

@@ -9,6 +9,7 @@ import { ColumnDef } from '@tanstack/react-table'
 
 // Define the validation schema for patient data
 const patientSchema = yup.object({
+  file_number: yup.string().required('File number is required'),
   first_name: yup.string().required('First name is required'),
   last_name: yup.string().required('Last name is required'),
   birthdate: yup.string().required('Birth date is required'),
@@ -62,6 +63,13 @@ const patientSchema = yup.object({
 
 // Define the field configurations for the form
 const patientFieldConfigs = [
+  {
+    name: 'file_number',
+    label: 'File Number',
+    type: 'text' as const,
+    placeholder: 'Enter file number',
+    required: true
+  },
   // Personal Information
   {
     name: 'first_name',
@@ -78,35 +86,6 @@ const patientFieldConfigs = [
     required: true,
   },
   {
-    name: 'birthdate',
-    label: 'Birth Date',
-    type: 'date' as const,
-    placeholder: 'Select birth date',
-    required: true,
-  },
-  {
-    name: 'nationality',
-    label: 'Nationality',
-    type: 'nationality-select' as const,
-    placeholder: 'Enter nationality',
-    required: true,
-  },
-  {
-    name: 'gender',
-    label: 'Gender',
-    type: 'gender-select' as const,
-    required: true,
-  },
-  {
-    name: 'citizen_number',
-    label: 'Citizen Number',
-    type: 'text' as const,
-    placeholder: 'Enter citizen number',
-    required: true,
-  },
-  
-  // Contact Information
-  {
     name: 'phone_number',
     label: 'Phone Number',
     type: 'text' as const,
@@ -114,19 +93,48 @@ const patientFieldConfigs = [
     required: true,
   },
   {
+    name: 'birthdate',
+    label: 'Birth Date',
+    type: 'birthdate' as const,
+    placeholder: 'Select birth date',
+    required: false,
+  },
+  {
+    name: 'nationality',
+    label: 'Nationality',
+    type: 'nationality-select' as const,
+    placeholder: 'Enter nationality',
+    required: false,
+  },
+  {
+    name: 'gender',
+    label: 'Gender',
+    type: 'gender-select' as const,
+    required: false,
+  },
+  {
+    name: 'citizen_number',
+    label: 'Citizen Number',
+    type: 'text' as const,
+    placeholder: 'Enter citizen number',
+    required: false,
+  },
+  
+  // Contact Information
+  {
     name: 'address',
     label: 'Address',
     type: 'textarea' as const,
     placeholder: 'Enter address',
     rows: 3,
-    required: true,
+    required: false,
   },
   {
     name: 'email',
     label: 'Email',
     type: 'text' as const,
     placeholder: 'Enter email address',
-    required: true,
+    required: false,
   },
   
   // Personal Details
@@ -135,14 +143,14 @@ const patientFieldConfigs = [
     label: 'Social Status',
     type: 'social-status-select' as const,
     placeholder: 'Select social status',
-    required: true,
+    required: false,
   },
   {
     name: 'profession',
     label: 'Profession',
     type: 'text' as const,
     placeholder: 'Enter profession',
-    required: true,
+    required: false,
   },
   
   // Emergency Contact
@@ -151,14 +159,14 @@ const patientFieldConfigs = [
     label: 'Emergency Contact Name',
     type: 'text' as const,
     placeholder: 'Enter emergency contact name',
-    required: true,
+    required: false,
   },
   {
     name: 'emergency_phone_number',
     label: 'Emergency Contact Phone',
     type: 'text' as const,
     placeholder: 'Enter emergency contact phone',
-    required: true,
+    required: false,
   },
   
   // Medical Information
@@ -213,6 +221,10 @@ const patientFieldConfigs = [
 // Define custom table columns for patients
 const patientColumns: ColumnDef<any, any>[] = [
   {
+    accessorKey: 'file_number',
+    header: 'File Number'
+  },
+  {
     accessorKey: 'first_name',
     header: 'First Name',
   },
@@ -265,6 +277,7 @@ export default function Patients() {
       hasSearch={true}
       searchPlaceholder="Search patients by name, email, or phone..."
       hasDocumentUpload={true}
+      hasViewDocuments={true}
     />
   )
 }
