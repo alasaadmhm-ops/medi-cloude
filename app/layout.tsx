@@ -28,8 +28,6 @@ console.log("here")
 const cookieJar = await cookies()
 const token = cookieJar.get("auth_token")?.value;
 const isDoctor = cookieJar.get("is_doctor")?.value === "true";
-console.log("token", token)
-console.log("isDoctor", isDoctor)
   const authState = await initAuthState(token, isDoctor)
 
   return (

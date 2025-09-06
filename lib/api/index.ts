@@ -39,6 +39,7 @@ class AuthEvents {
 export const authEvents = new AuthEvents()
 
 class ApiClient {
+  private isRedirecting: boolean = false
   private baseURL: string
   private client: typeof ofetch
 
@@ -65,11 +66,13 @@ class ApiClient {
           config.options.headers.append('Content-Type', 'application/json')
         }
         if (token) {
+          this.isRedirecting = false
           config.options.headers.append('Authorization', `Bearer ${token}`)
         }
       },
-      onResponseError: ({ response, options }) => { 
-        if (response.status === 401 && !options.preventLogout) {
+      onResponseError: ({ response, options }) => {
+        if (!this.isRedirecting && response.status === 401 && !options.preventLogout) {
+          this.isRedirecting = true
           authEvents.emit('unauthorized')
         }
       },

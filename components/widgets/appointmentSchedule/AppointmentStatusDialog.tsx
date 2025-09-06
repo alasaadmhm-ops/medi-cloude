@@ -35,6 +35,11 @@ export default function AppointmentStatusDialog({
     return appointment.status !== 'paid' && appointment.status !== 'cancelled';
   }, [appointment]);
 
+  const isScheduled = useMemo(() => {
+    if (!appointment) return false;
+    return appointment.status === 'scheduled';
+  }, [appointment]);
+
   const handlePayment = useCallback(async () => {
     if (!appointment || !paidAmount) return;
 
@@ -127,37 +132,39 @@ export default function AppointmentStatusDialog({
         <div className="space-y-4">
           {canUpdateStatus && (
             <>
-              {/* Payment Section */}
-              <div className="space-y-3 p-4 border rounded-lg">
-                <div className="flex items-center gap-2">
-                  <DollarSign className="h-4 w-4 text-green-600" />
-                  <Label className="text-sm font-medium">Mark as Paid</Label>
+              {/* Payment Section - Only for scheduled appointments */}
+              {isScheduled && (
+                <div className="space-y-3 p-4 border rounded-lg">
+                  <div className="flex items-center gap-2">
+                    <DollarSign className="h-4 w-4 text-green-600" />
+                    <Label className="text-sm font-medium">Mark as Paid</Label>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="paidAmount" className="text-xs">
+                      Amount Paid
+                    </Label>
+                    <Input
+                      id="paidAmount"
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      placeholder="Enter amount"
+                      value={paidAmount}
+                      onChange={(e) => setPaidAmount(e.target.value)}
+                      disabled={isUpdating}
+                    />
+                  </div>
+                  <Button
+                    onClick={handlePayment}
+                    disabled={isUpdating || !paidAmount}
+                    className="w-full bg-green-600 hover:bg-green-700"
+                  >
+                    {isUpdating ? 'Processing...' : 'Mark as Paid'}
+                  </Button>
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="paidAmount" className="text-xs">
-                    Amount Paid
-                  </Label>
-                  <Input
-                    id="paidAmount"
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    placeholder="Enter amount"
-                    value={paidAmount}
-                    onChange={(e) => setPaidAmount(e.target.value)}
-                    disabled={isUpdating}
-                  />
-                </div>
-                <Button
-                  onClick={handlePayment}
-                  disabled={isUpdating || !paidAmount}
-                  className="w-full bg-green-600 hover:bg-green-700"
-                >
-                  {isUpdating ? 'Processing...' : 'Mark as Paid'}
-                </Button>
-              </div>
+              )}
 
-              {/* Cancellation Section */}
+              {/* Cancellation Section - Always available for non-cancelled/non-paid appointments */}
               <div className="space-y-3 p-4 border rounded-lg">
                 <div className="flex items-center gap-2">
                   <X className="h-4 w-4 text-red-600" />
