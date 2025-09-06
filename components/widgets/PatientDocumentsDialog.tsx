@@ -16,7 +16,7 @@ interface PatientDocumentsDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   patient: Patient
-  doctor: boolean
+  doctor?: boolean
 }
 
 export default function PatientDocumentsDialog({
