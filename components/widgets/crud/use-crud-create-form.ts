@@ -8,7 +8,7 @@ interface UseCrudFormProps {
   repository: CrudRepository;
   schema: ObjectSchema<Maybe<AnyObject>>;
   fields: Record<string, FieldType>;
-  onSuccess?: () => void;
+  onSuccess?: (apiRes: any) => void;
 }
 
 export default function useCrudForm({ 
@@ -74,8 +74,8 @@ export default function useCrudForm({
         return false;
       }
 
-      await repository.create(data);
-      onSuccess?.();
+      const apiRes = await repository.create(data);
+      onSuccess?.(apiRes);
       return true;
     } catch (error) {
       console.error('Error creating item:', error);
@@ -94,8 +94,8 @@ export default function useCrudForm({
         return false;
       }
 
-      await repository.update(id, data);
-      onSuccess?.();
+      const apiRes = await repository.update(id, data);
+      onSuccess?.(apiRes);
       return true;
     } catch (error) {
       console.error('Error updating item:', error);

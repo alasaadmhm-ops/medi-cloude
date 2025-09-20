@@ -67,6 +67,12 @@ export function useRolePermissions() {
       hasPermission(UserPermission.BACKOFFICE_SURGERIES_READ) ||
       hasPermission(UserPermission.BACKOFFICE_SURGERIES_UPDATE) ||
       hasPermission(UserPermission.BACKOFFICE_SURGERIES_DELETE),
+
+    canAccessBackofficeLabs: () =>
+      hasPermission(UserPermission.BACKOFFICE_LABS_CREATE) ||
+      hasPermission(UserPermission.BACKOFFICE_LABS_READ) ||
+      hasPermission(UserPermission.BACKOFFICE_LABS_UPDATE) ||
+      hasPermission(UserPermission.BACKOFFICE_LABS_DELETE),
   };
 
   return {
@@ -264,6 +270,15 @@ export function useRolePermissions() {
     canDeleteBackofficeSurgeries: () =>
       hasPermission(UserPermission.BACKOFFICE_SURGERIES_DELETE),
 
+    canCreateBackofficeLabs: () =>
+      hasPermission(UserPermission.BACKOFFICE_LABS_CREATE),
+    canReadBackofficeLabs: () =>
+      hasPermission(UserPermission.BACKOFFICE_LABS_READ),
+    canUpdateBackofficeLabs: () =>
+      hasPermission(UserPermission.BACKOFFICE_LABS_UPDATE),
+    canDeleteBackofficeLabs: () =>
+      hasPermission(UserPermission.BACKOFFICE_LABS_DELETE),
+
     canManageLabOrders: () =>
       hasPermission(UserPermission.MANAGE_LAB_ORDERS),
     canViewLabOrders: () =>
@@ -454,10 +469,24 @@ export function useRolePermissions() {
       backOffice.canAccessBackofficeSpecialties() ||
       backOffice.canAccessBackofficeInsurance() ||
       backOffice.canAccessBackofficeSensitivities() ||
-      backOffice.canAccessBackofficeSurgeries(),
+      backOffice.canAccessBackofficeSurgeries() ||
+      backOffice.canAccessBackofficeLabs(),
 
     canAccessTreatmentPlans: () =>
-      hasPermission(UserPermission.MANAGE_TREATMENT_PLANS),
+      hasPermission(UserPermission.MANAGE_TREATMENT_PLANS) ||
+      hasPermission(UserPermission.TREATMENT_PLANS_READ),
+
+    canCreateTreatmentPlans: () =>
+      hasPermission(UserPermission.MANAGE_TREATMENT_PLANS) ||
+      hasPermission(UserPermission.TREATMENT_PLANS_CREATE),
+
+    canUpdateTreatmentPlans: () =>
+      hasPermission(UserPermission.MANAGE_TREATMENT_PLANS) ||
+      hasPermission(UserPermission.TREATMENT_PLANS_UPDATE),
+
+    canDeleteTreatmentPlans: () =>
+      hasPermission(UserPermission.MANAGE_TREATMENT_PLANS) ||
+      hasPermission(UserPermission.TREATMENT_PLANS_DELETE),
 
     canAccessHRManagement: () =>
       hasRole(UserRole.ADMIN) ||

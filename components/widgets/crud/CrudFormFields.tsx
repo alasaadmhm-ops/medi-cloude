@@ -9,6 +9,7 @@ import {
   TextareaCrudField,
   SelectCrudField,
   PatientSelectCrudField,
+  DoctorSelectCrudField,
   DateCrudField,
   BirthdateCrudField,
   GenderSelectCrudField,
@@ -22,7 +23,11 @@ import {
   NationalitySelectCrudField,
   RoleMultiSelectCrudField,
   LabSelectCrudField,
-  LabCategorySelectCrudField
+  LabCategorySelectCrudField,
+  LabOrderTypeCrudField,
+  LabItemSelectCrudField,
+  TreatmentPlanStatusCrudField,
+  DoctorRoleCrudField
 } from './fields'
 import InsuranceRecordsField from '@/components/form/insuranceRecordsField'
 import MedicalRecordsField from '@/components/form/medicalRecordsField'
@@ -35,6 +40,7 @@ type FieldType =
   | 'textarea'
   | 'select'
   | 'patient-select'
+  | 'doctor-select'
   | 'date'
   | 'birthdate'
   | 'gender-select'
@@ -55,15 +61,21 @@ type FieldType =
   | 'roles-multi-select'
   | 'lab-select'
   | 'lab-category-select'
+  | 'lab-order-type-select'
+  | 'lab-item-select'
+  | 'treatment-plan-status-select'
+  | 'doctor-role-select'
+  | 'treatment-plan-doctors'
+  | 'treatment-plan-procedures'
   | 'custom'
-  | 'lab-select'
-  | 'lab-category-select'
 
 // Configuration types (used for fieldConfigs array)
 interface BaseFieldConfig {
   name: string
   label: string
   required?: boolean
+  defaultValue?: any
+  description?: string
 }
 
 interface TextFieldConfig extends BaseFieldConfig {
@@ -97,6 +109,11 @@ interface SelectFieldConfig extends BaseFieldConfig {
 
 interface PatientSelectFieldConfig extends BaseFieldConfig {
   type: 'patient-select'
+  placeholder?: string
+}
+
+interface DoctorSelectFieldConfig extends BaseFieldConfig {
+  type: 'doctor-select'
   placeholder?: string
 }
 
@@ -136,6 +153,16 @@ interface LabSelectFieldConfig extends BaseFieldConfig {
 
 interface LabCategorySelectFieldConfig extends BaseFieldConfig {
   type: 'lab-category-select'
+  placeholder?: string
+}
+
+interface LabOrderTypeSelectFieldConfig extends BaseFieldConfig {
+  type: 'lab-order-type-select'
+  placeholder?: string
+}
+
+interface LabItemSelectFieldConfig extends BaseFieldConfig {
+  type: 'lab-item-select'
   placeholder?: string
 }
 
@@ -182,9 +209,31 @@ interface ClinicMultiSelectFieldConfig extends BaseFieldConfig {
   placeholder?: string
 }
 
+interface TreatmentPlanStatusSelectFieldConfig extends BaseFieldConfig {
+  type: 'treatment-plan-status-select'
+  placeholder?: string
+  defaultValue?: string
+}
+
+interface DoctorRoleSelectFieldConfig extends BaseFieldConfig {
+  type: 'doctor-role-select'
+  placeholder?: string
+  defaultValue?: string
+}
+
 interface CustomFieldConfig extends BaseFieldConfig {
   type: 'custom'
   component: React.ComponentType<{ value: any; onChange: (value: any) => void; error?: string }>
+}
+
+interface TreatmentPlanStatusSelectFieldComponentProps extends BaseFieldComponentProps {
+  type: 'treatment-plan-status-select'
+  placeholder?: string
+}
+
+interface DoctorRoleSelectFieldComponentProps extends BaseFieldComponentProps {
+  type: 'doctor-role-select'
+  placeholder?: string
 }
 
 interface CustomFieldComponentProps extends BaseFieldComponentProps {
@@ -199,6 +248,7 @@ type CrudFieldProps =
   | TextareaFieldConfig
   | SelectFieldConfig
   | PatientSelectFieldConfig
+  | DoctorSelectFieldConfig
   | DateFieldConfig
   | BirthdateFieldConfig
   | GenderSelectFieldConfig
@@ -217,8 +267,10 @@ type CrudFieldProps =
   | RolesMultiSelectFieldConfig
   | LabSelectFieldConfig
   | LabCategorySelectFieldConfig
-  | LabSelectFieldConfig
-  | LabCategorySelectFieldConfig
+  | LabOrderTypeSelectFieldConfig
+  | LabItemSelectFieldConfig
+  | TreatmentPlanStatusSelectFieldConfig
+  | DoctorRoleSelectFieldConfig
   | CustomFieldConfig
 
 // Internal component types (with control prop)
@@ -260,6 +312,11 @@ interface PatientSelectFieldComponentProps extends BaseFieldComponentProps {
   placeholder?: string
 }
 
+interface DoctorSelectFieldComponentProps extends BaseFieldComponentProps {
+  type: 'doctor-select'
+  placeholder?: string
+}
+
 interface DateFieldComponentProps extends BaseFieldComponentProps {
   type: 'date'
   placeholder?: string
@@ -296,6 +353,16 @@ interface LabSelectFieldComponentProps extends BaseFieldComponentProps {
 
 interface LabCategorySelectFieldComponentProps extends BaseFieldComponentProps {
   type: 'lab-category-select'
+  placeholder?: string
+}
+
+interface LabOrderTypeSelectFieldComponentProps extends BaseFieldComponentProps {
+  type: 'lab-order-type-select'
+  placeholder?: string
+}
+
+interface LabItemSelectFieldComponentProps extends BaseFieldComponentProps {
+  type: 'lab-item-select'
   placeholder?: string
 }
 
@@ -349,6 +416,7 @@ type CrudFieldComponentProps =
   | TextareaFieldComponentProps
   | SelectFieldComponentProps
   | PatientSelectFieldComponentProps
+  | DoctorSelectFieldComponentProps
   | DateFieldComponentProps
   | BirthdateFieldComponentProps
   | GenderSelectFieldComponentProps
@@ -366,6 +434,10 @@ type CrudFieldComponentProps =
   | RolesMultiSelectFieldComponentProps
   | LabSelectFieldComponentProps
   | LabCategorySelectFieldComponentProps
+  | LabOrderTypeSelectFieldComponentProps
+  | LabItemSelectFieldComponentProps
+  | TreatmentPlanStatusSelectFieldComponentProps
+  | DoctorRoleSelectFieldComponentProps
   | CustomFieldComponentProps
 
 export function CrudFormField(props: CrudFieldComponentProps) {
@@ -434,6 +506,17 @@ export function CrudFormField(props: CrudFieldComponentProps) {
     case 'patient-select':
       return (
         <PatientSelectCrudField
+          control={control}
+          name={name}
+          label={label}
+          placeholder={props.placeholder}
+          required={required}
+        />
+      )
+
+    case 'doctor-select':
+      return (
+        <DoctorSelectCrudField
           control={control}
           name={name}
           label={label}
@@ -623,6 +706,48 @@ export function CrudFormField(props: CrudFieldComponentProps) {
     case 'lab-category-select':
       return (
         <LabCategorySelectCrudField
+          control={control}
+          name={name}
+          label={label}
+          placeholder={props.placeholder}
+          required={required}
+        />
+      )
+    case 'lab-order-type-select':
+      return (
+        <LabOrderTypeCrudField
+          control={control}
+          name={name}
+          label={label}
+          placeholder={props.placeholder}
+          required={required}
+        />
+      )
+    case 'lab-item-select':
+      return (
+        <LabItemSelectCrudField
+          control={control}
+          name={name}
+          label={label}
+          placeholder={props.placeholder}
+          required={required}
+        />
+      )
+
+    case 'treatment-plan-status-select':
+      return (
+        <TreatmentPlanStatusCrudField
+          control={control}
+          name={name}
+          label={label}
+          placeholder={props.placeholder}
+          required={required}
+        />
+      )
+
+    case 'doctor-role-select':
+      return (
+        <DoctorRoleCrudField
           control={control}
           name={name}
           label={label}

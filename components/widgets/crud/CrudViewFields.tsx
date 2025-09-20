@@ -13,10 +13,17 @@ import {
   SocialStatusSelectCrudViewField,
   ArrayCrudViewField,
   RelatedEntityCrudViewField,
-  BadgesCrudViewField
+  BadgesCrudViewField,
+  LabOrderTypeCrudViewField,
+  LabItemSelectCrudViewField,
+  TreatmentPlanStatusCrudViewField,
+  DoctorRoleCrudViewField,
+  TreatmentPlanDoctorsViewField,
+  TreatmentPlanProceduresViewField
 } from './fields'
 import { CrudFieldProps } from './CrudFormFields'
-import { Badge } from '@/components/ui/badge'
+import { get } from 'lodash'
+
 
 interface CrudViewFieldProps {
   fieldConfig: CrudFieldProps
@@ -25,15 +32,15 @@ interface CrudViewFieldProps {
 
 export function CrudViewField({ fieldConfig, data }: CrudViewFieldProps) {
   const { name, label, type } = fieldConfig
-  const value = data[name]
+  const value =  get(data, name)
 
   switch (type) {
     case 'text':
       return (
-        <TextCrudViewField
-          label={label}
-          value={value}
-        />
+          <TextCrudViewField
+            label={label}
+            value={value}
+          />
       )
 
     case 'number':
@@ -76,6 +83,26 @@ export function CrudViewField({ fieldConfig, data }: CrudViewFieldProps) {
           label={label}
           value={value}
           endpoint="patients"
+          nameFn={(entity) => `${entity.first_name} ${entity.last_name}`}
+        />
+      )
+
+    case 'doctor-select':
+      return (
+        <RelatedEntityCrudViewField
+          label={label}
+          value={value}
+          endpoint="doctors"
+          nameFn={(entity) => `${entity.first_name} ${entity.last_name}`}
+        />
+      )
+
+    case 'lab-select':
+      return (
+        <RelatedEntityCrudViewField
+          label={label}
+          value={value}
+          endpoint="backoffice/labs"
         />
       )
 
@@ -276,10 +303,59 @@ export function CrudViewField({ fieldConfig, data }: CrudViewFieldProps) {
 
     case 'roles-multi-select':
       return (
-        <BadgesCrudViewField  
+        <BadgesCrudViewField
           label={label}
           value={value}
           labelKey='display_name'
+        />
+      )
+
+    case 'lab-order-type-select':
+      return (
+        <LabOrderTypeCrudViewField
+          label={label}
+          value={value}
+        />
+      )
+
+    case 'lab-item-select':
+      return (
+        <LabItemSelectCrudViewField
+          label={label}
+          value={value}
+          labItem={data.lab_item}
+        />
+      )
+
+    case 'treatment-plan-status-select':
+      return (
+        <TreatmentPlanStatusCrudViewField
+          label={label}
+          value={value}
+        />
+      )
+
+    case 'doctor-role-select':
+      return (
+        <DoctorRoleCrudViewField
+          label={label}
+          value={value}
+        />
+      )
+
+    case 'treatment-plan-doctors':
+      return (
+        <TreatmentPlanDoctorsViewField
+          label={label}
+          value={value}
+        />
+      )
+
+    case 'treatment-plan-procedures':
+      return (
+        <TreatmentPlanProceduresViewField
+          label={label}
+          value={value}
         />
       )
 

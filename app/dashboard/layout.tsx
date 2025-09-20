@@ -2,7 +2,7 @@
 
 import React, { useCallback, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
-import { Home, Users, Calendar, Menu, User as UserIcon, Globe, CircleX, Database, Loader2, UserCheck, Shield, Lock, FlaskConical } from 'lucide-react'
+import { Home, Users, Calendar, Menu, User as UserIcon, Globe, CircleX, Database, Loader2, UserCheck, Shield, Lock, FlaskConical, FileText } from 'lucide-react'
 import clsx from 'clsx'
 import ModuleLink from '@/components/layout/moduleLink'
 import { useTranslations } from 'next-intl'
@@ -48,7 +48,7 @@ function Sidebar({
 }) {
     const t = useTranslations('sidebar');
     const hasRole = useAuthStore(state => state.hasRole);
-    const { canAccessRoleManagement, canAccessPatients, canViewLabOrders, canAccessDoctors, canAccessBackOffice, canAccessUsers, canAccessHRManagement } = useRolePermissions();
+    const { canAccessRoleManagement, canAccessPatients, canViewLabOrders, canAccessDoctors, canAccessBackOffice, canAccessUsers, canAccessHRManagement, canAccessTreatmentPlans } = useRolePermissions();
 
     const navItems: NavItem[] = [
         { label: t('dashboard'), description: t('dashboard_description'), href: '/dashboard', icon: Home },
@@ -60,6 +60,7 @@ function Sidebar({
         { label: 'Security', description: 'Manage roles and permissions', href: '/dashboard/security', icon: Lock, canAccess: canAccessRoleManagement() },
         { label: 'Users', description: 'Manage users', href: '/dashboard/users', icon: Users, canAccess: canAccessUsers() },
         { label: 'Lab', description: 'Manage lab items, categories and orders', href: '/dashboard/lab', icon: FlaskConical, canAccess: canViewLabOrders() },
+        { label: 'Treatment Plans', description: 'Manage patient treatment plans', href: '/dashboard/treatment-plans', icon: FileText, canAccess: canAccessTreatmentPlans() },
         // { label: t('calendar'), description: t('calendar_description'), href: '/dashboard/calendar', icon: Calendar },
         // { label: t('materials'), description: t('materials_description'), href: '/dashboard/materials', icon: FileIcon },
         // { label: t('laser'), description: t('laser_description'), href: '/dashboard/Laser', icon: Zap },

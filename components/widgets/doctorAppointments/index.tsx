@@ -126,8 +126,7 @@ export default function DoctorAppointmentsList({ selectedDate = new Date() }: Do
         <Tabs value={selectedClinicId || defaultClinicId} onValueChange={setSelectedClinicId} className="w-full">
           <TabsList className="translate-z-0">
             {clinicEntries.map(([clinicId, { clinic }]) => (
-              <TabsTrigger key={clinicId} value={clinicId} className="flex items-center gap-2">
-                <MapPin className="h-4 w-4" />
+              <TabsTrigger key={clinicId} value={clinicId}>
                 <span className="truncate">{clinic.title}</span>
               </TabsTrigger>
             ))}

@@ -33,11 +33,6 @@ export default function MyLeavesPage() {
     return diffDays
   }, [])
 
-  const customActions = useCallback((leave: Leave) => (
-    <Button variant="ghost" size="sm" onClick={() => {}}>
-      <Eye className="h-4 w-4" />
-    </Button>
-  ), [])
 
   const columns: ColumnDef<Leave>[] = useMemo(() => [
     {
@@ -129,7 +124,6 @@ export default function MyLeavesPage() {
         hasSearch={true}
         searchPlaceholder={t('search_placeholder')}
         useRepo={() => staffLeavesRepository}
-        customActions={customActions}
         disableUpdate={true}
         disableDelete={true}
       />

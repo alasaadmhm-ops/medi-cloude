@@ -4,6 +4,7 @@ import { CrudRepository } from '@/lib/repositories/crud.repository'
 interface RelatedEntity {
   id: number
   name: string
+  [key: string]: any
 }
 
 interface RelatedEntityCrudViewFieldProps {
@@ -11,14 +12,16 @@ interface RelatedEntityCrudViewFieldProps {
   value?: string | number
   endpoint: string
   nameKey?: string
+  nameFn?: (entity: RelatedEntity) => string
 }
 
-export function RelatedEntityCrudViewField({ label, value, endpoint, nameKey = 'name' }: RelatedEntityCrudViewFieldProps) {
+export function RelatedEntityCrudViewField({ label, value, endpoint, nameKey = 'name', nameFn }: RelatedEntityCrudViewFieldProps) {
   const [entityName, setEntityName] = useState<string>('')
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
     if (!value) {
+      console.warn(`Not fetching value of ${label} because it is not set.`)
       setEntityName('-')
       return
     }
@@ -28,7 +31,11 @@ export function RelatedEntityCrudViewField({ label, value, endpoint, nameKey = '
         setLoading(true)
         const repository = new CrudRepository<RelatedEntity>(endpoint)
         const entity = await repository.findOne(Number(value))
-        setEntityName(entity[nameKey as keyof RelatedEntity] ? `${entity[nameKey as keyof RelatedEntity]}` : `ID: ${value}`)
+        if (nameFn) {
+          setEntityName(nameFn(entity))
+        } else {
+          setEntityName(entity[nameKey as keyof RelatedEntity] ? `${entity[nameKey as keyof RelatedEntity]}` : `ID: ${value}`)
+        }
       } catch (error) {
         console.error(`Failed to fetch entity from ${endpoint}:`, error)
         setEntityName(`ID: ${value}`)

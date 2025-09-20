@@ -3,7 +3,7 @@
 import React, { memo } from 'react'
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
-import { FlaskConical, Layers, Package } from 'lucide-react'
+import { FlaskConical, Layers, Package, ShoppingCart } from 'lucide-react'
 import clsx from 'clsx'
 import { Button } from '@/components/ui/button'
 import { useRolePermissions } from '@/hooks/use-role-permissions'
@@ -37,6 +37,12 @@ function LabNav() {
       label: 'Lab Items',
       href: '/dashboard/lab/lab-items',
       icon: Package,
+      canAccess: canManageLabOrders(),
+    },
+    {
+      label: 'Orders',
+      href: '/dashboard/lab/orders',
+      icon: ShoppingCart,
       canAccess: canManageLabOrders(),
     },
   ]

@@ -20,7 +20,7 @@ interface CrudFormModalProps {
   schema: ObjectSchema<Maybe<AnyObject>>
   fieldConfigs: CrudFieldProps[]
   editItem?: Entity<any>
-  onSuccess?: () => void
+  onSuccess?: (apiRes: any) => void
 }
 
 function CrudFormModal({
@@ -42,9 +42,9 @@ function CrudFormModal({
     }, {} as Record<string, FieldType>)
     , [fieldConfigs])
 
-  const handleSuccess = useCallback(() => {
+  const handleSuccess = useCallback((apiRes: any) => {
     onOpenChange(false)
-    onSuccess?.()
+    onSuccess?.(apiRes)
   }, [onOpenChange, onSuccess])
 
   const {

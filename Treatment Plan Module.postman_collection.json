@@ -1,0 +1,406 @@
+{
+	"info": {
+		"_postman_id": "4c044534-e3a2-4470-83ea-ecef3d2693b6",
+		"name": "Treatment Plan Module",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "45809580",
+		"_collection_link": "https://cloudy-astronaut-803728.postman.co/workspace/MedCloud~3641d97b-98d8-4020-876d-80d453c0b9d8/collection/45902530-4c044534-e3a2-4470-83ea-ecef3d2693b6?action=share&source=collection_link&creator=45809580"
+	},
+	"item": [
+		{
+			"name": "Plans",
+			"item": [
+				{
+					"name": "Get All Plans",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/treatment-plans",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"treatment-plans"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Plan",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{admin_auth}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"patient_id\": 1,\n    \"main_doctor_id\": 1,\n    \"description\": \"Comprehensive dental restoration plan\",\n    \"start_date\": \"2025-10-01\",\n    \"end_date\": \"2026-03-31\",\n    \"status\": \"draft\",\n    \"insurance_company\": \"Global Health Insurance\",\n    \"insurance_policy_number\": \"GH-555-1234\",\n    \"doctors\": [\n        {\n            \"doctor_id\": 1,\n            \"role\": \"lead\"\n        }\n    ],\n    \"procedures\": [\n        {\n            \"procedure_name\": \"Root Canal Therapy - Molar 16\",\n            \"tooth_site\": \"16\",\n            \"required_sessions\": 2,\n            \"estimated_cost\": 1200.00,\n            \"covered_by_insurance\": true,\n            \"requires_insurance_approval\": true,\n            \"insurance_approval_number\": \"APPR-RC-789\",\n            \"insurance_coverage_percentage\": 80.00,\n            \"insurance_covered_amount\": 960.00,\n            \"patient_expected_amount\": 240.00,\n            \"status\": \"not_started\",\n            \"notes\": \"Patient reports severe pain.\"\n        },\n        {\n            \"procedure_name\": \"Porcelain Crown for Molar 16\",\n            \"tooth_site\": \"16\",\n            \"required_sessions\": 1,\n            \"estimated_cost\": 1500.00,\n            \"covered_by_insurance\": false,\n            \"status\": \"not_started\",\n            \"notes\": \"To be completed after root canal.\"\n        }\n    ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/treatment-plans",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"treatment-plans"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Plan",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/treatment-plans/1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"treatment-plans",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Plan",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"description\": \"Updated: Comprehensive dental restoration plan\",\n    \"status\": \"active\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/treatment-plans/1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"treatment-plans",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Plan",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/treatment-plans/1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"treatment-plans",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Attach Doctors",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"doctors\": [\n        {\n            \"doctor_id\": 3,\n            \"role\": \"consultant\"\n        }\n    ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/treatment-plans/1/doctors",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"treatment-plans",
+								"1",
+								"doctors"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Change Status",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"status\": \"completed\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/treatment-plans/1/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"treatment-plans",
+								"1",
+								"status"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Completion Percentage",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/treatment-plans/1/completion-percentage",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"treatment-plans",
+								"1",
+								"completion-percentage"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Close Plan",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/treatment-plans/1/close",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"treatment-plans",
+								"1",
+								"close"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Procedures",
+			"item": [
+				{
+					"name": "Add Procedure to Plan",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"treatment_plan_id\": 1,\n    \"procedure_name\": \"Dental Check-up\",\n    \"tooth_site\": \"Full Mouth\",\n    \"required_sessions\": 1,\n    \"estimated_cost\": 150.00,\n    \"covered_by_insurance\": true,\n    \"requires_insurance_approval\": false,\n    \"status\": \"not_started\",\n    \"notes\": \"Routine six-month check-up.\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/treatment-plans/procedures",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"treatment-plans",
+								"procedures"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Sessions",
+			"item": [
+				{
+					"name": "Add Session to Procedure",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"treatment_plan_procedure_id\": 1,\n    \"session_number\": 1,\n    \"status\": \"planned\",\n    \"planned_date\": \"2025-10-05\",\n    \"duration\": 60,\n    \"notes\": \"First session for root canal.\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/treatment-plans/sessions",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"treatment-plans",
+								"sessions"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Link Session to Visit",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"visit_id\": 1\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/treatment-plans/sessions/1/link-visit",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"treatment-plans",
+								"sessions",
+								"1",
+								"link-visit"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Link Session to Appointment",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"appointment_id\": 1\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/treatment-plans/sessions/1/link-appointment",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"treatment-plans",
+								"sessions",
+								"1",
+								"link-appointment"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}

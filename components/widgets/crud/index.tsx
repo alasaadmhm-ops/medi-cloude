@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useMemo, useState, useCallback, memo } from 'react'
+import React, { useMemo, useState, useCallback, memo, forwardRef, useImperativeHandle } from 'react'
 import { ColumnDef } from '@tanstack/react-table'
 import { Plus } from 'lucide-react'
 import { useTranslations } from 'next-intl'
@@ -19,6 +19,10 @@ import PatientDocumentsDialog from '../PatientDocumentsDialog'
 import { CrudFieldProps, FieldType } from './CrudFormFields'
 import useTraceUpdate from '@/hooks/useTraceUpdate'
 import { useRolePermissions } from '@/hooks/use-role-permissions'
+
+export interface CRUDRef {
+  refresh: () => void
+}
 
 interface CRUDProps {
   resourceEndpoint: string
@@ -47,9 +51,10 @@ interface CRUDProps {
   deletePermission?: UserPermission
   updatePermission?: UserPermission
   createPermission?: UserPermission
+  onCreated?: (item: Entity<any>) => void
 }
 
-function CRUD({
+const CRUD = forwardRef<CRUDRef, CRUDProps>(({
   resourceEndpoint,
   schema,
   fieldConfigs,
@@ -75,8 +80,9 @@ function CRUD({
   viewPermission,
   deletePermission,
   updatePermission,
-  createPermission
-}: CRUDProps) {
+  createPermission,
+  onCreated,
+}, ref) => {
   const { hasPermission } = useRolePermissions()
   const t = useTranslations()
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
@@ -101,6 +107,11 @@ function CRUD({
     performSearch,
     clearSearch,
   } = useCrudView({ repository, hasPagination, hasSearch, filters })
+
+  // Expose refresh function through ref
+  useImperativeHandle(ref, () => ({
+    refresh: refreshData,
+  }), [refreshData])
 
   const defaultColumns: ColumnDef<any, any>[] = useMemo(() => {
     if (tableColumns) return tableColumns
@@ -154,10 +165,11 @@ function CRUD({
     setViewingDocumentsForItem(item)
   }, [])
 
-  const handleFormSuccess = useCallback(() => {
+  const handleFormSuccess = useCallback((apiRes: any) => {
+    onCreated?.(apiRes)
     refreshData()
     setEditingItem(undefined)
-  }, [refreshData])
+  }, [refreshData, onCreated])
 
   const handleSearch = useCallback((query: string) => {
     performSearch(query)
@@ -312,7 +324,7 @@ function CRUD({
       )}
     </div>
   )
-}
+})
 
 // Memoize the CRUD component to prevent unnecessary re-renders
 const MemoizedCRUD = memo(CRUD)

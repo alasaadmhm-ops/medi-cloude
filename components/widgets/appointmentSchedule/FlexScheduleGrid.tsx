@@ -27,6 +27,11 @@ const FlexScheduleGrid = React.memo(function FlexScheduleGrid({
     loadingAppointments: Set<string>;
     selectedDate: Date;
 }) {
+    const isToday = useMemo(() => {
+        const today = new Date();
+        return selectedDate.toDateString() === today.toDateString();
+    }, [selectedDate]);
+
     const [currentTime, setCurrentTime] = useState(new Date());
 
     // Update current time every minute
@@ -122,12 +127,12 @@ const FlexScheduleGrid = React.memo(function FlexScheduleGrid({
                 </div>
                 
                 {/* Current time indicator line */}
-                <div 
+                {isToday && <div 
                     className="absolute left-0 right-0 h-0.5 bg-red-500 z-20 pointer-events-none"
                     style={{
                         top: `${40 + (getCurrentTimePosition * 48)}px` // 40px for header + position * 48px per slot
                     }}
-                />
+                />}
             </div>
         </SelectionProvider>
     );

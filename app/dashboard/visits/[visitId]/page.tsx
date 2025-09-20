@@ -13,6 +13,8 @@ import { VisitNotes } from '@/components/visits/VisitOverview'
 import { PatientTab } from '@/components/visits/PatientTab'
 import { AppointmentTab } from '@/components/visits/AppointmentTab'
 import { ProceduresTab } from '@/components/visits/ProceduresTab'
+import { TreatmentPlansTab } from '@/components/visits/TreatmentPlansTab'
+import LinkedTreatmentSessions from '@/components/visits/LinkedTreatmentSessions'
 import PatientDocumentUploadModal from '@/components/widgets/crud/PatientDocumentUploadModal'
 
 export default function VisitDetailsPage() {
@@ -115,6 +117,9 @@ export default function VisitDetailsPage() {
     <div className="max-w-6xl mx-auto p-6 space-y-6">
       <VisitHeader visit={visit} onUploadPatientDocuments={() => setDocumentUploadOpen(true)} onStatusChange={handleStatusChange} />
 
+      {/* Linked Treatment Sessions */}
+      <LinkedTreatmentSessions visitId={parseInt(visitId)} patientId={visit.patient_id} />
+
       <PatientDocumentUploadModal
         open={documentUploadOpen}
         onOpenChange={setDocumentUploadOpen}
@@ -131,6 +136,7 @@ export default function VisitDetailsPage() {
           <TabsTrigger value="patient">Patient</TabsTrigger>
           <TabsTrigger value="appointment">Appointment</TabsTrigger>
           <TabsTrigger value="procedures">Procedures</TabsTrigger>
+          <TabsTrigger value="treatment-plans">Treatment Plans</TabsTrigger>
           <TabsTrigger value="notes">Visit Notes</TabsTrigger>
         </TabsList>
 
@@ -159,6 +165,10 @@ export default function VisitDetailsPage() {
             onRemoveProcedure={handleRemoveProcedureWithErrorHandling}
             onCancelAddProcedure={resetProcedureDialog}
           />
+        </TabsContent>
+
+        <TabsContent value="treatment-plans">
+          <TreatmentPlansTab patientId={visit.patient_id} visitId={parseInt(visitId)} />
         </TabsContent>
       </Tabs>
     </div>

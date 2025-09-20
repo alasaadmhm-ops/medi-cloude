@@ -128,6 +128,10 @@ export enum UserPermission {
     BACKOFFICE_SURGERIES_READ = 'backoffice.surgeries.read',
     BACKOFFICE_SURGERIES_UPDATE = 'backoffice.surgeries.update',
     BACKOFFICE_SURGERIES_DELETE = 'backoffice.surgeries.delete',
+    BACKOFFICE_LABS_CREATE = 'backoffice.labs.create',
+    BACKOFFICE_LABS_READ = 'backoffice.labs.read',
+    BACKOFFICE_LABS_UPDATE = 'backoffice.labs.update',
+    BACKOFFICE_LABS_DELETE = 'backoffice.labs.delete',
 
     // LAB
     MANAGE_LAB_ORDERS = 'manage-lab-orders',
@@ -159,5 +163,13 @@ export enum UserPermission {
     SYSTEM_SETTINGS = 'system.settings',
 
     // Treatment Plans
+    TREATMENT_PLANS_CREATE = 'treatment-plans.create',
+    TREATMENT_PLANS_READ = 'treatment-plans.read',
+    TREATMENT_PLANS_UPDATE = 'treatment-plans.update',
+    TREATMENT_PLANS_DELETE = 'treatment-plans.delete',
+    TREATMENT_PLANS_STATUS = 'treatment-plans.status',
+    TREATMENT_PLANS_DOCTORS = 'treatment-plans.doctors',
+    TREATMENT_PLANS_PROCEDURES = 'treatment-plans.procedures',
+    TREATMENT_PLANS_SESSIONS = 'treatment-plans.sessions',
     MANAGE_TREATMENT_PLANS = 'manage-treatment-plans'
 }
