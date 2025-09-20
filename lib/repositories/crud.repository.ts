@@ -4,9 +4,11 @@ import { FetchOptions } from "ofetch";
 
 export class CrudRepository<T = unknown> {
   protected baseUrl: string;
+  protected paginated: boolean;
 
-  constructor(baseUrl: string) {
+  constructor(baseUrl: string, paginated: boolean = true) {
     this.baseUrl = baseUrl;
+    this.paginated = paginated;
   }
 
   public async create(data: RawData<T>): Promise<Entity<T>> {
@@ -42,7 +44,7 @@ export class CrudRepository<T = unknown> {
   ): Promise<Entity<T>[] | { data: Entity<T>[]; total: number }> {
     const filters = params?.filters || {};
     const sort = params?.sort || {};
-    const pagination = params?.pagination || null;
+    const pagination = this.paginated ? params?.pagination || null : null;
 
     if (pagination) {
       const response = await apiClient.get<{
@@ -66,6 +68,15 @@ export class CrudRepository<T = unknown> {
         },
         ...options,
       });
+      
+      // When paginated is false, wrap the response to match expected format
+      if (!this.paginated && Array.isArray(response.data)) {
+        return {
+          data: response.data,
+          total: response.data.length
+        };
+      }
+      
       return response.data;
     }
   }
@@ -84,20 +95,43 @@ export class CrudRepository<T = unknown> {
   ): Promise<{ data: Entity<T>[]; total: number }> {
     const filters = params?.filters || {};
     const sort = params?.sort || {};
-    const pagination = params?.pagination || { page: 1, perPage: 10 };
+    const pagination = this.paginated ? (params?.pagination || { page: 1, perPage: 10 }) : null;
 
-    const response = await apiClient.get<{ data: Entity<T>[]; total: number }>(`${this.baseUrl}/search`, {
-      params: {
-        ...filters,
-        ...sort,
-        query,
-        page: pagination.page,
-        per_page: pagination.perPage,
-      },
-      ...options,
-    });
-    
-    return response.data;
+    if (pagination) {
+      const response = await apiClient.get<{ data: Entity<T>[]; total: number }>(`${this.baseUrl}/search`, {
+        params: {
+          ...filters,
+          ...sort,
+          query,
+          page: pagination.page,
+          per_page: pagination.perPage,
+        },
+        ...options,
+      });
+      
+      return response.data;
+    } else {
+      // When pagination is disabled, search without pagination parameters
+      const response = await apiClient.get<Entity<T>[]>(`${this.baseUrl}/search`, {
+        params: {
+          ...filters,
+          ...sort,
+          query,
+        },
+        ...options,
+      });
+      
+      // Wrap response to match expected format
+      if (Array.isArray(response.data)) {
+        return {
+          data: response.data,
+          total: response.data.length
+        };
+      }
+      
+      // If response is already in expected format, return as is
+      return response.data as { data: Entity<T>[]; total: number };
+    }
   }
 
   public async delete(id: number): Promise<void> {

@@ -6,6 +6,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { AuthProvider } from "@/providers/AuthProvider";
 import { cookies } from "next/headers";
 import { initAuthState } from "@/lib/stores/auth.store";
+import { Toaster } from "sonner";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -24,11 +25,9 @@ export default async function RootLayout({
 }>) {
   const locale = await getLocale();
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
-console.log("here")
-const cookieJar = await cookies()
-const token = cookieJar.get("auth_token")?.value;
-const isDoctor = cookieJar.get("is_doctor")?.value === "true";
-  const authState = await initAuthState(token, isDoctor)
+  const cookieJar = await cookies()
+  const token = cookieJar.get("auth_token")?.value;
+  const authState = await initAuthState(token)
 
   return (
     <html lang={locale} dir={dir} translate="no">
@@ -39,6 +38,7 @@ const isDoctor = cookieJar.get("is_doctor")?.value === "true";
         <NextIntlClientProvider>
           <AuthProvider initialState={authState}>
             {children}
+            <Toaster />
           </AuthProvider>
         </NextIntlClientProvider>
       </body>

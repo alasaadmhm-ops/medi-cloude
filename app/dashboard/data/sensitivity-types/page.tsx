@@ -3,6 +3,7 @@
 import React from 'react'
 import CRUD from '@/components/widgets/crud'
 import * as yup from 'yup'
+import { UserPermission } from '@/types'
 
 const sensitivityTypeSchema = yup.object({
   name: yup.string().required('Name is required'),
@@ -36,6 +37,10 @@ export default function SensitivityTypesPage() {
       title="Sensitivity Types Management"
       createButtonText="Add New Sensitivity Type"
       hasPagination={true}
+      createPermission={UserPermission.BACKOFFICE_SENSITIVITIES_CREATE}
+      updatePermission={UserPermission.BACKOFFICE_SENSITIVITIES_UPDATE}
+      deletePermission={UserPermission.BACKOFFICE_SENSITIVITIES_DELETE}
+      viewPermission={UserPermission.BACKOFFICE_SENSITIVITIES_READ}
     />
   )
 }

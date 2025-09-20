@@ -43,9 +43,9 @@ export default function InsuranceRecordsField({
 
   return (
     <div className="space-y-2">
-      <Label>
+      <Label className='gap-0'>
         {label}
-        {required && <span className="text-destructive ml-1">*</span>}
+        {required && <span className="text-destructive ms-0.5">*</span>}
       </Label>
       
       <Collapsible open={isExpanded} onOpenChange={setIsExpanded}>

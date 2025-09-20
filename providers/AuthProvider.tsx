@@ -23,7 +23,7 @@ export const AuthProvider = ({ children, initialState }: AuthProviderProps) => {
 
   useEffect(() => {
     const unsubscribe = authEvents.on('unauthorized', async () => {
-      await storeRef.current?.getState().logout()
+      await storeRef.current?.getState().logout(false)
       router.push('/auth/login')
       unsubscribe()
     })

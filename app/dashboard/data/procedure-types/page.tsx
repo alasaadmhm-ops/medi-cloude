@@ -3,6 +3,7 @@
 import React from 'react'
 import CRUD from '@/components/widgets/crud'
 import * as yup from 'yup'
+import { UserPermission } from '@/types'
 
 const procedureTypeSchema = yup.object({
   title: yup.string().required('Title is required'),
@@ -36,6 +37,10 @@ export default function ProcedureTypesPage() {
       title="Procedure Types Management"
       createButtonText="Add New Procedure Type"
       hasPagination={true}
+      createPermission={UserPermission.BACKOFFICE_PROCEDURES_CREATE}
+      updatePermission={UserPermission.BACKOFFICE_PROCEDURES_UPDATE}
+      deletePermission={UserPermission.BACKOFFICE_PROCEDURES_DELETE}
+      viewPermission={UserPermission.BACKOFFICE_PROCEDURES_READ}
     />
   )
 }

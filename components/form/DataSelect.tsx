@@ -43,6 +43,7 @@ interface DataSelectProps<T> {
     emptyOption?: boolean
     emptyOptionText?: string
     onOptionsChange?: (options: SelectOption[]) => void
+    paginated?: boolean
 }
 
 export default function DataSelect<T extends string | string[] | Record<string, any> | Record<string, any>[] | null>({
@@ -68,7 +69,8 @@ export default function DataSelect<T extends string | string[] | Record<string, 
     returnObject = false,
     emptyOption = false,
     emptyOptionText = 'None',
-    onOptionsChange
+    onOptionsChange,
+    paginated = true
 }: DataSelectProps<T>) {
     const [open, setOpen] = React.useState(false)
     const [options, setOptions] = React.useState<SelectOption[]>(initialOptions || [])
@@ -77,7 +79,7 @@ export default function DataSelect<T extends string | string[] | Record<string, 
     const [hasMore, setHasMore] = React.useState(true)
     const [page, setPage] = React.useState(1)
     const controller = React.useRef(new AbortController())
-    const repository = React.useMemo(() => new CrudRepository<SelectOption>(endpoint), [endpoint])
+    const repository = React.useMemo(() => new CrudRepository<SelectOption>(endpoint, paginated), [endpoint, paginated])
     const loadingRef = React.useRef(false)
 
     // Update loading ref when loading state changes
@@ -129,18 +131,18 @@ export default function DataSelect<T extends string | string[] | Record<string, 
                 if (searchable && searchQuery.trim()) {
                     // Use search endpoint when query exists and searchable is enabled
                     result = await repository.search(searchQuery, {
-                        pagination: {
+                        pagination: paginated ? {
                             page: 1,
                             perPage: 50
-                        }
+                        } : null
                     }, { signal: controller.current.signal })
                 } else {
                     // Use regular findMany when no search query or searchable is disabled
                     const response = await repository.findMany({
-                        pagination: {
+                        pagination: paginated ? {
                             page: 1,
                             perPage: 50
-                        }
+                        } : null
                     }, { signal: controller.current.signal }) as { data: SelectOption[], total: number }
                     result = response
                 }
@@ -148,7 +150,7 @@ export default function DataSelect<T extends string | string[] | Record<string, 
                 const newOptions = result.data || []
                 setOptions(newOptions)
                 onOptionsChange?.(newOptions)
-                setHasMore(newOptions.length < result.total)
+                setHasMore(paginated && newOptions.length < result.total)
                 setPage(1)
                 
             } catch (error) {
@@ -180,7 +182,7 @@ export default function DataSelect<T extends string | string[] | Record<string, 
 
     // Load more data on scroll
     const handleLoadMore = React.useCallback(async () => {
-        if (loadingRef.current || !hasMore) return
+        if (loadingRef.current || !hasMore || !paginated) return
 
         if (dontFetch) {
             return
@@ -196,18 +198,18 @@ export default function DataSelect<T extends string | string[] | Record<string, 
             if (searchable && searchQuery.trim()) {
                 // Use search endpoint when query exists and searchable is enabled
                 result = await repository.search(searchQuery, {
-                    pagination: {
+                    pagination: paginated ? {
                         page: nextPage,
                         perPage: 50
-                    }
+                    } : null
                 }, { signal: controller.current.signal })
             } else {
                 // Use regular findMany when no search query or searchable is disabled
                 const response = await repository.findMany({
-                    pagination: {
+                    pagination: paginated ? {
                         page: nextPage,
                         perPage: 50
-                    }
+                    } : null
                 }, { signal: controller.current.signal }) as { data: SelectOption[], total: number }
                 result = response
             }
@@ -221,7 +223,7 @@ export default function DataSelect<T extends string | string[] | Record<string, 
             
             // Calculate total by looking at current page and items per page
             const totalLoadedItems = (nextPage * 50) - 50 + newOptions.length
-            setHasMore(totalLoadedItems < result.total)
+            setHasMore(paginated && totalLoadedItems < result.total)
             setPage(nextPage)
             
         } catch (error) {

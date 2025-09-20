@@ -82,34 +82,12 @@ export class AppointmentsRepository {
     }
   }
 
-  async getAppointmentsByDateRange(startDate: string, endDate: string): Promise<AppointmentApiResponse[]> {
-    try {
-      const response = await apiClient.get<{ data: AppointmentApiResponse[]; total: number }>(
-        this.baseUrl,
-        {
-          params: { 
-            start_date: startDate,
-            end_date: endDate,
-            per_page: 100
-          }
-        }
-      );
-      return response.data.data;
-    } catch (error) {
-      throw new Error(
-        `Failed to fetch appointments: ${
-          error instanceof Error ? error.message : "Unknown error"
-        }`
-      );
-    }
-  }
-
   async updateAppointmentStatus(
     id: number, 
     data: { status: "completed"; paid_amount: number } | { status: "cancelled"; cancellation_reason: string }
   ): Promise<AppointmentApiResponse> {
     try {
-      const response = await apiClient.put<{appointment: AppointmentApiResponse}>(
+      const response = await apiClient.patch<{appointment: AppointmentApiResponse}>(
         `${this.baseUrl}/${id}/status`,
         data
       );
@@ -117,27 +95,6 @@ export class AppointmentsRepository {
     } catch (error) {
       throw new Error(
         `Failed to update appointment status: ${
-          error instanceof Error ? error.message : "Unknown error"
-        }`
-      );
-    }
-  }
-
-  async getDoctorAppointmentsByDate(date: string): Promise<AppointmentApiResponse[]> {
-    try {
-      const response = await apiClient.get<{ data: AppointmentApiResponse[]; total: number }>(
-        "/doctor/appointments",
-        {
-          params: { 
-            date,
-            per_page: 100
-          }
-        }
-      );
-      return response.data.data;
-    } catch (error) {
-      throw new Error(
-        `Failed to fetch doctor appointments: ${
           error instanceof Error ? error.message : "Unknown error"
         }`
       );

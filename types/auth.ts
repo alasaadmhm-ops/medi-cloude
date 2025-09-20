@@ -1,3 +1,26 @@
+import { UserPermission } from "./permissions.enum";
+
+export enum UserRole {
+  RECEPTIONIST = 'receptionist',
+  ADMIN = 'admin',
+  SUPER_ADMIN = 'super_admin',
+  DOCTOR = 'doctor',
+  NURSE = 'nurse',
+  VIEWER = 'viewer',
+  HR = 'hr'
+}
+
+export interface Role {
+  name: string;
+  display_name: string;
+}
+
+export { UserPermission }
+
+export interface Permission {
+  name: string;
+}
+
 export interface User {
   id: string
   email: string
@@ -15,7 +38,8 @@ export interface AuthState {
   isLoading: boolean
   failed: boolean
   role: string | null;
-  isDoctor: boolean;
+  roles: Set<UserRole>;
+  permissions: Set<UserPermission>;
 }
 
   export interface LoginCredentials {
@@ -23,38 +47,60 @@ export interface AuthState {
   password: string
 }
 
-export interface Doctor {
-  id: number;
-  first_name: string;
-  last_name: string;
-  email: string;
-  email_verified_at?: string | null;
-  phone_number: string;
-  license_number: string;
-  specialization: string;
-  address: string;
-  consultation_fee: string;
-  status: string;
-  notes?: string | null;
-  created_at?: string;
-  updated_at?: string;
-}
-
 export interface LoginResponse {
   user: User
   token: string
   expires_in: number
-}
-
-export interface DoctorLoginResponse {
-  doctor: Doctor
-  token: string
-  token_type: string
-  expires_in: number
+  roles: Role[]
+  permissions: Permission[]
 }
 
 export interface AuthError {
   message: string
   code?: string
   field?: string
+}
+
+export interface Clinic {
+  id: number;
+  title: string;
+  description: string;
+  address: string;
+  phone: string;
+  created_at: string;
+  updated_at: string;
+  pivot: {
+    doctor_id: number;
+    clinic_id: number;
+  };
+}
+
+export interface MedicalSpecialty {
+  id: number;
+  title: string;
+  description: string;
+  created_at: string;
+  updated_at: string;
+  pivot: {
+    doctor_id: number;
+    medical_specialty_id: number;
+  };
+}
+
+export interface Doctor {
+  id: number;
+  user_id: number;
+  first_name: string;
+  last_name: string;
+  phone_number: string;
+  license_number: string;
+  specialization: string;
+  address: string;
+  consultation_fee: string;
+  status: 'active' | 'inactive' | 'on_leave' | 'suspended';
+  notes?: string;
+  created_at: string;
+  updated_at: string;
+  clinics: Clinic[];
+  medical_specialties: MedicalSpecialty[];
 }

@@ -47,5 +47,49 @@
         "view": "عرض",
         "add": "إضافة",
         "search": "بحث"
+    },
+    "roles": {
+        "user": "مستخدم",
+        "viewer": "مشاهد",
+        "receptionist": "مستقبل",
+        "nurse": "ممرض",
+        "doctor": "طبيب",
+        "admin": "مدير",
+        "super_admin": "مدير عام"
+    },
+    "appointments": {
+        "status": {
+            "confirmed": "مؤكد",
+            "pending": "في الانتظار",
+            "cancelled": "ملغي",
+            "completed": "مكتمل"
+        }
+    },
+    "hr": {
+        "leaves": {
+            "title": "إدارة الإجازات",
+            "description": "مراجعة وإدارة طلبات إجازات الموظفين"
+        },
+        "my_leaves": {
+            "title": "طلبات إجازاتي",
+            "description": "إدارة طلبات إجازاتك وعرض حالتها",
+            "balance": {
+                "title": "رصيد الإجازات",
+                "total": "الإجمالي",
+                "used": "المستخدم",
+                "remaining": "المتبقي",
+                "no_balance": "لا توجد معلومات عن رصيد الإجازات",
+                "annual_leave": "إجازة سنوية",
+                "sick_leave": "إجازة مرضية",
+                "personal_leave": "إجازة شخصية"
+            },
+            "request_leave": "طلب إجازة",
+            "search_placeholder": "البحث في طلبات الإجازات..."
+        },
+        "status": {
+            "pending": "في الانتظار",
+            "approved": "موافق عليه",
+            "rejected": "مرفوض"
+        }
     }
 }

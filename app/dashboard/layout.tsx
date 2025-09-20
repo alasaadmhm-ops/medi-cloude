@@ -2,12 +2,14 @@
 
 import React, { useCallback, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
-import { Home, Users, Calendar, Menu, User as UserIcon, Globe, CircleX, Database, Loader2 } from 'lucide-react'
+import { Home, Users, Calendar, Menu, User as UserIcon, Globe, CircleX, Database, Loader2, UserCheck, Shield, Lock, FlaskConical } from 'lucide-react'
 import clsx from 'clsx'
 import ModuleLink from '@/components/layout/moduleLink'
 import { useTranslations } from 'next-intl'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { useAuthStore } from '@/providers/AuthProvider'
+import { UserPermission, UserRole } from '@/types'
+import { useRolePermissions } from '@/hooks/use-role-permissions'
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
     const [collapsed, setCollapsed] = useState(true)
@@ -32,6 +34,7 @@ type NavItem = {
     icon: React.ElementType
     colspan?: number
     rowspan?: number
+    canAccess?: boolean
 }
 
 function Sidebar({
@@ -44,16 +47,19 @@ function Sidebar({
     onNavigate: (label: { label: string, icon: React.ElementType }) => void
 }) {
     const t = useTranslations('sidebar');
-    const isDoctor = useAuthStore(state => state.isDoctor);
+    const hasRole = useAuthStore(state => state.hasRole);
+    const { canAccessRoleManagement, canAccessPatients, canViewLabOrders, canAccessDoctors, canAccessBackOffice, canAccessUsers, canAccessHRManagement } = useRolePermissions();
 
-    const navItems: NavItem[] = isDoctor ? [
-        { label: 'Appointments', description: 'View your scheduled appointments', href: '/dashboard', icon: Calendar },
-        { label: 'Patients', description: 'View patient information', href: '/dashboard/patients', icon: Users },
-    ] : [
+    const navItems: NavItem[] = [
         { label: t('dashboard'), description: t('dashboard_description'), href: '/dashboard', icon: Home },
-        { label: t('patients'), description: t('patients_description'), href: '/dashboard/patients', icon: Users },
-        { label: t('doctors'), description: t('doctors_description'), href: '/dashboard/doctors', icon: Users },
-        // { label: t('appointments'), description: t('appointments_description'), href: '/dashboard/appointments', icon: Calendar },
+        { label: t('patients'), description: t('patients_description'), href: '/dashboard/patients', icon: Users, canAccess: canAccessPatients() },
+        { label: t('doctors'), description: t('doctors_description'), href: '/dashboard/doctors', icon: Users, canAccess: canAccessDoctors() },
+        { label: 'My Leaves', description: 'Manage your leaves', href: '/dashboard/my-leaves', icon: Calendar },
+        { label: 'HR Management', description: 'Manage staff, vacations, and payroll', href: '/dashboard/hr', icon: UserCheck, rowspan: 2, canAccess: canAccessHRManagement() },
+        { label: t('data'), description: t('data_description'), href: '/dashboard/data', icon: Database, colspan: 2, canAccess: canAccessBackOffice() },
+        { label: 'Security', description: 'Manage roles and permissions', href: '/dashboard/security', icon: Lock, canAccess: canAccessRoleManagement() },
+        { label: 'Users', description: 'Manage users', href: '/dashboard/users', icon: Users, canAccess: canAccessUsers() },
+        { label: 'Lab', description: 'Manage lab items, categories and orders', href: '/dashboard/lab', icon: FlaskConical, canAccess: canViewLabOrders() },
         // { label: t('calendar'), description: t('calendar_description'), href: '/dashboard/calendar', icon: Calendar },
         // { label: t('materials'), description: t('materials_description'), href: '/dashboard/materials', icon: FileIcon },
         // { label: t('laser'), description: t('laser_description'), href: '/dashboard/Laser', icon: Zap },
@@ -65,7 +71,6 @@ function Sidebar({
         // { label: t('reports'), description: t('reports_description'), href: '/dashboard/reports', icon: BarChart },
         // { label: t('admins'), description: t('admins_description'), href: '/dashboard/admins', icon: UserCog },
         // { label: t('settings'), description: t('settings_description'), href: '/dashboard/settings', icon: Settings },
-        { label: t('data'), description: t('data_description'), href: '/dashboard/data', icon: Database, colspan: 2 },
     ];
 
     const pathname = usePathname()
@@ -89,8 +94,8 @@ function Sidebar({
                     </button>
                 </div>
                 <div className={clsx('absolute w-[calc(100vw-2rem)] h-[calc(100vh-2rem)] flex flex-col top-0 start-0 py-8', collapsed ? 'hidden' : 'block')}>
-                    <nav className="max-w-5xl w-full mx-auto grid gap-3 grid-cols-1 md:grid-cols-5 flex-1 px-3 py-6 overflow-y-auto scrollbar">
-                        {navItems.map(({ label, href, icon: Icon, colspan = 1, rowspan = 1, description }) => {
+                    <nav className="max-w-5xl w-full auto-rows-[9rem] mx-auto grid gap-3 grid-cols-1 md:grid-cols-5 flex-1 px-3 py-6 overflow-y-auto scrollbar">
+                        {navItems.filter(({ canAccess }) => canAccess || typeof canAccess === 'undefined').map(({ label, href, icon: Icon, colspan = 1, rowspan = 1, description }) => {
                             const active = pathname === href
                             return (
                                 <ModuleLink key={href} onNavigate={() => onNavigate({ label, icon: Icon })} href={href} rowspan={rowspan} colspan={colspan} icon={Icon} label={label} description={description} active={active} />
@@ -151,7 +156,8 @@ function Header({
     })())
     const user = useAuthStore(state => state.user)
     const logout = useAuthStore(state => state.logout)
-    const hasRole = useAuthStore(state => state.hasRole)
+    const getRoles = useAuthStore(state => state.getRoles)
+    const roles = getRoles()
     const router = useRouter()
     const [loggingOut, setLoggingOut] = useState(false)
     const handleLogout = useCallback(async () => {
@@ -160,6 +166,7 @@ function Header({
         router.push('/auth/login');
         setLoggingOut(false)
     }, [logout, router])
+    const t = useTranslations('roles')
     return (
         <header className="flex h-16 items-center justify-between gap-4 border-b border-border bg-background px-4">
             <button
@@ -184,7 +191,7 @@ function Header({
                                     ) : (
                                         <UserIcon className="h-5 w-5" />
                                     )}
-                                    <span className="hidden md:inline text-sm font-medium">{hasRole('doctor') ? 'Dr. ' : ''} {user.name}</span>
+                                    <span className="hidden md:inline text-sm font-medium">{user.name}</span>
                                 </span>
                             ) : (
                                 <UserIcon className="h-5 w-5" />
@@ -192,6 +199,13 @@ function Header({
                         </button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent>
+                        <div className='p-2 w-2xs flex gap-1 flex-wrap'>
+                            {roles.map((role) => (
+                                <span key={role} className='text-xs px-3 py-1 rounded-full border border-border'>
+                                    {t(role)}
+                                </span>
+                            ))}
+                        </div>
                         <DropdownMenuItem onClick={handleLogout} disabled={loggingOut}>
                             {loggingOut ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Logout'}
                         </DropdownMenuItem>

@@ -66,5 +66,49 @@
         "results": "results",
         "previous": "Previous",
         "next": "Next"
+    },
+    "roles": {
+        "user": "User",
+        "viewer": "Viewer",
+        "receptionist": "Receptionist",
+        "nurse": "Nurse",
+        "doctor": "Doctor",
+        "admin": "Admin",
+        "super_admin": "Super Admin"
+    },
+    "appointments": {
+        "status": {
+            "confirmed": "Confirmed",
+            "pending": "Pending",
+            "cancelled": "Cancelled",
+            "completed": "Completed"
+        }
+    },
+    "hr": {
+        "leaves": {
+            "title": "Leave Management",
+            "description": "Review and manage staff leave requests"
+        },
+        "my_leaves": {
+            "title": "My Leave Requests",
+            "description": "Manage your leave requests and view their status",
+            "balance": {
+                "title": "Leave Balance",
+                "total": "Total",
+                "used": "Used",
+                "remaining": "Remaining",
+                "no_balance": "No leave balance information available",
+                "annual_leave": "Annual Leave",
+                "sick_leave": "Sick Leave",
+                "personal_leave": "Personal Leave"
+            },
+            "request_leave": "Request Leave",
+            "search_placeholder": "Search leave requests..."
+        },
+        "status": {
+            "pending": "Pending",
+            "approved": "Approved",
+            "rejected": "Rejected"
+        }
     }
 }

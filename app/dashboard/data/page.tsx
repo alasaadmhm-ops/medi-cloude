@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
 
-export default function AuthPage() {
+export default function DataPage() {
   redirect('/dashboard/data/clinics')
 }

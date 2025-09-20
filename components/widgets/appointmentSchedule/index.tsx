@@ -25,7 +25,8 @@ const GroupedAppointmentSchedule = React.memo(function GroupedAppointmentSchedul
     appointments,
     onCreateAppointment,
     onAppointmentClick,
-    loadingAppointments
+    loadingAppointments,
+    selectedDate
 }: {
     groupBy: 'clinics' | 'doctors'
     groupList: AppointmentItem[]
@@ -34,6 +35,7 @@ const GroupedAppointmentSchedule = React.memo(function GroupedAppointmentSchedul
     onCreateAppointment: (columnId: number, columnType: 'clinics' | 'doctors', startTime: string, endTime: string) => void
     onAppointmentClick?: (appointment: Appointment) => void
     loadingAppointments: Set<string>
+    selectedDate: Date
 }) {
     return (
         <div className={className}>
@@ -44,6 +46,7 @@ const GroupedAppointmentSchedule = React.memo(function GroupedAppointmentSchedul
                 onCreateAppointment={onCreateAppointment}
                 onAppointmentClick={onAppointmentClick}
                 loadingAppointments={loadingAppointments}
+                selectedDate={selectedDate}
             />
         </div>
     );
@@ -303,6 +306,7 @@ function AppointmentSchedule({
                         onCreateAppointment={handleCreateAppointment}
                         onAppointmentClick={handleAppointmentClick}
                         loadingAppointments={loadingAppointments}
+                        selectedDate={selectedDate}
                     />
                 </TabsContent>
                 <TabsContent value="doctors">
@@ -313,6 +317,7 @@ function AppointmentSchedule({
                         onCreateAppointment={handleCreateAppointment}
                         onAppointmentClick={handleAppointmentClick}
                         loadingAppointments={loadingAppointments}
+                        selectedDate={selectedDate}
                     />
                 </TabsContent>
             </Tabs>

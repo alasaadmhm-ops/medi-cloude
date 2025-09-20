@@ -24,9 +24,9 @@ export function BooleanCrudField({ control, name, label, description, required }
             />
           </FormControl>
           <div className="space-y-1 leading-none">
-            <FormLabel>
+            <FormLabel className='gap-0'>
               {label}
-              {required && <span className="text-destructive ml-1">*</span>}
+              {required && <span className="text-destructive ms-0.5">*</span>}
             </FormLabel>
             {description && (
               <p className="text-sm text-muted-foreground">

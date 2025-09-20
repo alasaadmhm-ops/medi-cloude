@@ -6,6 +6,7 @@ import DoctorPatientsList from '@/components/widgets/doctorPatients'
 import { useAuthStore } from '@/providers/AuthProvider'
 import * as yup from 'yup'
 import { ColumnDef } from '@tanstack/react-table'
+import { UserRole } from '@/types'
 
 // Define the validation schema for patient data
 const patientSchema = yup.object({
@@ -259,7 +260,8 @@ const patientColumns: ColumnDef<any, any>[] = [
 ]
 
 export default function Patients() {
-  const isDoctor = useAuthStore(state => state.isDoctor)
+  const hasRole = useAuthStore(state => state.hasRole)
+  const isDoctor = hasRole(UserRole.DOCTOR)
   
   if (isDoctor) {
     return <DoctorPatientsList />

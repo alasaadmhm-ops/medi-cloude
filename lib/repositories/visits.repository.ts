@@ -2,7 +2,7 @@ import { apiClient, ApiResponse } from '../api'
 import { Visit, VisitApiResponse, UpdateVisitStatusData, AddProcedureData, RemoveProcedureData } from '@/types/visits'
 
 export class VisitsRepository {
-  private baseUrl = '/doctor/visits'
+  private baseUrl = '/visits'
 
   async getVisitById(id: string | number): Promise<Visit> {
     try {
@@ -32,7 +32,7 @@ export class VisitsRepository {
 
   async addProcedures(data: AddProcedureData): Promise<any> {
     try {
-      const response = await apiClient.post('doctor/patient-procedures', data)
+      const response = await apiClient.post('patient-procedures', data)
       return response.data
     } catch (error) {
       throw new Error(
@@ -45,7 +45,7 @@ export class VisitsRepository {
 
   async removeProcedure(data: RemoveProcedureData): Promise<any> {
     try {
-      const response = await apiClient.delete('doctor/patient-procedures', { body: data })
+      const response = await apiClient.delete('patient-procedures', { body: data })
       return response.data
     } catch (error) {
       throw new Error(

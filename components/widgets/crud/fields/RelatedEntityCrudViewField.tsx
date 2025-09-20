@@ -10,9 +10,10 @@ interface RelatedEntityCrudViewFieldProps {
   label: string
   value?: string | number
   endpoint: string
+  nameKey?: string
 }
 
-export function RelatedEntityCrudViewField({ label, value, endpoint }: RelatedEntityCrudViewFieldProps) {
+export function RelatedEntityCrudViewField({ label, value, endpoint, nameKey = 'name' }: RelatedEntityCrudViewFieldProps) {
   const [entityName, setEntityName] = useState<string>('')
   const [loading, setLoading] = useState(false)
 
@@ -27,7 +28,7 @@ export function RelatedEntityCrudViewField({ label, value, endpoint }: RelatedEn
         setLoading(true)
         const repository = new CrudRepository<RelatedEntity>(endpoint)
         const entity = await repository.findOne(Number(value))
-        setEntityName(entity.name || `ID: ${value}`)
+        setEntityName(entity[nameKey as keyof RelatedEntity] ? `${entity[nameKey as keyof RelatedEntity]}` : `ID: ${value}`)
       } catch (error) {
         console.error(`Failed to fetch entity from ${endpoint}:`, error)
         setEntityName(`ID: ${value}`)
@@ -37,7 +38,7 @@ export function RelatedEntityCrudViewField({ label, value, endpoint }: RelatedEn
     }
 
     fetchEntityName()
-  }, [value, endpoint])
+  }, [value, endpoint, nameKey])
 
   return (
     <div className="space-y-2">

@@ -3,6 +3,7 @@
 import React from 'react'
 import CRUD from '@/components/widgets/crud'
 import * as yup from 'yup'
+import { UserPermission } from '@/types'
 
 const medicineSchema = yup.object({
   name: yup.string().required('Name is required'),
@@ -52,6 +53,10 @@ export default function MedicinesPage() {
       title="Medicines Management"
       createButtonText="Add New Medicine"
       hasPagination={true}
+      createPermission={UserPermission.BACKOFFICE_MEDICINES_CREATE}
+      updatePermission={UserPermission.BACKOFFICE_MEDICINES_UPDATE}
+      deletePermission={UserPermission.BACKOFFICE_MEDICINES_DELETE}
+      viewPermission={UserPermission.BACKOFFICE_MEDICINES_READ}
     />
   )
 }

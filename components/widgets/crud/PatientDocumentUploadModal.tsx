@@ -1,8 +1,7 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { Upload, X } from 'lucide-react'
-import { useTranslations } from 'next-intl'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -10,7 +9,6 @@ import { Label } from '@/components/ui/label'
 import DocumentTypeSelect from '@/components/form/documentTypeSelect'
 import { toast } from 'sonner'
 import { patientsRepository } from '@/lib/repositories/patients.repository'
-import { useAuthStore } from '@/providers/AuthProvider'
 
 interface PatientDocumentUploadModalProps {
   open: boolean
@@ -18,6 +16,7 @@ interface PatientDocumentUploadModalProps {
   patientId: number
   patientName?: string
   onSuccess?: () => void
+  toBackOffice?: boolean
 }
 
 export default function PatientDocumentUploadModal({
@@ -26,12 +25,8 @@ export default function PatientDocumentUploadModal({
   patientId,
   patientName,
   onSuccess,
+  toBackOffice = true
 }: PatientDocumentUploadModalProps) {
-  const t = useTranslations()
-  const hasRole = useAuthStore((s) => s.hasRole)
-  const isDoctor = useMemo(() => {
-    return hasRole('doctor')
-  }, [hasRole])
   const [loading, setLoading] = useState(false)
   const [file, setFile] = useState<File | null>(null)
   const [documentName, setDocumentName] = useState('')
@@ -69,7 +64,7 @@ export default function PatientDocumentUploadModal({
     setLoading(true)
 
     try {
-      const repoMethod = isDoctor ? patientsRepository.uploadPatientDocument : patientsRepository.uploadDocument;
+      const repoMethod = !toBackOffice ? patientsRepository.uploadPatientDocument : patientsRepository.uploadDocument;
       await repoMethod(patientId, file, documentName, documentTypeId);
       toast.success('Document uploaded successfully');
       handleClose();

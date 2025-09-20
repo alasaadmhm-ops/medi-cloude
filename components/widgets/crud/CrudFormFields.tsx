@@ -19,10 +19,14 @@ import {
   MedicalSpecialtySelectCrudField,
   MedicalSpecialtyMultiSelectCrudField,
   ProcedureTypeSelectCrudField,
-  NationalitySelectCrudField
+  NationalitySelectCrudField,
+  RoleMultiSelectCrudField,
+  LabSelectCrudField,
+  LabCategorySelectCrudField
 } from './fields'
 import InsuranceRecordsField from '@/components/form/insuranceRecordsField'
 import MedicalRecordsField from '@/components/form/medicalRecordsField'
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 
 type FieldType =
   | 'text'
@@ -48,6 +52,12 @@ type FieldType =
   | 'sensitivities'
   | 'diseases'
   | 'password'
+  | 'roles-multi-select'
+  | 'lab-select'
+  | 'lab-category-select'
+  | 'custom'
+  | 'lab-select'
+  | 'lab-category-select'
 
 // Configuration types (used for fieldConfigs array)
 interface BaseFieldConfig {
@@ -119,6 +129,16 @@ interface ClinicSelectFieldConfig extends BaseFieldConfig {
   placeholder?: string
 }
 
+interface LabSelectFieldConfig extends BaseFieldConfig {
+  type: 'lab-select'
+  placeholder?: string
+}
+
+interface LabCategorySelectFieldConfig extends BaseFieldConfig {
+  type: 'lab-category-select'
+  placeholder?: string
+}
+
 interface MedicalSpecialtySelectFieldConfig extends BaseFieldConfig {
   type: 'medical-specialty-select'
   placeholder?: string
@@ -152,9 +172,24 @@ interface PasswordFieldConfig extends BaseFieldConfig {
   placeholder?: string
 }
 
+interface RolesMultiSelectFieldConfig extends BaseFieldConfig {
+  type: 'roles-multi-select'
+  placeholder?: string
+}
+
 interface ClinicMultiSelectFieldConfig extends BaseFieldConfig {
   type: 'clinic-multi-select'
   placeholder?: string
+}
+
+interface CustomFieldConfig extends BaseFieldConfig {
+  type: 'custom'
+  component: React.ComponentType<{ value: any; onChange: (value: any) => void; error?: string }>
+}
+
+interface CustomFieldComponentProps extends BaseFieldComponentProps {
+  type: 'custom'
+  component: React.ComponentType<{ value: any; onChange: (value: any) => void; error?: string }>
 }
 
 type CrudFieldProps =
@@ -179,6 +214,12 @@ type CrudFieldProps =
   | MedicalRecordsFieldConfig
   | PasswordFieldConfig
   | NationalitySelectFieldConfig
+  | RolesMultiSelectFieldConfig
+  | LabSelectFieldConfig
+  | LabCategorySelectFieldConfig
+  | LabSelectFieldConfig
+  | LabCategorySelectFieldConfig
+  | CustomFieldConfig
 
 // Internal component types (with control prop)
 interface BaseFieldComponentProps extends BaseFieldConfig {
@@ -248,6 +289,16 @@ interface ClinicSelectFieldComponentProps extends BaseFieldComponentProps {
   placeholder?: string
 }
 
+interface LabSelectFieldComponentProps extends BaseFieldComponentProps {
+  type: 'lab-select'
+  placeholder?: string
+}
+
+interface LabCategorySelectFieldComponentProps extends BaseFieldComponentProps {
+  type: 'lab-category-select'
+  placeholder?: string
+}
+
 interface ClinicMultiSelectFieldComponentProps extends BaseFieldComponentProps {
   type: 'clinic-multi-select'
   placeholder?: string
@@ -270,6 +321,11 @@ interface ProcedureTypeSelectFieldComponentProps extends BaseFieldComponentProps
 
 interface NationalitySelectFieldComponentProps extends BaseFieldComponentProps {
   type: 'nationality-select'
+  placeholder?: string
+}
+
+interface RolesMultiSelectFieldComponentProps extends BaseFieldComponentProps {
+  type: 'roles-multi-select'
   placeholder?: string
 }
 
@@ -307,6 +363,10 @@ type CrudFieldComponentProps =
   | InsuranceRecordsFieldComponentProps
   | MedicalRecordsFieldComponentProps
   | PasswordFieldComponentProps
+  | RolesMultiSelectFieldComponentProps
+  | LabSelectFieldComponentProps
+  | LabCategorySelectFieldComponentProps
+  | CustomFieldComponentProps
 
 export function CrudFormField(props: CrudFieldComponentProps) {
   const { name, label, control, required, type } = props
@@ -535,6 +595,61 @@ export function CrudFormField(props: CrudFieldComponentProps) {
           placeholder={props.placeholder}
           required={required}
           type="password"
+        />
+      )
+
+    case 'roles-multi-select':
+      return (
+        <RoleMultiSelectCrudField
+          control={control}
+          name={name}
+          label={label}
+          placeholder={props.placeholder}
+          required={required}
+        />
+      )
+
+    case 'lab-select':
+      return (
+        <LabSelectCrudField
+          control={control}
+          name={name}
+          label={label}
+          placeholder={props.placeholder}
+          required={required}
+        />
+      )
+
+    case 'lab-category-select':
+      return (
+        <LabCategorySelectCrudField
+          control={control}
+          name={name}
+          label={label}
+          placeholder={props.placeholder}
+          required={required}
+        />
+      )
+
+    case 'custom':
+      const CustomComponent = props.component
+      return (
+        <FormField
+          control={control}
+          name={name}
+          render={({ field, fieldState }) => (
+            <FormItem>
+              <FormLabel>{label}</FormLabel>
+              <FormControl>
+                <CustomComponent 
+                  value={field.value}
+                  onChange={field.onChange}
+                  error={fieldState.error?.message}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
         />
       )
 

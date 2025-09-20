@@ -80,15 +80,7 @@ function CrudPagination({
   console.log("---------- crud pagination")
 
   return (
-    <div className="flex items-center justify-between px-2">
-      <div className="text-sm text-muted-foreground">
-        {t('pagination.showing') || 'Showing'}{' '}
-        <strong>{startItem}-{endItem}</strong>{' '}
-        {t('pagination.of') || 'of'}{' '}
-        <strong>{total}</strong>{' '}
-        {t('pagination.results') || 'results'}
-      </div>
-
+    <div className="px-2 mx-auto">
       <Pagination>
         <PaginationContent>
           <PaginationItem>

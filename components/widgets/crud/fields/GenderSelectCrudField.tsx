@@ -17,9 +17,9 @@ export function GenderSelectCrudField({ control, name, label, required }: Gender
       name={name}
       render={({ field }) => (
         <FormItem className="space-y-3">
-          <FormLabel>
+          <FormLabel className='gap-0'>
             {label}
-            {required && <span className="text-destructive ml-1">*</span>}
+            {required && <span className="text-destructive ms-0.5">*</span>}
           </FormLabel>
           <FormControl>
             <RadioGroup

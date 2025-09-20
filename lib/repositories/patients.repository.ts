@@ -1,5 +1,5 @@
-import { CrudRepository } from './crud.repository'
-import { apiClient } from '@/lib/api'
+import { CrudRepository } from "./crud.repository";
+import { apiClient } from "@/lib/api";
 
 export interface Patient {
   id: number;
@@ -22,11 +22,24 @@ export interface Patient {
   stress_flag?: boolean;
   insurance_records?: Array<{
     id?: number;
+    patient_id?: number;
     insurance_company_id: number;
     expired_date: string;
-    percentage: number;
+    percentage: string;
     status: string;
     card_number: string;
+    created_at?: string;
+    updated_at?: string;
+    insurance_company?: {
+        id: number;
+        name: string;
+        email: string;
+        phone: string;
+        status: string;
+        website: string;
+        created_at: string;
+        updated_at: string;
+    };
   }>;
   surgeries?: Array<{
     id?: number;
@@ -35,13 +48,20 @@ export interface Patient {
     notes?: string;
   }>;
   medicines?: Array<{
-    id?: number;
-    medicine_id: number;
-    dosage: string;
-    frequency: string;
-    start_date: string;
-    end_date?: string;
-    notes?: string;
+    id: number;
+    name: string;
+    brand: string;
+    description: string;
+    strength: string;
+    created_at: string;
+    updated_at: string;
+    pivot: {
+        patient_id: number;
+        medicine_id: number;
+        from_date: string;
+        created_at: string;
+        updated_at: string;
+    };
   }>;
   sensitivities?: Array<{
     id?: number;
@@ -50,11 +70,20 @@ export interface Patient {
     notes?: string;
   }>;
   diseases?: Array<{
-    id?: number;
-    disease_id: number;
-    diagnosis_date: string;
-    status: string;
-    notes?: string;
+    id: number;
+    name: string;
+    description: string;
+    icd_code: string;
+    endemic_flag: number;
+    created_at: string;
+    updated_at: string;
+    pivot: {
+      patient_id: number;
+      disease_id: number;
+      from_date: string;
+      created_at: string;
+      updated_at: string;
+    };
   }>;
   created_at?: string;
   updated_at?: string;
@@ -120,7 +149,7 @@ export interface CreateFullPatientData {
 
 export class PatientsRepository extends CrudRepository<Patient> {
   constructor() {
-    super('patients')
+    super("patients");
   }
 
   async getAllPatients(): Promise<Patient[]> {
@@ -136,7 +165,10 @@ export class PatientsRepository extends CrudRepository<Patient> {
     return this.create(data as any);
   }
 
-  async updatePatient(id: number, data: Partial<CreateFullPatientData>): Promise<Patient> {
+  async updatePatient(
+    id: number,
+    data: Partial<CreateFullPatientData>
+  ): Promise<Patient> {
     return this.update(id, data as any);
   }
 
@@ -148,40 +180,58 @@ export class PatientsRepository extends CrudRepository<Patient> {
     await this.delete(id);
   }
 
-  async searchPatients(query: string, options?: { pagination?: { page: number; perPage: number } }): Promise<{ data: Patient[]; total: number }> {
+  async searchPatients(
+    query: string,
+    options?: { pagination?: { page: number; perPage: number } }
+  ): Promise<{ data: Patient[]; total: number }> {
     return this.search(query, options);
   }
 
-  async uploadDocument(patientId: number, file: File, documentName: string, documentTypeId: string): Promise<void> {
+  async uploadDocument(
+    patientId: number,
+    file: File,
+    documentName: string,
+    documentTypeId: string
+  ): Promise<void> {
     const formData = new FormData();
-    formData.append('file', file);
-    formData.append('name', documentName.trim());
-    formData.append('document_type_id', documentTypeId);
-    formData.append('patient_id', patientId.toString());
+    formData.append("file", file);
+    formData.append("name", documentName.trim());
+    formData.append("document_type_id", documentTypeId);
+    formData.append("patient_id", patientId.toString());
 
-    const response = await apiClient.post('/backoffice/documents', formData);
+    const response = await apiClient.post("/backoffice/documents", formData);
 
     if (!response.success) {
-      throw new Error('Failed to upload document');
+      throw new Error("Failed to upload document");
     }
   }
 
-  async uploadPatientDocument(patientId: number, file: File, documentName: string, documentTypeId: string): Promise<void> {
+  async uploadPatientDocument(
+    patientId: number,
+    file: File,
+    documentName: string,
+    documentTypeId: string
+  ): Promise<void> {
     const formData = new FormData();
-    formData.append('file', file);
-    formData.append('name', documentName.trim());
-    formData.append('document_type_id', documentTypeId);
+    formData.append("file", file);
+    formData.append("name", documentName.trim());
+    formData.append("document_type_id", documentTypeId);
 
-    const response = await apiClient.post(`/doctor/patients/${patientId}/documents`, formData);
+    const response = await apiClient.post(
+      `/patients/${patientId}/documents`,
+      formData
+    );
 
     if (!response.success) {
-      throw new Error('Failed to upload document');
+      throw new Error("Failed to upload document");
     }
   }
 
   async getDoctorPatients(): Promise<Patient[]> {
     try {
-      const response = await apiClient.get<{ data: Patient[]; total: number }>('/doctor/patients');
+      const response = await apiClient.get<{ data: Patient[]; total: number }>(
+        "/patients"
+      );
       return Array.isArray(response.data) ? response.data : response.data.data;
     } catch (error) {
       throw new Error(
@@ -193,4 +243,4 @@ export class PatientsRepository extends CrudRepository<Patient> {
   }
 }
 
-export const patientsRepository = new PatientsRepository()
+export const patientsRepository = new PatientsRepository();

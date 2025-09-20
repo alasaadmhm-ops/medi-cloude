@@ -11,6 +11,7 @@ import SurgerySelect from './surgerySelect'
 import MedicineSelect from './medicineSelect'
 import SensitivitySelect from './sensitivitySelect'
 import DiseaseSelect from './diseaseSelect'
+import moment from '@/lib/moment'
 
 interface MedicalRecordsFieldProps {
   control: Control<any>
@@ -68,9 +69,9 @@ export default function MedicalRecordsField({
 
   return (
     <div className="space-y-2">
-      <Label>
+      <Label className='gap-0'>
         {label}
-        {required && <span className="text-destructive ml-1">*</span>}
+        {required && <span className="text-destructive ms-0.5">*</span>}
       </Label>
       
       <Collapsible open={isExpanded} onOpenChange={setIsExpanded}>
@@ -102,6 +103,7 @@ export default function MedicalRecordsField({
                     name={`${name}.${index}.${idField}`}
                     render={({ field }) => (
                       <FormItem>
+                        <div>{JSON.stringify(field, null, 2)}</div>
                         <FormLabel>{selectLabel} *</FormLabel>
                         <FormControl>
                           <SelectComponent
@@ -122,8 +124,8 @@ export default function MedicalRecordsField({
                         <FormLabel>From Date *</FormLabel>
                         <FormControl>
                           <FormDatePicker
-                            value={field.value ? new Date(field.value) : undefined}
-                            onChange={(date) => field.onChange(date?.toISOString().split('T')[0])}
+                            value={field.value ? moment.utc(field.value).toDate() : undefined}
+                            onChange={(date) => field.onChange(date ? moment.utc(date).format('YYYY-MM-DD') : undefined)}
                             placeholder="Select start date"
                           />
                         </FormControl>

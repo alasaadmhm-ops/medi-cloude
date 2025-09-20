@@ -30,5 +30,20 @@
         "settings_description": "Konfigurera instrumentpanelens inställningar",
         "data": "Data",
         "data_description": "Hantera data"
+    },
+    "roles": {
+        "user": "Användare",
+        "viewer": "Tittare",
+        "receptionist": "Receptionist",
+        "nurse": "Sjuksköterska",
+        "doctor": "Läkare",
+        "admin": "Administratör",
+        "super_admin": "Superadministratör"
+    },
+    "hr": {
+        "leaves": {
+            "title": "Leave Management",
+            "description": "Review and manage staff leave requests"
+        }
     }
 }

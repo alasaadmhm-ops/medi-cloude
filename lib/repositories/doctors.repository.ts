@@ -10,7 +10,7 @@ export class DoctorsRepository extends CrudRepository<Doctor> {
   }
 
   public async create(data: RawData<Doctor>): Promise<Entity<Doctor>> {
-    const response = await apiClient.post<Entity<Doctor>>('doctor/register', data);
+    const response = await apiClient.post<Entity<Doctor>>('/doctors', data);
     return response.data;
   }
 

@@ -124,16 +124,6 @@ export default function LoginPage() {
               )}
             </Button>
           </form>
-          <Link href='/auth/doctors/login' className='block w-full'>
-            <Button
-              type="button"
-              variant='outline'
-              className="w-full mt-2"
-              disabled={isLoading}
-            >
-              Sign In as Doctor
-            </Button>
-          </Link>
         </CardContent>
       </Card>
     </div>

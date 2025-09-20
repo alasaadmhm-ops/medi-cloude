@@ -3,6 +3,7 @@
 import React from 'react'
 import CRUD from '@/components/widgets/crud'
 import * as yup from 'yup'
+import { UserPermission } from '@/types'
 
 const referralSchema = yup.object({
   name: yup.string().required('Name is required'),

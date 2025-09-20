@@ -4,7 +4,7 @@ export interface Visit {
   appointment_id: number
   doctor_id: number
   notes: string
-  status: 'completed' | 'in_progress' | 'cancelled'
+  status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled'
   created_at: string
   updated_at: string
   patient: VisitPatient

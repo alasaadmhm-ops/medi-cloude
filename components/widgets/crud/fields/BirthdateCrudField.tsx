@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils"
 import { format } from "date-fns"
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight } from "lucide-react"
 import * as React from "react"
+import moment from '@/lib/moment'
 
 interface BirthdateCrudFieldProps {
   control: Control<any>
@@ -40,14 +41,14 @@ export function BirthdateCrudField({
       name={name}
       render={({ field }) => (
         <FormItem>
-          <FormLabel>
+          <FormLabel className='gap-0'>
             {label}
-            {required && <span className="text-destructive ml-1">*</span>}
+            {required && <span className="text-destructive ms-0.5">*</span>}
           </FormLabel>
           <FormControl>
             <BirthdatePicker
               value={field.value ? new Date(field.value) : undefined}
-              onChange={(date) => field.onChange(date?.toISOString().split('T')[0])}
+              onChange={(date) => field.onChange(date ? moment(date).format('YYYY-MM-DD') : undefined)}
               placeholder={placeholder}
             />
           </FormControl>

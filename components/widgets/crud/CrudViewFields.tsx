@@ -12,9 +12,11 @@ import {
   GenderSelectCrudViewField,
   SocialStatusSelectCrudViewField,
   ArrayCrudViewField,
-  RelatedEntityCrudViewField
+  RelatedEntityCrudViewField,
+  BadgesCrudViewField
 } from './fields'
-import { CrudFieldProps, FieldType } from './CrudFormFields'
+import { CrudFieldProps } from './CrudFormFields'
+import { Badge } from '@/components/ui/badge'
 
 interface CrudViewFieldProps {
   fieldConfig: CrudFieldProps
@@ -125,10 +127,9 @@ export function CrudViewField({ fieldConfig, data }: CrudViewFieldProps) {
           value={value}
           renderItem={(item) => (
             <div className="grid grid-cols-2 gap-4">
-              <RelatedEntityCrudViewField
+              <TextCrudViewField
                 label="Insurance Company"
-                value={item.insurance_company_id}
-                endpoint="backoffice/insurance-companies"
+                value={item.insurance_company?.name || 'Unknown Company'}
               />
               <TextCrudViewField
                 label="Card Number"
@@ -183,12 +184,12 @@ export function CrudViewField({ fieldConfig, data }: CrudViewFieldProps) {
             <div className="grid grid-cols-2 gap-4">
               <RelatedEntityCrudViewField
                 label="Medicine"
-                value={item.medicine_id}
+                value={item.id}
                 endpoint="backoffice/medicines"
               />
               <DateCrudViewField
                 label="From Date"
-                value={item.from_date}
+                value={item.pivot.from_date}
               />
             </div>
           )}
@@ -225,18 +226,60 @@ export function CrudViewField({ fieldConfig, data }: CrudViewFieldProps) {
           value={value}
           renderItem={(item) => (
             <div className="grid grid-cols-2 gap-4">
-              <RelatedEntityCrudViewField
+              <TextCrudViewField
                 label="Disease"
-                value={item.disease_id}
-                endpoint="backoffice/diseases"
+                value={item.name}
               />
               <DateCrudViewField
                 label="From Date"
-                value={item.from_date}
+                value={item.pivot.from_date}
               />
             </div>
           )}
           emptyText="No diseases recorded"
+        />
+      )
+
+    case 'medical-specialty-multi-select':
+      return (
+        <ArrayCrudViewField
+          label={label}
+          value={value}
+          renderItem={(item) => (
+            <RelatedEntityCrudViewField
+              label="Medical Specialty"
+              nameKey='title'
+              value={item.id}
+              endpoint="backoffice/medical-specialties"
+            />
+          )}
+          emptyText="No medical specialties recorded"
+        />
+      )
+
+    case 'clinic-multi-select':
+      return (
+        <ArrayCrudViewField
+          label={label}
+          value={value}
+          renderItem={(item) => (
+            <RelatedEntityCrudViewField
+              label="Clinic"
+              value={item.id}
+              nameKey='title'
+              endpoint="backoffice/clinics"
+            />
+          )}
+          emptyText="No clinics recorded"
+        />
+      )
+
+    case 'roles-multi-select':
+      return (
+        <BadgesCrudViewField  
+          label={label}
+          value={value}
+          labelKey='display_name'
         />
       )
 

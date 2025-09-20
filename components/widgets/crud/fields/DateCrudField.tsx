@@ -1,6 +1,7 @@
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Control } from 'react-hook-form'
 import { FormDatePicker } from '@/components/ui/form-date-picker'
+import moment from '@/lib/moment'
 
 interface DateCrudFieldProps {
   control: Control<any>
@@ -15,22 +16,28 @@ export function DateCrudField({ control, name, label, placeholder, required }: D
     <FormField
       control={control}
       name={name}
-      render={({ field }) => (
-        <FormItem>
-          <FormLabel>
-            {label}
-            {required && <span className="text-destructive ml-1">*</span>}
-          </FormLabel>
-          <FormControl>
-            <FormDatePicker
-              value={field.value ? new Date(field.value) : undefined}
-              onChange={(date) => field.onChange(date?.toISOString().split('T')[0])}
-              placeholder={placeholder}
-            />
-          </FormControl>
-          <FormMessage />
-        </FormItem>
-      )}
+      render={({ field }) => {
+        return (
+          <FormItem>
+            <FormLabel className='gap-0'>
+              {label}
+              {required && <span className="text-destructive ms-0.5">*</span>}
+            </FormLabel>
+            <FormControl>
+              <FormDatePicker
+                value={moment.utc(field.value).toDate()}
+                onChange={(date) => {
+                  console.log(date)
+                  console.log(moment.utc(date).format('YYYY-MM-DD'))
+                  field.onChange(moment.utc(date).format('YYYY-MM-DD'))
+                }}
+                placeholder={placeholder}
+              />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        );
+      }}
     />
   )
 }

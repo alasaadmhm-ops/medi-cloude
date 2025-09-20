@@ -8,22 +8,23 @@ interface ClinicMultiSelectCrudFieldProps {
   label: string
   placeholder?: string
   required?: boolean
+  map?: (value: any) => any
 }
 
-export function ClinicMultiSelectCrudField({ control, name, label, placeholder, required }: ClinicMultiSelectCrudFieldProps) {
+export function ClinicMultiSelectCrudField({ control, name, label, placeholder, required, map }: ClinicMultiSelectCrudFieldProps) {
   return (
     <FormField
       control={control}
       name={name}
       render={({ field }) => (
         <FormItem>
-          <FormLabel>
+          <FormLabel className='gap-0'>
             {label}
-            {required && <span className="text-destructive ml-1">*</span>}
+            {required && <span className="text-destructive ms-0.5">*</span>}
           </FormLabel>
           <FormControl>
             <ClinicSelect
-              value={field.value}
+              value={map ? map(field.value) : field.value}
               onChange={field.onChange}
               placeholder={placeholder}
               multiple={true}

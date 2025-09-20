@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl'
 import { AnyObject, Maybe, type ObjectSchema } from 'yup'
 import { CrudRepository } from '@/lib/repositories/crud.repository'
 import { Button } from '@/components/ui/button'
-import { Entity } from '@/types'
+import { Entity, UserPermission } from '@/types'
 import useCrudView from './use-crud-view'
 import CrudDataTable from './CrudDataTable'
 import CrudPagination from './CrudPagination'
@@ -18,11 +18,13 @@ import DocumentUploadModal from './DocumentUploadModal'
 import PatientDocumentsDialog from '../PatientDocumentsDialog'
 import { CrudFieldProps, FieldType } from './CrudFormFields'
 import useTraceUpdate from '@/hooks/useTraceUpdate'
+import { useRolePermissions } from '@/hooks/use-role-permissions'
 
 interface CRUDProps {
   resourceEndpoint: string
   schema: ObjectSchema<Maybe<AnyObject>>
   fieldConfigs: CrudFieldProps[]
+  viewFieldConfigs?: CrudFieldProps[]
   tableColumns?: ColumnDef<any, any>[]
   title?: string
   createButtonText?: string
@@ -36,6 +38,15 @@ interface CRUDProps {
   disableCreate?: boolean
   disableUpdate?: boolean
   disableUpload?: boolean
+  description?: string
+  onView?: (item: Entity<any>) => void
+  preventDefaultOnView?: boolean
+  customActions?: (item: Entity<any>) => React.ReactNode
+  filters?: Record<string, string>
+  viewPermission?: UserPermission
+  deletePermission?: UserPermission
+  updatePermission?: UserPermission
+  createPermission?: UserPermission
 }
 
 function CRUD({
@@ -44,6 +55,7 @@ function CRUD({
   fieldConfigs,
   tableColumns,
   title,
+  description = '',
   createButtonText,
   hasPagination = true,
   hasSearch = false,
@@ -55,7 +67,17 @@ function CRUD({
   disableCreate,
   disableUpdate,
   disableUpload,
+  onView,
+  viewFieldConfigs,
+  preventDefaultOnView = false,
+  customActions,
+  filters,
+  viewPermission,
+  deletePermission,
+  updatePermission,
+  createPermission
 }: CRUDProps) {
+  const { hasPermission } = useRolePermissions()
   const t = useTranslations()
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
   const [editingItem, setEditingItem] = useState<Entity<any> | undefined>()
@@ -78,7 +100,7 @@ function CRUD({
     refreshData,
     performSearch,
     clearSearch,
-  } = useCrudView({ repository, hasPagination, hasSearch })
+  } = useCrudView({ repository, hasPagination, hasSearch, filters })
 
   const defaultColumns: ColumnDef<any, any>[] = useMemo(() => {
     if (tableColumns) return tableColumns
@@ -110,7 +132,10 @@ function CRUD({
   }, [fieldConfigs, tableColumns])
 
   const handleView = useCallback((item: Entity<any>) => {
-    setViewingItem(item)
+    if (!preventDefaultOnView) {
+      setViewingItem(item)
+    }
+    onView?.(item)
   }, [])
 
   const handleEdit = useCallback((item: Entity<any>) => {
@@ -172,6 +197,7 @@ function CRUD({
   }, [])
 
   const displayTitle = useMemo(() => title || t('crud.title') || 'Data Management', [title, t])
+  const displayDescription = useMemo(() => description || t('crud.description') || 'Manage your data with create, read, update, and delete operations', [description, t])
   const displayCreateButtonText = useMemo(() => createButtonText || t('crud.create_new') || 'Create New', [createButtonText, t])
 
   return (
@@ -181,10 +207,10 @@ function CRUD({
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">{displayTitle}</h1>
           <p className="text-muted-foreground">
-            {t('crud.description') || 'Manage your data with create, read, update, and delete operations'}
+            {displayDescription}
           </p>
         </div>
-        {!disableCreate && (
+        {!disableCreate && hasPermission(createPermission) && (
           <Button onClick={handleCreateModalOpen}>
             <Plus className="mr-2 h-4 w-4" />
             {displayCreateButtonText}
@@ -220,6 +246,10 @@ function CRUD({
         onDelete={!disableDelete ? handleDelete : undefined}
         onUploadDocument={!disableUpload && hasDocumentUpload ? handleUploadDocument : undefined}
         onViewDocuments={hasViewDocuments ? handleViewDocuments : undefined}
+        customActions={customActions}
+        canView={hasPermission(viewPermission)}
+        canDelete={hasPermission(deletePermission)}
+        canUpdate={hasPermission(updatePermission)}
       />
 
       {/* Pagination */}
@@ -245,7 +275,7 @@ function CRUD({
       <CrudViewModal
         open={!!viewingItem}
         onOpenChange={handleViewModalClose}
-        fieldConfigs={fieldConfigs}
+        fieldConfigs={viewFieldConfigs || fieldConfigs}
         viewItem={viewingItem}
         title={displayTitle}
       />

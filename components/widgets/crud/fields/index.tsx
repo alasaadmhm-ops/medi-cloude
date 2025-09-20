@@ -16,6 +16,10 @@ export { MedicalSpecialtySelectCrudField } from './MedicalSpecialtySelectCrudFie
 export { MedicalSpecialtyMultiSelectCrudField } from './MedicalSpecialtyMultiSelectCrudField'
 export { ProcedureTypeSelectCrudField } from './ProcedureTypeSelectCrudField'
 export { NationalitySelectCrudField } from './NationalitySelectCrudField'
+export { RoleMultiSelectCrudField } from './RoleMultiSelectCrudField'
+export { LabSelectCrudField } from './LabSelectCrudField'
+export { LabCategorySelectCrudField } from './LabCategorySelectCrudField'
+export { BadgesCrudViewField } from './BadgesCrudViewField'
 
 // View Field Components
 export { TextCrudViewField } from './TextCrudViewField'
@@ -29,4 +33,3 @@ export { GenderSelectCrudViewField } from './GenderSelectCrudViewField'
 export { SocialStatusSelectCrudViewField } from './SocialStatusSelectCrudViewField'
 export { ArrayCrudViewField } from './ArrayCrudViewField'
 export { RelatedEntityCrudViewField } from './RelatedEntityCrudViewField'
- 

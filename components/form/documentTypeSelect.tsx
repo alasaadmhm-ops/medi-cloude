@@ -1,6 +1,5 @@
-import { useAuthStore } from '@/providers/AuthProvider'
+
 import DataSelect from './DataSelect'
-import { useMemo } from 'react'
 
 interface DocumentTypeSelectProps {
     value?: string
@@ -23,13 +22,9 @@ export default function DocumentTypeSelect({
     disabled = false,
     dontFetch = false
 }: DocumentTypeSelectProps) {
-    const hasRole = useAuthStore((s) => s.hasRole)
-    const endpoint = useMemo(() => {
-        return hasRole('doctor') ? "doctor/backoffice/document-types" : "backoffice/document-types"
-    }, [hasRole])
     return (
         <DataSelect
-            endpoint={endpoint}
+            endpoint="backoffice/document-types"
             value={value}
             onChange={onChange}
             placeholder={placeholder || 'Select document type'}

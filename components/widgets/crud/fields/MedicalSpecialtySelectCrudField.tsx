@@ -17,9 +17,9 @@ export function MedicalSpecialtySelectCrudField({ control, name, label, placehol
       name={name}
       render={({ field }) => (
         <FormItem>
-          <FormLabel>
+          <FormLabel className='gap-0'>
             {label}
-            {required && <span className="text-destructive ml-1">*</span>}
+            {required && <span className="text-destructive ms-0.5">*</span>}
           </FormLabel>
           <FormControl>
             <MedicalSpecialtySelect

@@ -12,12 +12,14 @@ interface UseCrudViewProps {
   repository: CrudRepository;
   hasPagination: boolean;
   hasSearch?: boolean;
+  filters?: Record<string, string>;
 }
 
 export default function useCrudView({
   repository,
   hasPagination,
   hasSearch = false,
+  filters = {},
 }: UseCrudViewProps) {
   const [data, setData] = useState<Entity<any>[]>([]);
   const [loading, setLoading] = useState(false);
@@ -32,6 +34,7 @@ export default function useCrudView({
   const repositoryRef = useRef(repository);
   const hasPaginationRef = useRef(hasPagination);
   const hasSearchRef = useRef(hasSearch);
+  const filtersRef = useRef(filters);
   const paginationRef = useRef(paginationState);
   const searchQueryRef = useRef(searchQuery);
 
@@ -39,6 +42,7 @@ export default function useCrudView({
   repositoryRef.current = repository;
   hasPaginationRef.current = hasPagination;
   hasSearchRef.current = hasSearch;
+  filtersRef.current = filters;
   paginationRef.current = paginationState;
   searchQueryRef.current = searchQuery;
 
@@ -58,7 +62,7 @@ export default function useCrudView({
             pagination: hasPaginationRef.current
               ? { page: currentPage, perPage: currentPerPage }
               : null,
-            filters: {},
+            filters: filtersRef.current,
             sort: {},
           };
 
@@ -72,7 +76,7 @@ export default function useCrudView({
         } else {
           // Use regular findMany for non-search or empty query
           const params = {
-            filters: {},
+            filters: filtersRef.current,
             sort: {},
             pagination: hasPaginationRef.current
               ? { page: currentPage, perPage: currentPerPage }

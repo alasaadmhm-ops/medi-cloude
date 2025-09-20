@@ -4,7 +4,7 @@ import DataNav from '@/components/navigation/DataNav'
 export default function DataLayout({ children }: { children: React.ReactNode }) {
     return (
         <div className='w-full'>
-            <div className='w-full flex gap-4'>
+            <div className='w-full flex gap-4 items-start'>
                 <div className='w-2xs h-full sticky top-6'>
                     <div className='bg-sidebar border-sidebar-border border rounded-lg'>
                         <DataNav />

@@ -5,17 +5,14 @@ import { useCallback, useState } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Dialog } from '@/components/ui/dialog'
-import { Upload } from 'lucide-react'
 import { useVisitData } from '@/hooks/use-visit-data'
 import { useVisitStatus } from '@/hooks/use-visit-status'
 import { useVisitProcedures } from '@/hooks/use-visit-procedures'
 import { VisitHeader } from '@/components/visits/VisitHeader'
-import { VisitOverview } from '@/components/visits/VisitOverview'
+import { VisitNotes } from '@/components/visits/VisitOverview'
 import { PatientTab } from '@/components/visits/PatientTab'
 import { AppointmentTab } from '@/components/visits/AppointmentTab'
 import { ProceduresTab } from '@/components/visits/ProceduresTab'
-import { StatusUpdateDialog } from '@/components/visits/StatusUpdateDialog'
 import PatientDocumentUploadModal from '@/components/widgets/crud/PatientDocumentUploadModal'
 
 export default function VisitDetailsPage() {
@@ -26,15 +23,8 @@ export default function VisitDetailsPage() {
   const [documentUploadOpen, setDocumentUploadOpen] = useState(false)
   
   const {
-    statusDialogOpen,
-    setStatusDialogOpen,
-    selectedStatus,
-    setSelectedStatus,
-    statusNotes,
-    setStatusNotes,
     updatingStatus,
-    handleStatusUpdate,
-    resetStatusDialog
+    handleStatusUpdate
   } = useVisitStatus(visitId, setVisit)
   
   const {
@@ -49,9 +39,9 @@ export default function VisitDetailsPage() {
     resetProcedureDialog
   } = useVisitProcedures(visitId, setVisit)
 
-  const handleStatusUpdateWithErrorHandling = useCallback(async () => {
+  const handleStatusChange = useCallback(async (newStatus: string) => {
     try {
-      await handleStatusUpdate()
+      await handleStatusUpdate(newStatus)
     } catch (err) {
       console.error('Failed to update status:', err)
     }
@@ -123,31 +113,7 @@ export default function VisitDetailsPage() {
 
   return (
     <div className="max-w-6xl mx-auto p-6 space-y-6">
-      <Dialog open={statusDialogOpen} onOpenChange={setStatusDialogOpen}>
-        <VisitHeader visit={visit} onUpdateStatus={() => setStatusDialogOpen(true)} />
-        <StatusUpdateDialog
-          visit={visit}
-          open={statusDialogOpen}
-          onOpenChange={setStatusDialogOpen}
-          selectedStatus={selectedStatus}
-          setSelectedStatus={setSelectedStatus}
-          statusNotes={statusNotes}
-          setStatusNotes={setStatusNotes}
-          updatingStatus={updatingStatus}
-          onStatusUpdate={handleStatusUpdateWithErrorHandling}
-          onCancel={resetStatusDialog}
-        />
-      </Dialog>
-
-      <div className="flex justify-end">
-        <Button
-          onClick={() => setDocumentUploadOpen(true)}
-          className="flex items-center gap-2"
-        >
-          <Upload className="h-4 w-4" />
-          Upload Patient Document
-        </Button>
-      </div>
+      <VisitHeader visit={visit} onUploadPatientDocuments={() => setDocumentUploadOpen(true)} onStatusChange={handleStatusChange} />
 
       <PatientDocumentUploadModal
         open={documentUploadOpen}
@@ -157,18 +123,19 @@ export default function VisitDetailsPage() {
         onSuccess={() => {
           // Optional: Add any refresh logic here if needed
         }}
+        toBackOffice={false}
       />
 
-      <Tabs defaultValue="overview" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="overview">Overview</TabsTrigger>
+      <Tabs defaultValue="patient" className="space-y-6">
+        <TabsList>
           <TabsTrigger value="patient">Patient</TabsTrigger>
           <TabsTrigger value="appointment">Appointment</TabsTrigger>
           <TabsTrigger value="procedures">Procedures</TabsTrigger>
+          <TabsTrigger value="notes">Visit Notes</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="overview">
-          <VisitOverview visit={visit} />
+        <TabsContent value="notes">
+          <VisitNotes visit={visit} />
         </TabsContent>
 
         <TabsContent value="patient">

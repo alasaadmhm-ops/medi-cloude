@@ -3,6 +3,7 @@
 import React from 'react'
 import CRUD from '@/components/widgets/crud'
 import * as yup from 'yup'
+import { UserPermission } from '@/types'
 
 const documentTypeSchema = yup.object({
   name: yup.string().required('Name is required'),
@@ -36,6 +37,10 @@ export default function DocumentTypesPage() {
       title="Document Types Management"
       createButtonText="Add New Document Type"
       hasPagination={true}
+      createPermission={UserPermission.BACKOFFICE_DOCUMENT_TYPES_CREATE}
+      updatePermission={UserPermission.BACKOFFICE_DOCUMENT_TYPES_UPDATE}
+      deletePermission={UserPermission.BACKOFFICE_DOCUMENT_TYPES_DELETE}
+      viewPermission={UserPermission.BACKOFFICE_DOCUMENT_TYPES_READ}
     />
   )
 }

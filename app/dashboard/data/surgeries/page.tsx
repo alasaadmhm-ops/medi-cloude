@@ -3,6 +3,7 @@
 import React from 'react'
 import CRUD from '@/components/widgets/crud'
 import * as yup from 'yup'
+import { UserPermission } from '@/types'
 
 // Move static configurations outside component to prevent re-creation
 const surgerySchema = yup.object({
@@ -37,6 +38,10 @@ export default function SurgeriesPage() {
       title="Surgeries Management"
       createButtonText="Add New Surgery"
       hasPagination={true}
+      createPermission={UserPermission.BACKOFFICE_SURGERIES_CREATE}
+      updatePermission={UserPermission.BACKOFFICE_SURGERIES_UPDATE}
+      deletePermission={UserPermission.BACKOFFICE_SURGERIES_DELETE}
+      viewPermission={UserPermission.BACKOFFICE_SURGERIES_READ}
     />
   )
 }

@@ -8,13 +8,14 @@ export const useVisitStatus = (visitId: string, onVisitUpdate: (visit: Visit) =>
   const [statusNotes, setStatusNotes] = useState<string>('')
   const [updatingStatus, setUpdatingStatus] = useState(false)
 
-  const handleStatusUpdate = useCallback(async () => {
-    if (!selectedStatus) return
+  const handleStatusUpdate = useCallback(async (newStatus?: string) => {
+    const statusToUpdate = newStatus || selectedStatus
+    if (!statusToUpdate) return
 
     try {
       setUpdatingStatus(true)
       const updateData: UpdateVisitStatusData = {
-        status: selectedStatus as any,
+        status: statusToUpdate as any,
         notes: statusNotes.trim() || undefined
       }
       

@@ -1,4 +1,3 @@
-import { useAuthStore } from '@/providers/AuthProvider'
 import DataSelect from './DataSelect'
 import * as React from 'react'
 
@@ -47,11 +46,9 @@ export default function ProcedureSelect({
         }
     }, [value, availableOptions, multiple])
 
-    const hasRole = useAuthStore((s) => s.hasRole)
-
     return (
         <DataSelect
-            endpoint={hasRole('doctor') ? "doctor/backoffice/procedures" : "backoffice/procedures"}
+            endpoint={"backoffice/procedures"}
             value={convertedValue}
             onChange={onChange}
             placeholder={placeholder || 'Select procedure'}
