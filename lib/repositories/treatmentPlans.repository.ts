@@ -5,7 +5,7 @@ import {
   CreateTreatmentPlanData,
   UpdateTreatmentPlanData,
   AttachDoctorsData,
-  AddProcedureData,
+  AddProcedureToTreatmentPlanData,
   AddSessionData,
   LinkSessionData,
   TreatmentPlanProcedure,
@@ -84,7 +84,7 @@ export class TreatmentPlansRepository extends CrudRepository<TreatmentPlan> {
     }
   }
 
-  async addProcedure(data: AddProcedureData): Promise<TreatmentPlanProcedure> {
+  async addProcedure(data: AddProcedureToTreatmentPlanData): Promise<TreatmentPlanProcedure> {
     const response = await apiClient.post<TreatmentPlanProcedure>("/treatment-plans/procedures", data);
     if (!response.success) {
       throw new Error("Failed to add procedure to treatment plan");

@@ -13,7 +13,13 @@ import { payrollRepository } from '@/lib/repositories'
 import { Staff } from '@/types'
 import StaffSelect from '@/components/form/staffSelect'
 
-const payrollSchema = yup.object({
+type PayrollFormData = {
+  staff_id?: number
+  month: number
+  year: number
+}
+
+const payrollSchema: yup.ObjectSchema<PayrollFormData> = yup.object({
   staff_id: yup.number().required('Staff member is required'),
   month: yup.number().min(1).max(12).required('Month is required'),
   year: yup.number().min(2020).max(2030).required('Year is required'),
@@ -38,7 +44,7 @@ export default function PayrollGenerateDialog({
   const currentYear = currentDate.getFullYear()
   const currentMonth = currentDate.getMonth() + 1
 
-  const form = useForm({
+  const form = useForm<PayrollFormData>({
     resolver: yupResolver(payrollSchema),
     defaultValues: {
       staff_id: preSelectedStaff?.id || undefined,
@@ -47,7 +53,12 @@ export default function PayrollGenerateDialog({
     },
   })
 
-  const onSubmit = async (data: any) => {
+  const onSubmit = async (data: PayrollFormData) => {
+    if (!data.staff_id) {
+      toast.error('Please select a staff member')
+      return
+    }
+
     setLoading(true)
     try {
       await payrollRepository.generatePayroll(data.staff_id, {

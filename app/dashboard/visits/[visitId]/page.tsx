@@ -9,7 +9,7 @@ import { useVisitData } from '@/hooks/use-visit-data'
 import { useVisitStatus } from '@/hooks/use-visit-status'
 import { useVisitProcedures } from '@/hooks/use-visit-procedures'
 import { VisitHeader } from '@/components/visits/VisitHeader'
-import { VisitNotes } from '@/components/visits/VisitOverview'
+import { VisitNotes } from '@/components/visits/VisitNotes'
 import { PatientTab } from '@/components/visits/PatientTab'
 import { AppointmentTab } from '@/components/visits/AppointmentTab'
 import { ProceduresTab } from '@/components/visits/ProceduresTab'
@@ -25,7 +25,6 @@ export default function VisitDetailsPage() {
   const [documentUploadOpen, setDocumentUploadOpen] = useState(false)
   
   const {
-    updatingStatus,
     handleStatusUpdate
   } = useVisitStatus(visitId, setVisit)
   
@@ -140,10 +139,6 @@ export default function VisitDetailsPage() {
           <TabsTrigger value="notes">Visit Notes</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="notes">
-          <VisitNotes visit={visit} />
-        </TabsContent>
-
         <TabsContent value="patient">
           <PatientTab visit={visit} />
         </TabsContent>
@@ -169,6 +164,10 @@ export default function VisitDetailsPage() {
 
         <TabsContent value="treatment-plans">
           <TreatmentPlansTab patientId={visit.patient_id} visitId={parseInt(visitId)} />
+        </TabsContent>
+
+        <TabsContent value="notes">
+          <VisitNotes visit={visit} />
         </TabsContent>
       </Tabs>
     </div>

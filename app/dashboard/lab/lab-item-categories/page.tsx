@@ -38,10 +38,10 @@ export default function LabItemCategoriesPage() {
         title="Lab Item Categories Management"
         createButtonText="Add New Category"
         hasPagination={true}
-        createPermission={UserPermission.BACKOFFICE_LAB_ITEM_CATEGORIES_CREATE}
-        updatePermission={UserPermission.BACKOFFICE_LAB_ITEM_CATEGORIES_UPDATE}
-        deletePermission={UserPermission.BACKOFFICE_LAB_ITEM_CATEGORIES_DELETE}
-        viewPermission={UserPermission.BACKOFFICE_LAB_ITEM_CATEGORIES_READ}
+        // createPermission={UserPermission.BACKOFFICE_LAB_ITEM_CATEGORIES_CREATE}
+        // updatePermission={UserPermission.BACKOFFICE_LAB_ITEM_CATEGORIES_UPDATE}
+        // deletePermission={UserPermission.BACKOFFICE_LAB_ITEM_CATEGORIES_DELETE}
+        // viewPermission={UserPermission.BACKOFFICE_LAB_ITEM_CATEGORIES_READ}
       />
     </>
   )

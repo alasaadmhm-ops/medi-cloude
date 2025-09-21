@@ -1,10 +1,6 @@
 import React, { memo } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { UserIcon, StethoscopeIcon } from 'lucide-react'
 import { Visit } from '@/types/visits'
-import { getStatusColor, getStatusDisplayName } from '@/lib/utils/visit-utils'
-import moment from '@/lib/moment'
 
 interface VisitOverviewProps {
   visit: Visit
@@ -28,5 +24,3 @@ export const VisitNotes = memo(({ visit }: VisitOverviewProps) => {
     </div>
   )
 })
-
-VisitNotes.displayName = 'VisitOverview'

@@ -13,10 +13,16 @@ import { toast } from 'sonner'
 import { staffRepository } from '@/lib/repositories'
 import { Staff } from '@/types'
 
-const certificateSchema = yup.object({
+type CertificateFormData = {
+  title: string
+  link: string
+  notes?: string
+}
+
+const certificateSchema: yup.ObjectSchema<CertificateFormData> = yup.object({
   title: yup.string().required('Title is required'),
   link: yup.string().url('Must be a valid URL').required('Link is required'),
-  notes: yup.string(),
+  notes: yup.string().optional(),
 })
 
 interface CertificateUploadDialogProps {
@@ -34,16 +40,16 @@ export default function CertificateUploadDialog({
 }: CertificateUploadDialogProps) {
   const [loading, setLoading] = useState(false)
 
-  const form = useForm({
+  const form = useForm<CertificateFormData>({
     resolver: yupResolver(certificateSchema),
     defaultValues: {
       title: '',
       link: '',
-      notes: '',
+      notes: undefined,
     },
   })
 
-  const onSubmit = async (data: any) => {
+  const onSubmit = async (data: CertificateFormData) => {
     if (!staff) return
 
     setLoading(true)

@@ -141,7 +141,7 @@ export interface AttachDoctorsData {
   }>
 }
 
-export interface AddProcedureData {
+export interface AddProcedureToTreatmentPlanData {
   treatment_plan_id: number
   procedure_name: string
   tooth_site?: string

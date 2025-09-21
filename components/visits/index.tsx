@@ -1,5 +1,5 @@
 export { VisitHeader } from './VisitHeader'
-export { VisitOverview } from './VisitOverview'
+export { VisitNotes } from './VisitNotes'
 export { PatientTab } from './PatientTab'
 export { AppointmentTab } from './AppointmentTab'
 export { ProceduresTab } from './ProceduresTab'

@@ -221,6 +221,16 @@ interface DoctorRoleSelectFieldConfig extends BaseFieldConfig {
   defaultValue?: string
 }
 
+interface TreatmentPlanDoctorsFieldConfig extends BaseFieldConfig {
+  type: 'treatment-plan-doctors'
+  placeholder?: string
+}
+
+interface TreatmentPlanProceduresFieldConfig extends BaseFieldConfig {
+  type: 'treatment-plan-procedures'
+  placeholder?: string
+}
+
 interface CustomFieldConfig extends BaseFieldConfig {
   type: 'custom'
   component: React.ComponentType<{ value: any; onChange: (value: any) => void; error?: string }>
@@ -272,6 +282,8 @@ type CrudFieldProps =
   | TreatmentPlanStatusSelectFieldConfig
   | DoctorRoleSelectFieldConfig
   | CustomFieldConfig
+  | TreatmentPlanDoctorsFieldConfig
+  | TreatmentPlanProceduresFieldConfig
 
 // Internal component types (with control prop)
 interface BaseFieldComponentProps extends BaseFieldConfig {
@@ -409,6 +421,16 @@ interface PasswordFieldComponentProps extends BaseFieldComponentProps {
   placeholder?: string
 }
 
+interface TreatmentPlanDoctorsFieldComponentProps extends BaseFieldComponentProps {
+  type: 'treatment-plan-doctors'
+  placeholder?: string
+}
+
+interface TreatmentPlanProceduresFieldComponentProps extends BaseFieldComponentProps {
+  type: 'treatment-plan-procedures'
+  placeholder?: string
+}
+
 type CrudFieldComponentProps =
   | TextFieldComponentProps
   | NumberFieldComponentProps
@@ -438,6 +460,8 @@ type CrudFieldComponentProps =
   | LabItemSelectFieldComponentProps
   | TreatmentPlanStatusSelectFieldComponentProps
   | DoctorRoleSelectFieldComponentProps
+  | TreatmentPlanDoctorsFieldComponentProps
+  | TreatmentPlanProceduresFieldComponentProps
   | CustomFieldComponentProps
 
 export function CrudFormField(props: CrudFieldComponentProps) {

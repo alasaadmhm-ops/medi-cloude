@@ -1,6 +1,5 @@
 import { useAuthStore } from "@/providers/AuthProvider";
 import { UserRole, UserPermission } from "@/types/auth";
-import { RolePermissionUtils } from "@/lib/utils/roles-permissions";
 
 /**
  * Custom hook for role and permission management

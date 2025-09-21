@@ -10,14 +10,14 @@ export enum UserRole {
   HR = 'hr'
 }
 
-export interface Role {
+interface Role {
   name: string;
   display_name: string;
 }
 
 export { UserPermission }
 
-export interface Permission {
+interface Permission {
   name: string;
 }
 
