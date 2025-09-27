@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useCallback, useState } from 'react'
+import React, { createContext, useCallback, useContext, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { Home, Users, Calendar, Menu, User as UserIcon, Globe, CircleX, Database, Loader2, UserCheck, Shield, Lock, FlaskConical, FileText } from 'lucide-react'
 import clsx from 'clsx'
@@ -9,27 +9,40 @@ import PageTitle from '@/components/layout/PageTitle'
 import { useTranslations } from 'next-intl'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { useAuthStore } from '@/providers/AuthProvider'
-import { HeaderProvider, useHeader } from '@/providers/HeaderProvider'
-import { UserPermission, UserRole } from '@/types'
+import { HeaderProvider } from '@/providers/HeaderProvider'
 import { useRolePermissions } from '@/hooks/use-role-permissions'
-import { divide } from 'lodash'
 import Image from 'next/image'
 import { LocaleSwitcher } from '@/components/layout/LocaleSwitch'
 
-export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+const SidebarContext = createContext<{ collapsed: boolean, setCollapsed: (collapsed: boolean) => void }>({
+    collapsed: true,
+    setCollapsed: () => { }
+})
+
+function SidebarProvider({ children }: { children: React.ReactNode }) {
     const [collapsed, setCollapsed] = useState(true)
 
     return (
+        <SidebarContext.Provider value={{ collapsed, setCollapsed }}>
+            {children}
+        </SidebarContext.Provider>
+    )
+}
+
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+    return (
         <HeaderProvider>
-            <div className="flex h-screen overflow-hidden w-full">
-                <Sidebar onNavigate={() => { setCollapsed(true); }} collapsed={collapsed} onToggleSidebar={() => setCollapsed(true)} />
-                <div className="flex flex-1 flex-col w-full">
-                    <Header onToggleSidebar={() => setCollapsed(false)} collapsed={collapsed} />
-                    <main className="flex-1 overflow-y-auto p-6 w-full">
-                        {children}
-                    </main>
+            <SidebarProvider>
+                <div className="flex h-screen overflow-hidden w-full">
+                    <Sidebar />
+                    <div className="flex flex-1 flex-col w-full">
+                        <Header />
+                        <main className="flex-1 overflow-y-auto p-6 w-full">
+                            {children}
+                        </main>
+                    </div>
                 </div>
-            </div>
+            </SidebarProvider>
         </HeaderProvider>
     )
 }
@@ -44,17 +57,10 @@ type NavItem = {
     canAccess?: boolean
 }
 
-function Sidebar({
-    collapsed,
-    onToggleSidebar,
-    onNavigate,
-}: {
-    collapsed: boolean
-    onToggleSidebar: () => void
-    onNavigate: (label: { label: string, icon: React.ElementType }) => void
-}) {
+function Sidebar() {
+    const { collapsed, setCollapsed } = useContext(SidebarContext)
+
     const t = useTranslations('sidebar');
-    const hasRole = useAuthStore(state => state.hasRole);
     const { canAccessRoleManagement, canAccessPatients, canViewLabOrders, canAccessDoctors, canAccessBackOffice, canAccessUsers, canAccessHRManagement, canAccessTreatmentPlans } = useRolePermissions();
 
     const navItems: NavItem[] = [
@@ -95,7 +101,7 @@ function Sidebar({
             >
                 <div className='w-full absolute top-0 start-0 z-50'>
                     <button
-                        onClick={onToggleSidebar}
+                        onClick={() => setCollapsed(true)}
                         className="rounded-md p-2"
                     >
                         {collapsed ? <Menu className="h-5 w-5" /> : <CircleX className="h-5 w-5" />}
@@ -106,7 +112,7 @@ function Sidebar({
                         {navItems.filter(({ canAccess }) => canAccess || typeof canAccess === 'undefined').map(({ label, href, icon: Icon, colspan = 1, rowspan = 1, description }) => {
                             const active = pathname === href
                             return (
-                                <ModuleLink key={href} onNavigate={() => onNavigate({ label, icon: Icon })} href={href} rowspan={rowspan} colspan={colspan} icon={Icon} label={label} description={description} active={active} />
+                                <ModuleLink key={href} onNavigate={() => setCollapsed(true)} href={href} rowspan={rowspan} colspan={colspan} icon={Icon} label={label} description={description} active={active} />
                             )
                         })}
                     </nav>
@@ -116,13 +122,8 @@ function Sidebar({
     )
 }
 
-function Header({
-    onToggleSidebar,
-    collapsed,
-}: {
-    onToggleSidebar: () => void
-    collapsed: boolean
-}) {
+function Header() {
+    const { collapsed, setCollapsed } = useContext(SidebarContext)
     const user = useAuthStore(state => state.user)
     const logout = useAuthStore(state => state.logout)
     const getRoles = useAuthStore(state => state.getRoles)
@@ -140,7 +141,7 @@ function Header({
         <header className="flex h-16 items-center justify-between gap-4 border-b border-border bg-background px-4">
             <div className='flex items-center gap-3.5 max-w-32'>
                 <button
-                    onClick={onToggleSidebar}
+                    onClick={() => setCollapsed(false)}
                     className="rounded-md p-2 hover:bg-muted"
                 >
                     {!collapsed ? <CircleX className="h-5 w-5" /> : <Menu className="h-5 w-5" />}

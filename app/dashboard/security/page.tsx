@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback, useMemo } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -64,7 +64,10 @@ const getModuleDisplayName = (module: string): string => {
 }
 
 export default function SecurityPage() {
-  const { canCreateRole, canUpdateRole, canDeleteRole, canReadPermission, canAccessRoleManagement } = useRolePermissions()
+  const { canCreateRole, canUpdateRole, canDeleteRole, canAccessRoleManagement } = useRolePermissions()
+  const canAccess = useMemo(() => {
+    return canAccessRoleManagement()
+  }, [canAccessRoleManagement])
   const t = useTranslations('pages')
   usePageHeader(Lock, t('security'))
   const [roles, setRoles] = useState<Role[]>([])
@@ -78,7 +81,7 @@ export default function SecurityPage() {
   const [createRoleDialog, setCreateRoleDialog] = useState(false)
   const [deleteRoleDialog, setDeleteRoleDialog] = useState(false)
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       setLoading(true)
       const [rolesResponse, permissionsResponse] = await Promise.all([
@@ -94,15 +97,15 @@ export default function SecurityPage() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [securityRepository])
 
   useEffect(() => {
-    if (canAccessRoleManagement()) {
+    if (canAccess) {
       loadData()
     }
-  }, [loadData, canAccessRoleManagement])
+  }, [loadData, canAccess])
 
-  if (!canAccessRoleManagement()) {
+  if (!canAccess) {
     return (
       <Forbidden />
     )
@@ -162,12 +165,6 @@ export default function SecurityPage() {
   const isModuleAllSelected = (module: PermissionModule): boolean => {
     const modulePermissionIds = module.permissions.map(p => p.id)
     return modulePermissionIds.length > 0 && modulePermissionIds.every(id => selectedPermissions.has(id))
-  }
-
-  const isModulePartiallySelected = (module: PermissionModule): boolean => {
-    const modulePermissionIds = module.permissions.map(p => p.id)
-    const selectedCount = modulePermissionIds.filter(id => selectedPermissions.has(id)).length
-    return selectedCount > 0 && selectedCount < modulePermissionIds.length
   }
 
   const handleSaveRole = async () => {

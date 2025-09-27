@@ -61,8 +61,7 @@ function CrudFormModal({
   })
 
   const form = useForm({
-    // @ts-ignore - yup schema type compatibility issue
-    resolver: yupResolver(schema),
+    resolver: yupResolver(schema as any),
     defaultValues: getInitialValues(editItem),
   })
 

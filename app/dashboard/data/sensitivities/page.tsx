@@ -1,17 +1,17 @@
 'use client'
 
 import React from 'react'
-import CRUD from '@/components/widgets/crud'
+import CRUD, { CrudFieldProps } from '@/components/widgets/crud'
 import * as yup from 'yup'
 import { UserPermission } from '@/types'
 
 const sensitivitySchema = yup.object({
   name: yup.string().required('Name is required'),
   description: yup.string().required('Description is required'),
-  // sensitivity_type_id: yup.number().required('Sensitivity Type ID is required'), // REFERENCE FIELD - LEFT EMPTY
+  sensitivity_type_id: yup.number().required('Sensitivity Type ID is required'),
 })
 
-const sensitivityFieldConfigs = [
+const sensitivityFieldConfigs: CrudFieldProps[] = [
   {
     name: 'name',
     label: 'Sensitivity Name',
@@ -27,13 +27,13 @@ const sensitivityFieldConfigs = [
     rows: 3,
     required: true,
   },
-  // {
-  //   name: 'sensitivity_type_id',
-  //   label: 'Sensitivity Type ID',
-  //   type: 'number' as const,
-  //   placeholder: 'Enter sensitivity type ID',
-  //   required: true,
-  // }, // REFERENCE FIELD - LEFT EMPTY
+  {
+    name: 'sensitivity_type_id',
+    label: 'Sensitivity Type ID',
+    type: 'sensitivity-type-select' as const,
+    placeholder: 'Enter sensitivity type ID',
+    required: true,
+  },
 ]
 
 export default function SensitivitiesPage() {

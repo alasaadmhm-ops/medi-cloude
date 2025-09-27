@@ -32,6 +32,7 @@ import {
 import InsuranceRecordsField from '@/components/form/insuranceRecordsField'
 import MedicalRecordsField from '@/components/form/medicalRecordsField'
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
+import { SensitivityTypeSelectCrudField } from './fields/SensitivityTypeSelectCrudField'
 
 type FieldType =
   | 'text'
@@ -67,6 +68,7 @@ type FieldType =
   | 'doctor-role-select'
   | 'treatment-plan-doctors'
   | 'treatment-plan-procedures'
+  | 'sensitivity-type-select'
   | 'custom'
 
 // Configuration types (used for fieldConfigs array)
@@ -246,6 +248,13 @@ interface DoctorRoleSelectFieldComponentProps extends BaseFieldComponentProps {
   placeholder?: string
 }
 
+interface SensitivityTypeSelectFieldConfig extends BaseFieldConfig {
+  type: 'sensitivity-type-select'
+  placeholder?: string
+}
+
+
+
 interface CustomFieldComponentProps extends BaseFieldComponentProps {
   type: 'custom'
   component: React.ComponentType<{ value: any; onChange: (value: any) => void; error?: string }>
@@ -281,6 +290,7 @@ type CrudFieldProps =
   | LabItemSelectFieldConfig
   | TreatmentPlanStatusSelectFieldConfig
   | DoctorRoleSelectFieldConfig
+  | SensitivityTypeSelectFieldConfig
   | CustomFieldConfig
   | TreatmentPlanDoctorsFieldConfig
   | TreatmentPlanProceduresFieldConfig
@@ -434,6 +444,11 @@ interface TreatmentPlanProceduresFieldComponentProps extends BaseFieldComponentP
   placeholder?: string
 }
 
+interface SensitivityTypeSelectFieldComponentProps extends BaseFieldComponentProps {
+  type: 'sensitivity-type-select'
+  placeholder?: string
+}
+
 type CrudFieldComponentProps =
   | TextFieldComponentProps
   | NumberFieldComponentProps
@@ -465,6 +480,7 @@ type CrudFieldComponentProps =
   | DoctorRoleSelectFieldComponentProps
   | TreatmentPlanDoctorsFieldComponentProps
   | TreatmentPlanProceduresFieldComponentProps
+  | SensitivityTypeSelectFieldComponentProps
   | CustomFieldComponentProps
 
 export function CrudFormField(props: CrudFieldComponentProps) {
@@ -804,6 +820,18 @@ export function CrudFormField(props: CrudFieldComponentProps) {
     case 'doctor-role-select':
       return (
         <DoctorRoleCrudField
+          control={control}
+          name={name}
+          label={label}
+          placeholder={props.placeholder}
+          required={required}
+          serverError={serverError}
+        />
+      )
+
+    case 'sensitivity-type-select':
+      return (
+        <SensitivityTypeSelectCrudField
           control={control}
           name={name}
           label={label}
