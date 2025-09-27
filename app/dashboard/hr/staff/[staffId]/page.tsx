@@ -29,10 +29,7 @@ export default function StaffDetailsPage() {
   const [activeTab, setActiveTab] = useState('general')
   const [linkDialogOpen, setLinkDialogOpen] = useState(false)
 
-  useEffect(() => {
-    loadStaffData()
-  }, [staffId, loadStaffData])
-
+  
   const loadStaffData = async () => {
     try {
       setLoading(true)
@@ -45,6 +42,11 @@ export default function StaffDetailsPage() {
       setLoading(false)
     }
   }
+
+
+  useEffect(() => {
+    loadStaffData()
+  }, [staffId, loadStaffData])
 
   const handleRefresh = () => {
     loadStaffData()
