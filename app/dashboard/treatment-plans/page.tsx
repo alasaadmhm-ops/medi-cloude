@@ -276,7 +276,7 @@ export default function TreatmentPlansPage() {
       accessorKey: 'completion_percentage',
       header: 'Progress',
       cell: ({ row }) => {
-        const percentage = row.original.completion_percentage || 0
+        const percentage = row.original.completeness.percentage || 0
         return (
           <div className="flex items-center gap-2">
             <div className="w-16 h-2 bg-gray-200 rounded-full overflow-hidden">
