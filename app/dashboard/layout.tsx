@@ -2,17 +2,18 @@
 
 import React, { createContext, useCallback, useContext, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
-import { Home, Users, Calendar, Menu, User as UserIcon, Globe, CircleX, Database, Loader2, UserCheck, Shield, Lock, FlaskConical, FileText } from 'lucide-react'
+import { Home, Users, Calendar, Menu, User as UserIcon, Globe, CircleX, Database, Loader2, UserCheck, Shield, Lock, FlaskConical, FileText, Package } from 'lucide-react'
 import clsx from 'clsx'
 import ModuleLink from '@/components/layout/moduleLink'
 import PageTitle from '@/components/layout/PageTitle'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { useAuthStore } from '@/providers/AuthProvider'
 import { HeaderProvider } from '@/providers/HeaderProvider'
 import { useRolePermissions } from '@/hooks/use-role-permissions'
 import Image from 'next/image'
 import { LocaleSwitcher } from '@/components/layout/LocaleSwitch'
+import { DirectionProvider } from '@radix-ui/react-direction'
 
 const SidebarContext = createContext<{ collapsed: boolean, setCollapsed: (collapsed: boolean) => void }>({
     collapsed: true,
@@ -30,20 +31,25 @@ function SidebarProvider({ children }: { children: React.ReactNode }) {
 }
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+    const locale = useLocale();
+    const dir = locale === 'ar' ? 'rtl' : 'ltr';
+
     return (
-        <HeaderProvider>
-            <SidebarProvider>
-                <div className="flex h-screen overflow-hidden w-full">
-                    <Sidebar />
-                    <div className="flex flex-1 flex-col w-full">
-                        <Header />
-                        <main className="flex-1 overflow-y-auto p-6 w-full">
-                            {children}
-                        </main>
+        <DirectionProvider dir={dir}>
+            <HeaderProvider>
+                <SidebarProvider>
+                    <div className="flex h-screen overflow-hidden w-full">
+                        <Sidebar />
+                        <div className="flex flex-1 flex-col w-full">
+                            <Header />
+                            <main className="flex-1 overflow-y-auto p-6 w-full">
+                                {children}
+                            </main>
+                        </div>
                     </div>
-                </div>
-            </SidebarProvider>
-        </HeaderProvider>
+                </SidebarProvider>
+            </HeaderProvider>
+        </DirectionProvider>
     )
 }
 
@@ -74,6 +80,7 @@ function Sidebar() {
         { label: 'Users', description: 'Manage users', href: '/dashboard/users', icon: Users, canAccess: canAccessUsers() },
         { label: 'Lab', description: 'Manage lab items, categories and orders', href: '/dashboard/lab', icon: FlaskConical, canAccess: canViewLabOrders() },
         { label: 'Treatment Plans', description: 'Manage patient treatment plans', href: '/dashboard/treatment-plans', icon: FileText, canAccess: canAccessTreatmentPlans() },
+        { label: 'Inventory', description: 'Manage inventory items', href: '/dashboard/inventory', icon: Package },
         // { label: t('calendar'), description: t('calendar_description'), href: '/dashboard/calendar', icon: Calendar },
         // { label: t('materials'), description: t('materials_description'), href: '/dashboard/materials', icon: FileIcon },
         // { label: t('laser'), description: t('laser_description'), href: '/dashboard/Laser', icon: Zap },
@@ -138,8 +145,8 @@ function Header() {
     }, [logout, router])
     const t = useTranslations('roles')
     return (
-        <header className="flex h-16 items-center justify-between gap-4 border-b border-border bg-background px-4">
-            <div className='flex items-center gap-3.5 max-w-32'>
+        <header className="grid grid-cols-3 h-16 gap-4 border-b border-border bg-background px-4">
+            <div className='flex items-center gap-3.5'>
                 <button
                     onClick={() => setCollapsed(false)}
                     className="rounded-md p-2 hover:bg-muted"
@@ -148,7 +155,9 @@ function Header() {
                 </button>
                 <PageTitle />
             </div>
-            <Image src="/logo/logo-horizontal-light-bg.png" alt="logo" width={100} height={100} />
+            <div className='flex items-center justify-center'>
+                <Image src="/logo/logo-horizontal-light-bg.png" alt="logo" width={128} height={33} className='w-32 h-auto' />
+            </div>
             <div className="justify-end flex items-center gap-2">
                 <LocaleSwitcher />
                 <DropdownMenu>

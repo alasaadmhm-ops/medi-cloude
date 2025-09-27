@@ -251,7 +251,6 @@ export default function StaffManagement() {
         hasSearch={false}
         useRepo={() => staffRepository}
         onView={handleViewStaff}
-        preventDefaultOnView
       />
       
       <StaffLinkUserDialog

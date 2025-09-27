@@ -39,11 +39,6 @@ export default function LoginPage() {
 
   const [showPassword, setShowPassword] = useState(false)
 
-  const handleLocaleChange = (locale: string) => {
-    document.cookie = `locale=${locale}; path=/; max-age=31536000; SameSite=Lax`;
-    router.refresh();
-  }
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
       {/* Main Content */}

@@ -1,0 +1,1851 @@
+{
+	"info": {
+		"_postman_id": "28a83a47-e622-419f-a003-3bd26573e0b9",
+		"name": "Inventory Management API",
+		"description": "Complete API collection for Inventory Management Module with all enum variations",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "45809580",
+		"_collection_link": "https://cloudy-astronaut-803728.postman.co/workspace/MedCloud~3641d97b-98d8-4020-876d-80d453c0b9d8/collection/45902530-28a83a47-e622-419f-a003-3bd26573e0b9?action=share&source=collection_link&creator=45809580"
+	},
+	"item": [
+		{
+			"name": "Items Management",
+			"item": [
+				{
+					"name": "List All Items",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/inventory/items",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"items"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Medical Item",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{admin_auth}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"type\": \"medical\",\n  \"name\": \"Disposable Syringes\",\n  \"code\": \"MED-SYR-001\",\n  \"items_category_id\": 1,\n  \"unit_id\": 1,\n  \"limit\": 50,\n  \"company_name\": \"MedDevice Inc.\",\n  \"license_number\": \"FDA-2023-001\",\n  \"license_date\": \"2023-01-15\",\n  \"license_url\": \"https://fda.gov/licenses/FDA-2023-001\",\n  \"description\": \"Sterile disposable syringes for medical procedures\",\n  \"is_active\": true\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/inventory/items",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"items"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Non-Medical Item",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{admin_auth}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"type\": \"non_medical\",\n  \"name\": \"Office Paper\",\n  \"code\": \"OFF-PAP-001\",\n  \"items_category_id\": 2,\n  \"unit_id\": 2,\n  \"limit\": 10,\n  \"company_name\": \"Office Supply Co.\",\n  \"description\": \"A4 white office paper for printing\",\n  \"is_active\": true\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/inventory/items",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"items"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Show Item",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/inventory/items/1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"items",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Item",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"type\": \"medical\",\n  \"name\": \"Disposable Syringes Updated\",\n  \"code\": \"MED-SYR-001\",\n  \"items_category_id\": 1,\n  \"unit_id\": 1,\n  \"limit\": 75,\n  \"company_name\": \"MedDevice Inc.\",\n  \"description\": \"Updated description for sterile disposable syringes\",\n  \"is_active\": true\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/inventory/items/1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"items",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Item",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/inventory/items/1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"items",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List Medical Items",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/inventory/items/medical",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"items",
+								"medical"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List Non-Medical Items",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/inventory/items/non-medical",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"items",
+								"non-medical"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List Low Stock Items",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{admin_auth}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/inventory/items/low-stock",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"items",
+								"low-stock"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search Items",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/inventory/items/search?query=syringe",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"items",
+								"search"
+							],
+							"query": [
+								{
+									"key": "query",
+									"value": "syringe"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Toggle Item Status",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/inventory/items/1/toggle-status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"items",
+								"1",
+								"toggle-status"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Duplicate Item",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Duplicated Item Name\",\n  \"code\": \"MED-SYR-002\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/inventory/items/1/duplicate",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"items",
+								"1",
+								"duplicate"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Inventory Management",
+			"item": [
+				{
+					"name": "List All Inventory",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{admin_auth}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/inventory/inventory",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"inventory"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Show Inventory Item",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{admin_auth}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/inventory/inventory/5",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"inventory",
+								"5"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Inventory Quantity",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"quantity\": 100,\n  \"reason\": \"Manual stock adjustment\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/inventory/inventory/items/1/quantity",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"inventory",
+								"items",
+								"1",
+								"quantity"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List Low Stock Items",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/inventory/inventory/low-stock",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"inventory",
+								"low-stock"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List Out of Stock Items",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/inventory/inventory/out-of-stock",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"inventory",
+								"out-of-stock"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Inventory Report",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/inventory/inventory/report",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"inventory",
+								"report"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Inventory Transactions",
+			"item": [
+				{
+					"name": "List All Transactions",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/inventory/transactions",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"transactions"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Purchase Transaction",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{admin_auth}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"item_id\": 2,\n  \"quantity\": 50,\n  \"transaction_date\": \"2025-09-20T10:00:00Z\",\n  \"reference\": \"PO-2025-001\",\n  \"price\": 125.50,\n  \"notes\": \"Purchase from MedSupply Corp\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/inventory/transactions/purchase",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"transactions",
+								"purchase"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Usage Transaction",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{admin_auth}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"item_id\": 2,\n  \"quantity\": 10,\n  \"transaction_date\": \"2025-09-20T14:30:00Z\",\n  \"reference\": \"PROC-001\",\n  \"notes\": \"Used in patient procedure\",\n  \"procedure_item_id\": 1\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/inventory/transactions/usage",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"transactions",
+								"usage"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Adjustment Transaction",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"item_id\": 1,\n  \"quantity\": -5,\n  \"transaction_date\": \"2025-09-20T16:00:00Z\",\n  \"reference\": \"ADJ-001\",\n  \"notes\": \"Stock adjustment due to damaged items\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/inventory/transactions/adjustment",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"transactions",
+								"adjustment"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Supply Transaction",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"item_id\": 1,\n  \"quantity\": 25,\n  \"transaction_date\": \"2025-09-20T11:00:00Z\",\n  \"reference\": \"SR-001\",\n  \"price\": 62.75,\n  \"notes\": \"Supply from approved request\",\n  \"supply_request_id\": 1\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/inventory/transactions/supply",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"transactions",
+								"supply"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Show Transaction",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/inventory/transactions/1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"transactions",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Transaction",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"transaction_type\": \"purchase\",\n  \"item_id\": 1,\n  \"quantity\": 60,\n  \"transaction_date\": \"2025-09-20T10:00:00Z\",\n  \"reference\": \"PO-2025-001-UPDATED\",\n  \"price\": 150.00,\n  \"notes\": \"Updated purchase transaction\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/inventory/transactions/1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"transactions",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Transaction",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/inventory/transactions/1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"transactions",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "New Request",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{admin_auth}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"procedure_id\": 123,\n    \"item_id\": 2,\n    \"quantity\": 5\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/inventory/procedure-items",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"procedure-items"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Supply Requests",
+			"item": [
+				{
+					"name": "List All Supply Requests",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/inventory/supply-requests",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"supply-requests"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Manual Supply Request - Pending",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{admin_auth}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"item_id\": 2,\n  \"quantity\": 100,\n  \"status\": \"pending\",\n  \"type\": \"manual\",\n  \"notes\": \"Need to restock disposable syringes for upcoming procedures\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/inventory/supply-requests",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"supply-requests"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Automatic Supply Request - Pending",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"item_id\": 2,\n  \"quantity\": 50,\n  \"status\": \"pending\",\n  \"type\": \"automatic\",\n  \"notes\": \"Automatically generated due to low stock\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/inventory/supply-requests",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"supply-requests"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Supply Request - Approved",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"item_id\": 3,\n  \"quantity\": 75,\n  \"status\": \"approved\",\n  \"type\": \"manual\",\n  \"notes\": \"Pre-approved supply request for critical items\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/inventory/supply-requests",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"supply-requests"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Supply Request - Delivered",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"item_id\": 4,\n  \"quantity\": 30,\n  \"status\": \"delivered\",\n  \"type\": \"manual\",\n  \"notes\": \"Supply request that has been delivered\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/inventory/supply-requests",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"supply-requests"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Supply Request - Rejected",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"item_id\": 5,\n  \"quantity\": 200,\n  \"status\": \"rejected\",\n  \"type\": \"manual\",\n  \"notes\": \"Supply request that was rejected due to budget constraints\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/inventory/supply-requests",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"supply-requests"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Supply Request - Cancelled",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"item_id\": 6,\n  \"quantity\": 40,\n  \"status\": \"cancelled\",\n  \"type\": \"manual\",\n  \"notes\": \"Supply request that was cancelled by requester\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/inventory/supply-requests",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"supply-requests"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Show Supply Request",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/inventory/supply-requests/1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"supply-requests",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Supply Request",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"item_id\": 1,\n  \"quantity\": 120,\n  \"notes\": \"Updated quantity needed for disposable syringes\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/inventory/supply-requests/1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"supply-requests",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Supply Request",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/inventory/supply-requests/1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"supply-requests",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Approve Supply Request",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/inventory/supply-requests/1/approve",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"supply-requests",
+								"1",
+								"approve"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Deliver Supply Request",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"price\": 250.00,\n  \"notes\": \"Items delivered and received in good condition\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/inventory/supply-requests/1/deliver",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"supply-requests",
+								"1",
+								"deliver"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Reject Supply Request",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"reason\": \"Budget constraints - insufficient funds for this quarter\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/inventory/supply-requests/1/reject",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"supply-requests",
+								"1",
+								"reject"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Cancel Supply Request",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"reason\": \"No longer needed - found alternative supplier\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/inventory/supply-requests/1/cancel",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"supply-requests",
+								"1",
+								"cancel"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List Pending Supply Requests",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/inventory/supply-requests/pending",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"supply-requests",
+								"pending"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List Automatic Supply Requests",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/inventory/supply-requests/automatic",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"inventory",
+								"supply-requests",
+								"automatic"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "CRUDs",
+			"item": [
+				{
+					"name": "Units (Backoffice CRUD)",
+					"item": [
+						{
+							"name": "List Units",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{api_token}}"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/backoffice/units",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"backoffice",
+										"units"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Create Unit",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{api_token}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Pieces\",\n  \"symbol\": \"pcs\",\n  \"description\": \"Individual pieces or units\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/backoffice/units",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"backoffice",
+										"units"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Show Unit",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{api_token}}"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/backoffice/units/1",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"backoffice",
+										"units",
+										"1"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Update Unit",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{api_token}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Pieces Updated\",\n  \"symbol\": \"pcs\",\n  \"description\": \"Updated description\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/backoffice/units/1",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"backoffice",
+										"units",
+										"1"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Delete Unit",
+							"request": {
+								"method": "DELETE",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{api_token}}"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/backoffice/units/1",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"backoffice",
+										"units",
+										"1"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Items Categories (Backoffice CRUD)",
+					"item": [
+						{
+							"name": "List Items Categories",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{api_token}}"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/backoffice/items-categories",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"backoffice",
+										"items-categories"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Create Items Category",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{api_token}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Medical Supplies\",\n  \"description\": \"Medical equipment and supplies category\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/backoffice/items-categories",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"backoffice",
+										"items-categories"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Show Items Category",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{api_token}}"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/backoffice/items-categories/1",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"backoffice",
+										"items-categories",
+										"1"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Update Items Category",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{api_token}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Medical Supplies Updated\",\n  \"description\": \"Updated description\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/backoffice/items-categories/1",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"backoffice",
+										"items-categories",
+										"1"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Delete Items Category",
+							"request": {
+								"method": "DELETE",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{api_token}}"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/backoffice/items-categories/1",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"backoffice",
+										"items-categories",
+										"1"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Suppliers (Backoffice CRUD)",
+					"item": [
+						{
+							"name": "List Suppliers",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{api_token}}"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/backoffice/suppliers",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"backoffice",
+										"suppliers"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Create Supplier - Active",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{admin_auth}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{api_token}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"MedSupply Corp\",\n  \"contact_info\": \"John Doe, Sales Manager\",\n  \"address\": \"123 Medical Street, Healthcare City\",\n  \"email\": \"contact@medsupply.com\",\n  \"phone\": \"+1-555-0123\",\n  \"status\": \"active\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/backoffice/suppliers",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"backoffice",
+										"suppliers"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Create Supplier - Inactive",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{api_token}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"OldSupply Ltd\",\n  \"contact_info\": \"Jane Smith, Account Manager\",\n  \"address\": \"456 Old Street, Legacy Town\",\n  \"email\": \"info@oldsupply.com\",\n  \"phone\": \"+1-555-0456\",\n  \"status\": \"inactive\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/backoffice/suppliers",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"backoffice",
+										"suppliers"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Show Supplier",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{api_token}}"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/backoffice/suppliers/1",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"backoffice",
+										"suppliers",
+										"1"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Update Supplier",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{api_token}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"MedSupply Corp Updated\",\n  \"contact_info\": \"John Doe, Senior Sales Manager\",\n  \"address\": \"123 Medical Street, Healthcare City\",\n  \"email\": \"contact@medsupply.com\",\n  \"phone\": \"+1-555-0123\",\n  \"status\": \"active\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/backoffice/suppliers/1",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"backoffice",
+										"suppliers",
+										"1"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Delete Supplier",
+							"request": {
+								"method": "DELETE",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{api_token}}"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/backoffice/suppliers/1",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"backoffice",
+										"suppliers",
+										"1"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8000"
+		},
+		{
+			"key": "api_token",
+			"value": "your_api_token_here"
+		}
+	]
+}

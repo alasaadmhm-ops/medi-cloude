@@ -46,7 +46,7 @@ export default function StaffDetailsPage() {
 
   useEffect(() => {
     loadStaffData()
-  }, [staffId, loadStaffData])
+  }, [staffId])
 
   const handleRefresh = () => {
     loadStaffData()
