@@ -52,7 +52,7 @@ export function CreateItemDialog({ open, onOpenChange, onSuccess, units, categor
     setValue,
     watch,
   } = useForm<FormData>({
-    resolver: yupResolver(schema),
+    resolver: yupResolver(schema as any),
     defaultValues: {
       type: 'medical',
       is_active: true,

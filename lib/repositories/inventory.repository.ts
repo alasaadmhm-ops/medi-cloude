@@ -126,7 +126,10 @@ export class InventoryItemsRepository extends CrudRepository<InventoryItem> {
   }
 
   async createItem(data: CreateInventoryItemData): Promise<InventoryItem> {
-    return this.create(data);
+    if (!data.is_active) {
+      data.is_active = true;
+    }
+    return this.create(data as any);
   }
 
   async updateItem(id: number, data: UpdateInventoryItemData): Promise<InventoryItem> {

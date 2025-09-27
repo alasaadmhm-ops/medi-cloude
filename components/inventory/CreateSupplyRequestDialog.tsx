@@ -42,7 +42,7 @@ export function CreateSupplyRequestDialog({ open, onOpenChange, onSuccess, items
     setValue,
     watch,
   } = useForm<FormData>({
-    resolver: yupResolver(schema),
+    resolver: yupResolver(schema as any),
     defaultValues: {
       status: 'pending',
       type: 'manual',

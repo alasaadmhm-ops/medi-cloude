@@ -41,7 +41,7 @@ export function EditSupplyRequestDialog({ open, onOpenChange, request, items, on
     setValue,
     watch,
   } = useForm<FormData>({
-    resolver: yupResolver(schema),
+    resolver: yupResolver(schema as any),
   })
 
   useEffect(() => {

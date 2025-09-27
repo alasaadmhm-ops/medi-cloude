@@ -44,7 +44,7 @@ export function CreateTransactionDialog({ open, onOpenChange, onSuccess, items }
     setValue,
     watch,
   } = useForm<FormData>({
-    resolver: yupResolver(schema),
+    resolver: yupResolver(schema as any),
     defaultValues: {
       transaction_date: new Date().toISOString().slice(0, 16),
     },

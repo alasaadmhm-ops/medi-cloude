@@ -16,7 +16,7 @@ export class CrudRepository<T = unknown> {
     return response.data;
   }
 
-  public async update(id: number, data: RawData<T>): Promise<Entity<T>> {
+  public async update(id: number, data: Partial<RawData<T>>): Promise<Entity<T>> {
     const response = await apiClient.put<Entity<T>>(
       `${this.baseUrl}/${id}`,
       data

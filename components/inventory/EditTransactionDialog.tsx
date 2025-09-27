@@ -45,7 +45,7 @@ export function EditTransactionDialog({ open, onOpenChange, transaction, items, 
     setValue,
     watch,
   } = useForm<FormData>({
-    resolver: yupResolver(schema),
+    resolver: yupResolver(schema as any),
   })
 
   useEffect(() => {
