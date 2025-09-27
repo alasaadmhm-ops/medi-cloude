@@ -147,7 +147,7 @@ export default function CreateTreatmentPlanFromVisitModal({
     if (open) {
       resetForm()
     }
-  }, [open, resetForm, patientId])
+  }, [open, patientId])
 
   const handleSubmit = async (data: TreatmentPlanFormData) => {
     setLoading(true)
