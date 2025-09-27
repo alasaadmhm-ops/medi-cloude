@@ -245,24 +245,18 @@ export const PatientTab = memo(({ visit }: PatientTabProps) => {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <p className="text-sm font-medium text-gray-600">Sensitivity ID</p>
-                      <p>{sensitivity.sensitivity_id}</p>
+                      <p>{sensitivity.pivot.sensitivity_id}</p>
+                    </div>
+
+                    <div>
+                      <p className="text-sm font-medium text-gray-600">Sensitivity Name</p>
+                      <p>{sensitivity.name}</p>
                     </div>
                     <div>
-                      <p className="text-sm font-medium text-gray-600">Severity</p>
-                      <Badge className={
-                        sensitivity.severity === 'severe' ? 'bg-red-100 text-red-800' :
-                          sensitivity.severity === 'moderate' ? 'bg-yellow-100 text-yellow-800' :
-                            'bg-green-100 text-green-800'
-                      }>
-                        {sensitivity.severity}
-                      </Badge>
+                      <p className="text-sm font-medium text-gray-600">Sensitivity Description</p>
+                      <p>{sensitivity.description}</p>
                     </div>
-                    {sensitivity.notes && (
-                      <div className="md:col-span-2">
-                        <p className="text-sm font-medium text-gray-600">Notes</p>
-                        <p>{sensitivity.notes}</p>
-                      </div>
-                    )}
+
                   </div>
                 </div>
               ))}
@@ -286,19 +280,17 @@ export const PatientTab = memo(({ visit }: PatientTabProps) => {
                 <div key={index} className="border rounded-lg p-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <p className="text-sm font-medium text-gray-600">Surgery ID</p>
-                      <p>{surgery.surgery_id}</p>
+                      <p className="text-sm font-medium text-gray-600">Surgery Name</p>
+                      <p>{surgery.name}</p>
                     </div>
                     <div>
-                      <p className="text-sm font-medium text-gray-600">Date</p>
-                      <p>{moment(surgery.date).format('MMMM D, YYYY')}</p>
+                      <p className="text-sm font-medium text-gray-600">Surgery Description</p>
+                      <p>{surgery.description}</p>
                     </div>
-                    {surgery.notes && (
-                      <div className="md:col-span-2">
-                        <p className="text-sm font-medium text-gray-600">Notes</p>
-                        <p>{surgery.notes}</p>
-                      </div>
-                    )}
+                    <div>
+                      <p className="text-sm font-medium text-gray-600">Surgery Date</p>
+                      <p>{moment(surgery.pivot.from_date).format('MMMM D, YYYY')}</p>
+                    </div>
                   </div>
                 </div>
               ))}
