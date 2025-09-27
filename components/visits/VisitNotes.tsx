@@ -24,3 +24,5 @@ export const VisitNotes = memo(({ visit }: VisitOverviewProps) => {
     </div>
   )
 })
+
+VisitNotes.displayName = 'VisitNotes'

@@ -47,10 +47,6 @@ export default function StaffLeavesList({ staffId }: StaffLeavesListProps) {
 
   const perPage = 10
 
-  useEffect(() => {
-    loadLeaves()
-  }, [staffId, currentPage])
-
   const loadLeaves = async () => {
     try {
       setLoading(true)
@@ -64,6 +60,10 @@ export default function StaffLeavesList({ staffId }: StaffLeavesListProps) {
       setLoading(false)
     }
   }
+
+  useEffect(() => {
+    loadLeaves()
+  }, [staffId, loadLeaves, currentPage])
 
   const handleApproveReject = (leave: Leave) => {
     setSelectedLeave(leave)

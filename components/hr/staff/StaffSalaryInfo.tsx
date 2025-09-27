@@ -18,10 +18,6 @@ export default function StaffSalaryInfo({ staffId }: StaffSalaryInfoProps) {
   const [loading, setLoading] = useState(true)
   const [showSalary, setShowSalary] = useState(false)
 
-  useEffect(() => {
-    loadSalaryData()
-  }, [staffId])
-
   const loadSalaryData = async () => {
     try {
       setLoading(true)
@@ -34,6 +30,10 @@ export default function StaffSalaryInfo({ staffId }: StaffSalaryInfoProps) {
       setLoading(false)
     }
   }
+
+  useEffect(() => {
+    loadSalaryData()
+  }, [staffId, loadSalaryData])
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-US', {

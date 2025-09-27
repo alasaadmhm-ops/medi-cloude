@@ -156,7 +156,7 @@ function Header({
                             {user ? (
                                 <span className="flex items-center gap-2">
                                     {user.avatar ? (
-                                        <img src={user.avatar} alt={user.name} className="w-6 h-6 rounded-full" />
+                                        <Image layout='fill' src={user.avatar} alt={user.name} className="w-6 h-6 rounded-full" />
                                     ) : (
                                         <UserIcon className="h-5 w-5" />
                                     )}

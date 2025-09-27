@@ -270,7 +270,7 @@ export default function DataSelect<T extends string | string[] | Record<string, 
             return newOptions
         })
         onAddOption?.(newOption)
-    }, [onAddOption])
+    }, [onAddOption, onOptionsChange])
 
     // Expose addOption through ref
     React.useImperativeHandle(selectRef, () => ({
@@ -345,7 +345,7 @@ export default function DataSelect<T extends string | string[] | Record<string, 
         }
 
         loadData()
-    }, [debouncedSearchQuery, repository, endpoint, searchable, dontFetch, refreshTrigger, paginated])
+    }, [debouncedSearchQuery, initialOptions, loading, onOptionsChange, repository, endpoint, searchable, dontFetch, refreshTrigger, paginated])
 
     
 
@@ -403,7 +403,7 @@ export default function DataSelect<T extends string | string[] | Record<string, 
         } finally {
             setLoading(false)
         }
-    }, [hasMore, page, debouncedSearchQuery, repository, endpoint, searchable, paginated, dontFetch])
+    }, [hasMore, loading, onOptionsChange, page, debouncedSearchQuery, repository, endpoint, searchable, paginated, dontFetch])
 
     // Setup IntersectionObserver for infinite scrolling
     React.useEffect(() => {
@@ -424,7 +424,7 @@ export default function DataSelect<T extends string | string[] | Record<string, 
         return () => {
             loadMoreObserverRef.current?.disconnect()
         }
-    }, [hasMore, handleLoadMore, paginated])
+    }, [hasMore, loading, handleLoadMore, paginated])
 
     // Handle selection - optimized with utility functions and memoized
     const handleSelect = React.useCallback((selectedValue: string) => {

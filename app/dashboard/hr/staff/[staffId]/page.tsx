@@ -31,7 +31,7 @@ export default function StaffDetailsPage() {
 
   useEffect(() => {
     loadStaffData()
-  }, [staffId])
+  }, [staffId, loadStaffData])
 
   const loadStaffData = async () => {
     try {

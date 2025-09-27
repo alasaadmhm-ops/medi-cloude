@@ -92,8 +92,9 @@ const CRUD = forwardRef<CRUDRef, CRUDProps>(({
   const [viewingDocumentsForItem, setViewingDocumentsForItem] = useState<Entity<any> | undefined>()
 
   const repository = useMemo(() => {
-    if (useRepo) return useRepo()
-    return new CrudRepository(resourceEndpoint);
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    const repo = useRepo ? useRepo() : new CrudRepository(resourceEndpoint);
+    return repo;
   }, [resourceEndpoint, useRepo])
   
   const {
@@ -326,8 +327,11 @@ const CRUD = forwardRef<CRUDRef, CRUDProps>(({
   )
 })
 
+CRUD.displayName = 'BaseCRUD'
+
 // Memoize the CRUD component to prevent unnecessary re-renders
 const MemoizedCRUD = memo(CRUD)
+MemoizedCRUD.displayName = 'CRUD'
 
 export default MemoizedCRUD
 export type { CrudFieldProps, FieldType }

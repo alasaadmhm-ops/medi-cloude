@@ -50,10 +50,6 @@ export default function StaffPayrollList({ staffId }: StaffPayrollListProps) {
 
   const perPage = 10
 
-  useEffect(() => {
-    loadPayrolls()
-  }, [staffId, currentPage])
-
   const loadPayrolls = async () => {
     try {
       setLoading(true)
@@ -69,6 +65,10 @@ export default function StaffPayrollList({ staffId }: StaffPayrollListProps) {
       setLoading(false)
     }
   }
+
+  useEffect(() => {
+    loadPayrolls()
+  }, [staffId, loadPayrolls, currentPage])
 
   const handleMarkAsPaid = async (payroll: Payroll) => {
     try {

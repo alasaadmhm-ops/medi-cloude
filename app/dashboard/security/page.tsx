@@ -27,11 +27,11 @@ const groupPermissionsByModule = (permissions: Permission[]): PermissionModule[]
   const modules: { [key: string]: Permission[] } = {}
 
   permissions.forEach(permission => {
-    const module = permission.name.split('.')[0]
-    if (!modules[module]) {
-      modules[module] = []
+    const m = permission.name.split('.')[0]
+    if (!modules[m]) {
+      modules[m] = []
     }
-    modules[module].push(permission)
+    modules[m].push(permission)
   })
 
   return Object.entries(modules).map(([module, perms]) => ({
@@ -66,17 +66,7 @@ const getModuleDisplayName = (module: string): string => {
 export default function SecurityPage() {
   const { canCreateRole, canUpdateRole, canDeleteRole, canReadPermission, canAccessRoleManagement } = useRolePermissions()
   const t = useTranslations('pages')
-  
-  // Set page header
   usePageHeader(Lock, t('security'))
-
-  // Check if user has permission to access this page
-  if (!canAccessRoleManagement()) {
-    return (
-      <Forbidden />
-    )
-  }
-
   const [roles, setRoles] = useState<Role[]>([])
   const [permissionModules, setPermissionModules] = useState<PermissionModule[]>([])
   const [selectedRole, setSelectedRole] = useState<Role | null>(null)
@@ -87,11 +77,6 @@ export default function SecurityPage() {
   // Dialog states
   const [createRoleDialog, setCreateRoleDialog] = useState(false)
   const [deleteRoleDialog, setDeleteRoleDialog] = useState(false)
-
-  // Load initial data
-  useEffect(() => {
-    loadData()
-  }, [])
 
   const loadData = async () => {
     try {
@@ -109,6 +94,18 @@ export default function SecurityPage() {
     } finally {
       setLoading(false)
     }
+  }
+
+  useEffect(() => {
+    if (canAccessRoleManagement()) {
+      loadData()
+    }
+  }, [loadData, canAccessRoleManagement])
+
+  if (!canAccessRoleManagement()) {
+    return (
+      <Forbidden />
+    )
   }
 
   const handleRoleSelect = async (roleId: string) => {
