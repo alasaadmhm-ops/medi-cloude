@@ -2,6 +2,9 @@
 
 import React from 'react'
 import CRUD from '@/components/widgets/crud'
+import { usePageHeader } from '@/hooks/use-page-header'
+import { Calendar } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import * as yup from 'yup'
 import { ColumnDef } from '@tanstack/react-table'
 
@@ -52,6 +55,11 @@ const tableColumns: ColumnDef<any, any>[] = [
 ]
 
 export default function LeaveTypes() {
+  const t = useTranslations('pages')
+  
+  // Set page header
+  usePageHeader(Calendar, t('hr_leave_types'))
+
   return (
     <CRUD
       resourceEndpoint="hr/leave-types"

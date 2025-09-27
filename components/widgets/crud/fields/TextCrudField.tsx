@@ -1,6 +1,7 @@
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { Control } from 'react-hook-form'
+import { ServerErrorDisplay } from './ServerErrorDisplay'
 
 interface TextCrudFieldProps {
   control: Control<any>
@@ -9,14 +10,17 @@ interface TextCrudFieldProps {
   placeholder?: string
   required?: boolean
   type?: 'text' | 'password'
+  onlyNumbers?: boolean
+  onlyLetters?: boolean
+  serverError?: string
 }
 
-export function TextCrudField({ control, name, label, placeholder, required, type = 'text' }: TextCrudFieldProps) {
+export function TextCrudField({ control, name, label, placeholder, required, type = 'text', onlyNumbers, onlyLetters, serverError }: TextCrudFieldProps) {
   return (
     <FormField
       control={control}
       name={name}
-      render={({ field }) => (
+      render={({ field: { onChange, ...field } }) => (
         <FormItem>
           <FormLabel className='gap-0'>
             {label}
@@ -27,10 +31,20 @@ export function TextCrudField({ control, name, label, placeholder, required, typ
               autoComplete='new-password'
               placeholder={placeholder} 
               type={type}
+              onChange={(e) => {
+                if (onlyNumbers) {
+                  e.target.value = e.target.value.replace(/[^0-9]/g, '')
+                }
+                if (onlyLetters) {
+                  e.target.value = e.target.value.replace(/[^a-zA-Z]/g, '')
+                }
+                onChange(e)
+              }}
               {...field} 
             />
           </FormControl>
           <FormMessage />
+          <ServerErrorDisplay serverError={serverError} />
         </FormItem>
       )}
     />

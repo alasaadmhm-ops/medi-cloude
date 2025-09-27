@@ -2,6 +2,7 @@ import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/comp
 import { Control } from 'react-hook-form'
 import { FormDatePicker } from '@/components/ui/form-date-picker'
 import moment from '@/lib/moment'
+import { ServerErrorDisplay } from './ServerErrorDisplay'
 
 interface DateCrudFieldProps {
   control: Control<any>
@@ -9,9 +10,10 @@ interface DateCrudFieldProps {
   label: string
   placeholder?: string
   required?: boolean
+  serverError?: string
 }
 
-export function DateCrudField({ control, name, label, placeholder, required }: DateCrudFieldProps) {
+export function DateCrudField({ control, name, label, placeholder, required, serverError }: DateCrudFieldProps) {
   return (
     <FormField
       control={control}
@@ -35,6 +37,7 @@ export function DateCrudField({ control, name, label, placeholder, required }: D
               />
             </FormControl>
             <FormMessage />
+            <ServerErrorDisplay serverError={serverError} />
           </FormItem>
         );
       }}

@@ -1,5 +1,6 @@
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Control } from 'react-hook-form'
+import { ServerErrorDisplay } from './ServerErrorDisplay'
 import MedicalSpecialtySelect from '@/components/form/medicalSpecialtySelect'
 
 interface MedicalSpecialtySelectCrudFieldProps {
@@ -8,10 +9,11 @@ interface MedicalSpecialtySelectCrudFieldProps {
   label: string
   placeholder?: string
   required?: boolean
+  serverError?: string
   map?: (value: any) => any
 }
 
-export function MedicalSpecialtyMultiSelectCrudField({ control, name, label, placeholder, required, map }: MedicalSpecialtySelectCrudFieldProps) {
+export function MedicalSpecialtyMultiSelectCrudField({ control, name, label, placeholder, required, map , serverError}: MedicalSpecialtySelectCrudFieldProps) {
   return (
     <FormField
       control={control}
@@ -31,6 +33,7 @@ export function MedicalSpecialtyMultiSelectCrudField({ control, name, label, pla
             />
           </FormControl>
           <FormMessage />
+          <ServerErrorDisplay serverError={serverError} />
         </FormItem>
       )}
     />

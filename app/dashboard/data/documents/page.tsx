@@ -2,6 +2,9 @@
 
 import React from 'react'
 import CRUD from '@/components/widgets/crud'
+import { usePageHeader } from '@/hooks/use-page-header'
+import { FileText } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import * as yup from 'yup'
 
 const documentSchema = yup.object({
@@ -43,6 +46,11 @@ const documentFieldConfigs = [
 ]
 
 export default function DocumentsPage() {
+  const t = useTranslations('pages')
+  
+  // Set page header
+  usePageHeader(FileText, t('data_documents'))
+
   return (
     <CRUD
       resourceEndpoint="backoffice/documents"

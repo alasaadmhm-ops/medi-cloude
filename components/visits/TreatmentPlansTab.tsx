@@ -6,11 +6,12 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
-import { ChevronDown, ChevronRight, Clock, Calendar, Users, FileText, Link } from 'lucide-react'
+import { ChevronDown, ChevronRight, Clock, Calendar, Users, FileText, Link, Plus } from 'lucide-react'
 import { treatmentPlansRepository } from '@/lib/repositories'
 import { TreatmentPlan } from '@/types'
 import { format } from 'date-fns'
 import LinkSessionDialog from '@/components/treatment-plans/LinkSessionDialog'
+import CreateTreatmentPlanFromVisitModal from '@/components/treatment-plans/CreateTreatmentPlanFromVisitModal'
 
 interface TreatmentPlansTabProps {
   patientId: number
@@ -53,6 +54,7 @@ export function TreatmentPlansTab({ patientId, visitId }: TreatmentPlansTabProps
   const [error, setError] = useState<string | null>(null)
   const [expandedPlans, setExpandedPlans] = useState<Set<number>>(new Set())
   const [linkSessionOpen, setLinkSessionOpen] = useState(false)
+  const [createModalOpen, setCreateModalOpen] = useState(false)
 
   useEffect(() => {
     const fetchTreatmentPlans = async () => {
@@ -85,6 +87,18 @@ export function TreatmentPlansTab({ patientId, visitId }: TreatmentPlansTabProps
       }
       return newSet
     })
+  }
+
+  const handleCreateSuccess = () => {
+    const fetchTreatmentPlans = async () => {
+      try {
+        const plans = await treatmentPlansRepository.getTreatmentPlansByPatient(patientId)
+        setTreatmentPlans(plans)
+      } catch (err) {
+        console.error('Failed to refresh treatment plans:', err)
+      }
+    }
+    fetchTreatmentPlans()
   }
 
   if (loading) {
@@ -137,16 +151,25 @@ export function TreatmentPlansTab({ patientId, visitId }: TreatmentPlansTabProps
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-medium">Treatment Plans ({treatmentPlans.length})</h3>
-        {visitId && (
+        <div className="flex items-center gap-2">
           <Button
-            variant="outline"
-            onClick={() => setLinkSessionOpen(true)}
+            onClick={() => setCreateModalOpen(true)}
             className="flex items-center gap-2"
           >
-            <Link className="h-4 w-4" />
-            Link Session to Visit
+            <Plus className="h-4 w-4" />
+            Create Treatment Plan
           </Button>
-        )}
+          {visitId && (
+            <Button
+              variant="outline"
+              onClick={() => setLinkSessionOpen(true)}
+              className="flex items-center gap-2"
+            >
+              <Link className="h-4 w-4" />
+              Link Session to Visit
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* Link Session Dialog */}
@@ -171,9 +194,17 @@ export function TreatmentPlansTab({ patientId, visitId }: TreatmentPlansTabProps
         />
       )}
 
+      {/* Create Treatment Plan Modal */}
+      <CreateTreatmentPlanFromVisitModal
+        open={createModalOpen}
+        onOpenChange={setCreateModalOpen}
+        onSuccess={handleCreateSuccess}
+        patientId={patientId}
+      />
+
       {treatmentPlans.map((plan) => {
         const isExpanded = expandedPlans.has(plan.id)
-        const completionPercentage = plan.completion_percentage || 0
+        const completionPercentage = plan.completeness.percentage || 0
 
         return (
           <Card key={plan.id}>

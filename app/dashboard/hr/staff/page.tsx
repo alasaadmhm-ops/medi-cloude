@@ -2,7 +2,9 @@
 
 import React, { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Link, Unlink } from 'lucide-react'
+import { Link, Unlink, UserCheck } from 'lucide-react'
+import { usePageHeader } from '@/hooks/use-page-header'
+import { useTranslations } from 'next-intl'
 import CRUD from '@/components/widgets/crud'
 import { staffRepository } from '@/lib/repositories'
 import { Staff } from '@/types'
@@ -218,6 +220,11 @@ const staffColumns: ColumnDef<any, any>[] = [
 
 export default function StaffManagement() {
   const router = useRouter()
+  const t = useTranslations('pages')
+  
+  // Set page header
+  usePageHeader(UserCheck, t('hr_staff'))
+  
   const [linkDialogOpen, setLinkDialogOpen] = useState(false)
   const [selectedStaff, setSelectedStaff] = useState<Staff | null>(null)
 

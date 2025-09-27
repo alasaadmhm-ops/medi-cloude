@@ -1,5 +1,7 @@
 import { FetchOptions, FetchRequest, ofetch } from 'ofetch'
 import Cookies from 'js-cookie'
+import { ValidationError, ValidationErrorResponse } from './validation-error'
+import { toast } from 'sonner'
 
 export interface ApiResponse<T = any> {
   data: T
@@ -74,6 +76,26 @@ class ApiClient {
         if (!this.isRedirecting && response.status === 401 && !options.preventLogout) {
           this.isRedirecting = true
           authEvents.emit('unauthorized')
+        }
+        
+        // Show toast messages for specific error codes
+        if (response.status === 400) {
+          const errorMessage = response._data?.message || 'Bad Request'
+          toast.error(errorMessage)
+        } else if (response.status === 422) {
+          const errorData = response._data as ValidationErrorResponse
+          if (errorData && errorData.errors) {
+            // Show validation error message
+            const errorMessage = errorData.message || 'Validation failed'
+            toast.error(errorMessage)
+            throw new ValidationError(errorData, 422)
+          } else {
+            const errorMessage = response._data?.message || 'Validation failed'
+            toast.error(errorMessage)
+          }
+        } else if (response.status === 500) {
+          const errorMessage = response._data?.message || 'Internal Server Error'
+          toast.error(errorMessage)
         }
       },
       timeout: 1000 * 30,

@@ -2,6 +2,9 @@
 
 import React from 'react'
 import CRUD from '@/components/widgets/crud'
+import { usePageHeader } from '@/hooks/use-page-header'
+import { Building } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import * as yup from 'yup'
 import { UserPermission } from '@/types'
 
@@ -45,6 +48,11 @@ const clinicFieldConfigs = [
 ]
 
 export default function ClinicsPage() {
+  const t = useTranslations('pages')
+  
+  // Set page header
+  usePageHeader(Building, t('data_clinics'))
+
   return (
     <>
       <CRUD

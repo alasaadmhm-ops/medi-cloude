@@ -1,6 +1,7 @@
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Control } from 'react-hook-form'
+import { ServerErrorDisplay } from './ServerErrorDisplay'
 
 interface BooleanCrudFieldProps {
   control: Control<any>
@@ -8,9 +9,10 @@ interface BooleanCrudFieldProps {
   label: string
   description?: string
   required?: boolean
+  serverError?: string
 }
 
-export function BooleanCrudField({ control, name, label, description, required }: BooleanCrudFieldProps) {
+export function BooleanCrudField({ control, name, label, description, required, serverError }: BooleanCrudFieldProps) {
   return (
     <FormField
       control={control}
@@ -35,6 +37,7 @@ export function BooleanCrudField({ control, name, label, description, required }
             )}
           </div>
           <FormMessage />
+          <ServerErrorDisplay serverError={serverError} />
         </FormItem>
       )}
     />

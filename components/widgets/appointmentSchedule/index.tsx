@@ -245,33 +245,32 @@ function AppointmentSchedule({
         }
     }, [statusDialogState.appointment]);
 
+    const [isUpdating, setIsUpdating] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
+
     const handleUpdateAppointment = useCallback(async (id: number, data: Partial<CreateAppointmentData>) => {
         try {
+            setIsUpdating(true);
             await appointmentsRepository.updateAppointment(id, data);
-
-            // Reload appointments
             await loadAppointments(selectedDate);
-
-            console.log('Appointment updated successfully');
-
             handleCloseUpdateDialog();
         } catch (error) {
             console.error('Failed to update appointment:', error);
+        } finally {
+            setIsUpdating(false);
         }
     }, [loadAppointments, selectedDate, handleCloseUpdateDialog]);
 
     const handleDeleteAppointment = useCallback(async (id: number) => {
         try {
+            setIsDeleting(true);
             await appointmentsRepository.deleteAppointment(id);
-
-            // Reload appointments
             await loadAppointments(selectedDate);
-
-            console.log('Appointment deleted successfully');
-
             handleCloseUpdateDialog();
         } catch (error) {
             console.error('Failed to delete appointment:', error);
+        } finally {
+            setIsDeleting(false);
         }
     }, [loadAppointments, selectedDate, handleCloseUpdateDialog]);
 
@@ -334,6 +333,8 @@ function AppointmentSchedule({
                 onClose={handleCloseUpdateDialog}
                 onUpdate={handleUpdateAppointment}
                 onDelete={handleDeleteAppointment}
+                isUpdating={isUpdating}
+                isDeleting={isDeleting}
             />
 
             <AppointmentStatusDialog

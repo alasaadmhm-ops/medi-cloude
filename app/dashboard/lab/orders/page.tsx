@@ -2,6 +2,9 @@
 
 import React, { useState, useRef } from 'react'
 import CRUD, { CrudFieldProps } from '@/components/widgets/crud'
+import { usePageHeader } from '@/hooks/use-page-header'
+import { FlaskConical } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import * as yup from 'yup'
 import { UserPermission } from '@/types'
 import { Button } from '@/components/ui/button'
@@ -212,6 +215,11 @@ const tableColumns: ColumnDef<any, any>[] = [
 ]
 
 export default function LabOrdersPage() {
+  const t = useTranslations('pages')
+  
+  // Set page header
+  usePageHeader(FlaskConical, t('lab_orders'))
+  
   const [loading, setLoading] = useState(false)
   const [documentsDialogOpen, setDocumentsDialogOpen] = useState(false)
   const [selectedOrderId, setSelectedOrderId] = useState<number | null>(null)

@@ -84,6 +84,39 @@
             "completed": "Completed"
         }
     },
+    "pages": {
+        "dashboard": "Dashboard",
+        "doctors": "Doctors",
+        "patients": "Patients",
+        "users": "Users",
+        "security": "Security",
+        "my_leaves": "My Leaves",
+        "treatment_plans": "Treatment Plans",
+        "visits": "Visits",
+        "lab": "Laboratory",
+        "lab_orders": "Lab Orders",
+        "lab_items": "Lab Items",
+        "lab_item_categories": "Lab Item Categories",
+        "labs": "Labs",
+        "hr": "Human Resources",
+        "hr_staff": "Staff",
+        "hr_leaves": "Leave Management",
+        "hr_leave_types": "Leave Types",
+        "data": "Data Management",
+        "data_clinics": "Clinics",
+        "data_diseases": "Diseases",
+        "data_documents": "Documents",
+        "data_document_types": "Document Types",
+        "data_insurance_companies": "Insurance Companies",
+        "data_medical_specialties": "Medical Specialties",
+        "data_medicines": "Medicines",
+        "data_procedures": "Procedures",
+        "data_procedure_types": "Procedure Types",
+        "data_referrals": "Referrals",
+        "data_sensitivities": "Sensitivities",
+        "data_sensitivity_types": "Sensitivity Types",
+        "data_surgeries": "Surgeries"
+    },
     "hr": {
         "leaves": {
             "title": "Leave Management",
@@ -109,6 +142,32 @@
             "pending": "Pending",
             "approved": "Approved",
             "rejected": "Rejected"
+        }
+    },
+    "auth": {
+        "login": {
+            "title": "Login to your account",
+            "subtitle": "Enter your credentials to access MediCloud",
+            "email": "Email",
+            "email_placeholder": "Enter your email",
+            "password": "Password",
+            "password_placeholder": "••••••••",
+            "login_button": "Login",
+            "logging_in": "Logging In...",
+            "clinic_management": "Clinic Management System",
+            "our_values": "Our Values",
+            "our_values_subtitle": "The principles that guide our work",
+            "values": {
+                "teamwork": "Teamwork",
+                "respect": "Respect",
+                "up_to_standards": "Up to Standards",
+                "social_responsibility": "Social Responsibility",
+                "truth": "Truth"
+            },
+            "our_vision": "Our Vision",
+            "our_mission": "Our Mission",
+            "vision_text": "Leader of Excellence in Health Care",
+            "mission_text": "Provide High Quality Healthcare Services In An Ethical Environment"
         }
     }
 }

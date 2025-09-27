@@ -3,6 +3,7 @@ import { Entity } from "@/types";
 import { useState, useCallback } from "react";
 import { AnyObject, Maybe, ObjectSchema } from "yup";
 import { FieldType } from "./CrudFormFields";
+import { ValidationError } from "@/lib/api/validation-error";
 
 interface UseCrudFormProps {
   repository: CrudRepository;
@@ -23,7 +24,22 @@ export default function useCrudForm({
   const getInitialValues = useCallback((item?: Entity<any>) => {
     return Object.entries(fields).reduce((acc, [key, value]) => {
       if (item && item[key] !== undefined) {
-        acc[key] = item[key];
+        // Handle medical records transformation from backend response to form format
+        if (['surgeries', 'medicines', 'sensitivities', 'diseases'].includes(key)) {
+          const medicalRecords = item[key] as any[];
+          if (Array.isArray(medicalRecords)) {
+            acc[key] = medicalRecords.map(record => ({
+              [key === 'surgeries' ? 'surgery_id' : 
+               key === 'medicines' ? 'medicine_id' : 
+               key === 'sensitivities' ? 'sensitivity_id' : 'disease_id']: record.id,
+              from_date: record.pivot?.from_date || ''
+            }));
+          } else {
+            acc[key] = [];
+          }
+        } else {
+          acc[key] = item[key];
+        }
       } else {
         switch (value) {
           case "text":
@@ -67,6 +83,8 @@ export default function useCrudForm({
 
   const createItem = useCallback(async (data: Record<string, any>) => {
     setLoading(true);
+    setErrors({}); // Clear previous errors
+    
     try {
       const isValid = await validateData(data);
       if (!isValid) {
@@ -79,6 +97,20 @@ export default function useCrudForm({
       return true;
     } catch (error) {
       console.error('Error creating item:', error);
+      
+      // Handle server-side validation errors
+      if (error instanceof ValidationError) {
+        const serverErrors: Record<string, string> = {};
+        Object.keys(error.errors).forEach(fieldName => {
+          const fieldError = error.getFieldError(fieldName);
+          if (fieldError) {
+            serverErrors[fieldName] = fieldError;
+          }
+        });
+        setErrors(serverErrors);
+        return false;
+      }
+      
       return false;
     } finally {
       setLoading(false);
@@ -87,6 +119,8 @@ export default function useCrudForm({
 
   const updateItem = useCallback(async (id: number, data: Record<string, any>) => {
     setLoading(true);
+    setErrors({}); // Clear previous errors
+    
     try {
       const isValid = await validateData(data);
       if (!isValid) {
@@ -99,6 +133,20 @@ export default function useCrudForm({
       return true;
     } catch (error) {
       console.error('Error updating item:', error);
+      
+      // Handle server-side validation errors
+      if (error instanceof ValidationError) {
+        const serverErrors: Record<string, string> = {};
+        Object.keys(error.errors).forEach(fieldName => {
+          const fieldError = error.getFieldError(fieldName);
+          if (fieldError) {
+            serverErrors[fieldName] = fieldError;
+          }
+        });
+        setErrors(serverErrors);
+        return false;
+      }
+      
       return false;
     } finally {
       setLoading(false);

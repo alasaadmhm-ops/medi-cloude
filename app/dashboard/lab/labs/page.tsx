@@ -2,6 +2,9 @@
 
 import React from 'react'
 import CRUD from '@/components/widgets/crud'
+import { usePageHeader } from '@/hooks/use-page-header'
+import { FlaskConical } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import * as yup from 'yup'
 import { UserPermission } from '@/types'
 
@@ -44,6 +47,11 @@ const labFieldConfigs = [
 ]
 
 export default function LabsPage() {
+  const t = useTranslations('pages')
+  
+  // Set page header
+  usePageHeader(FlaskConical, t('labs'))
+
   return (
     <>
       <CRUD

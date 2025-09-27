@@ -4,6 +4,9 @@ import React from 'react'
 import CRUD from '@/components/widgets/crud'
 import DoctorPatientsList from '@/components/widgets/doctorPatients'
 import { useAuthStore } from '@/providers/AuthProvider'
+import { usePageHeader } from '@/hooks/use-page-header'
+import { Users } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import * as yup from 'yup'
 import { ColumnDef } from '@tanstack/react-table'
 import { UserRole } from '@/types'
@@ -69,7 +72,8 @@ const patientFieldConfigs = [
     label: 'File Number',
     type: 'text' as const,
     placeholder: 'Enter file number',
-    required: true
+    required: true,
+    onlyNumbers: true
   },
   // Personal Information
   {
@@ -78,6 +82,7 @@ const patientFieldConfigs = [
     type: 'text' as const,
     placeholder: 'Enter first name',
     required: true,
+    onlyLetters: true
   },
   {
     name: 'last_name',
@@ -85,6 +90,7 @@ const patientFieldConfigs = [
     type: 'text' as const,
     placeholder: 'Enter last name',
     required: true,
+    onlyLetters: true
   },
   {
     name: 'phone_number',
@@ -92,6 +98,7 @@ const patientFieldConfigs = [
     type: 'text' as const,
     placeholder: 'Enter phone number',
     required: true,
+    onlyNumbers: true
   },
   {
     name: 'birthdate',
@@ -262,6 +269,10 @@ const patientColumns: ColumnDef<any, any>[] = [
 export default function Patients() {
   const hasRole = useAuthStore(state => state.hasRole)
   const isDoctor = hasRole(UserRole.DOCTOR)
+  const t = useTranslations('pages')
+  
+  // Set page header
+  usePageHeader(Users, t('patients'))
   
   if (isDoctor) {
     return <DoctorPatientsList />

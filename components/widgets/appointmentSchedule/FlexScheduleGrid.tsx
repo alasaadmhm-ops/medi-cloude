@@ -51,15 +51,15 @@ const FlexScheduleGrid = React.memo(function FlexScheduleGrid({
         const currentTimeString = `${currentHour.toString().padStart(2, '0')}:${currentMinute.toString().padStart(2, '0')}`;
         
         // Find the closest time slot
-        const timeSlotIndex = timeSlots.findIndex(slot => slot >= currentTimeString);
+        const timeSlotIndex = timeSlots.findIndex(slot => slot >= currentTimeString) - 1;
         
         if (timeSlotIndex === -1) {
             // If current time is after all slots, return the last slot
             return timeSlots.length - 1;
         }
         
-        // Calculate exact position within the slot
-        const slotStartTime = timeSlots[timeSlotIndex - 1];
+        // Calculate exact position withins the slot
+        const slotStartTime = timeSlots[timeSlotIndex];
         const [slotHour, slotMinute] = slotStartTime.split(':').map(Number);
         const slotStartMinutes = slotHour * 60 + slotMinute;
         const currentMinutes = currentHour * 60 + currentMinute;

@@ -1,5 +1,6 @@
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Control } from 'react-hook-form'
+import { ServerErrorDisplay } from './ServerErrorDisplay'
 import ReferralSelect from '@/components/form/referralSelect'
 
 interface ReferralSelectCrudFieldProps {
@@ -8,9 +9,10 @@ interface ReferralSelectCrudFieldProps {
   label: string
   placeholder?: string
   required?: boolean
+  serverError?: string
 }
 
-export function ReferralSelectCrudField({ control, name, label, placeholder, required }: ReferralSelectCrudFieldProps) {
+export function ReferralSelectCrudField({ control, name, label, placeholder, required , serverError}: ReferralSelectCrudFieldProps) {
   return (
     <FormField
       control={control}
@@ -29,6 +31,7 @@ export function ReferralSelectCrudField({ control, name, label, placeholder, req
             />
           </FormControl>
           <FormMessage />
+          <ServerErrorDisplay serverError={serverError} />
         </FormItem>
       )}
     />

@@ -1,5 +1,6 @@
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Control } from 'react-hook-form'
+import { ServerErrorDisplay } from './ServerErrorDisplay'
 import RoleSelect from '@/components/form/roleSelect'
 
 interface RoleMultiSelectCrudFieldProps {
@@ -8,9 +9,10 @@ interface RoleMultiSelectCrudFieldProps {
   label: string
   placeholder?: string
   required?: boolean
+  serverError?: string
 }
 
-export function RoleMultiSelectCrudField({ control, name, label, placeholder, required }: RoleMultiSelectCrudFieldProps) {
+export function RoleMultiSelectCrudField({ control, name, label, placeholder, required , serverError}: RoleMultiSelectCrudFieldProps) {
   return (
     <FormField
       control={control}
@@ -30,6 +32,7 @@ export function RoleMultiSelectCrudField({ control, name, label, placeholder, re
             />
           </FormControl>
           <FormMessage />
+          <ServerErrorDisplay serverError={serverError} />
         </FormItem>
       )}
     />

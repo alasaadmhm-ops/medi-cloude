@@ -40,10 +40,69 @@
         "admin": "Administratör",
         "super_admin": "Superadministratör"
     },
+    "pages": {
+        "dashboard": "Översikt",
+        "doctors": "Läkare",
+        "patients": "Patienter",
+        "users": "Användare",
+        "security": "Säkerhet",
+        "my_leaves": "Mina Ledigheter",
+        "treatment_plans": "Behandlingsplaner",
+        "visits": "Besök",
+        "lab": "Laboratorium",
+        "lab_orders": "Laboratoriebeställningar",
+        "lab_items": "Laboratorieobjekt",
+        "lab_item_categories": "Laboratorieobjektkategorier",
+        "labs": "Laboratorier",
+        "hr": "Personal",
+        "hr_staff": "Personal",
+        "hr_leaves": "Ledighetshantering",
+        "hr_leave_types": "Ledighetstyper",
+        "data": "Datahantering",
+        "data_clinics": "Kliniker",
+        "data_diseases": "Sjukdomar",
+        "data_documents": "Dokument",
+        "data_document_types": "Dokumenttyper",
+        "data_insurance_companies": "Försäkringsbolag",
+        "data_medical_specialties": "Medicinska specialiteter",
+        "data_medicines": "Läkemedel",
+        "data_procedures": "Procedurer",
+        "data_procedure_types": "Procedurtyper",
+        "data_referrals": "Remisser",
+        "data_sensitivities": "Känsligheter",
+        "data_sensitivity_types": "Känslighetstyper",
+        "data_surgeries": "Operationer"
+    },
     "hr": {
         "leaves": {
             "title": "Leave Management",
             "description": "Review and manage staff leave requests"
+        }
+    },
+    "auth": {
+        "login": {
+            "title": "Logga in på ditt konto",
+            "subtitle": "Ange dina uppgifter för att komma åt MediCloud",
+            "email": "E-post",
+            "email_placeholder": "Ange din e-post",
+            "password": "Lösenord",
+            "password_placeholder": "••••••••",
+            "login_button": "Logga in",
+            "logging_in": "Loggar in...",
+            "clinic_management": "Klinikhanteringssystem",
+            "our_values": "Våra värderingar",
+            "our_values_subtitle": "De principer som vägleder vårt arbete",
+            "values": {
+                "teamwork": "Teamarbete",
+                "respect": "Respekt",
+                "up_to_standards": "Upp till standard",
+                "social_responsibility": "Socialt ansvar",
+                "truth": "Sanning"
+            },
+            "our_vision": "Vår vision",
+            "our_mission": "Vårt uppdrag",
+            "vision_text": "Ledare för excellens inom sjukvård",
+            "mission_text": "Tillhandahålla högkvalitativa sjukvårdstjänster i en etisk miljö"
         }
     }
 }

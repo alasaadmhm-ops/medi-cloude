@@ -3,8 +3,9 @@
 import React, { useMemo, useCallback } from 'react'
 import { ColumnDef } from '@tanstack/react-table'
 import { Button } from '@/components/ui/button'
-import { Eye } from 'lucide-react'
+import { Eye, Calendar } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { usePageHeader } from '@/hooks/use-page-header'
 import * as yup from 'yup'
 import CRUD from '@/components/widgets/crud'
 import { staffLeavesRepository } from '@/lib/repositories/hr/staff-leaves.repository'
@@ -23,6 +24,10 @@ const staffLeaveSchema = yup.object({
 
 export default function MyLeavesPage() {
   const t = useTranslations('hr.my_leaves')
+  const tPages = useTranslations('pages')
+  
+  // Set page header
+  usePageHeader(Calendar, tPages('my_leaves'))
 
 
   const calculateDays = useCallback((startDate: string, endDate: string) => {

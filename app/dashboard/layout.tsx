@@ -5,25 +5,32 @@ import { usePathname, useRouter } from 'next/navigation'
 import { Home, Users, Calendar, Menu, User as UserIcon, Globe, CircleX, Database, Loader2, UserCheck, Shield, Lock, FlaskConical, FileText } from 'lucide-react'
 import clsx from 'clsx'
 import ModuleLink from '@/components/layout/moduleLink'
+import PageTitle from '@/components/layout/PageTitle'
 import { useTranslations } from 'next-intl'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { useAuthStore } from '@/providers/AuthProvider'
+import { HeaderProvider, useHeader } from '@/providers/HeaderProvider'
 import { UserPermission, UserRole } from '@/types'
 import { useRolePermissions } from '@/hooks/use-role-permissions'
+import { divide } from 'lodash'
+import Image from 'next/image'
+import { LocaleSwitcher } from '@/components/layout/LocaleSwitch'
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
     const [collapsed, setCollapsed] = useState(true)
 
     return (
-        <div className="flex h-screen overflow-hidden w-full">
-            <Sidebar onNavigate={() => { setCollapsed(true); }} collapsed={collapsed} onToggleSidebar={() => setCollapsed(true)} />
-            <div className="flex flex-1 flex-col w-full">
-                <Header onToggleSidebar={() => setCollapsed(false)} collapsed={collapsed} />
-                <main className="flex-1 overflow-y-auto p-6 w-full">
-                    {children}
-                </main>
+        <HeaderProvider>
+            <div className="flex h-screen overflow-hidden w-full">
+                <Sidebar onNavigate={() => { setCollapsed(true); }} collapsed={collapsed} onToggleSidebar={() => setCollapsed(true)} />
+                <div className="flex flex-1 flex-col w-full">
+                    <Header onToggleSidebar={() => setCollapsed(false)} collapsed={collapsed} />
+                    <main className="flex-1 overflow-y-auto p-6 w-full">
+                        {children}
+                    </main>
+                </div>
             </div>
-        </div>
+        </HeaderProvider>
     )
 }
 
@@ -109,39 +116,6 @@ function Sidebar({
     )
 }
 
-function LocaleSwitcher() {
-    const router = useRouter();
-
-    const handleLocaleChange = (locale: string) => {
-        document.cookie = `locale=${locale}; path=/; max-age=31536000; SameSite=Lax`;
-        router.refresh();
-    }
-
-    return (
-        <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-                <button className="rounded-md p-2 hover:bg-muted">
-                    <Globe className="h-5 w-5" />
-                </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent>
-                <DropdownMenuItem onClick={() => handleLocaleChange('en')}>
-                    <Globe className="h-5 w-5" />
-                    <span>English</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handleLocaleChange('ar')}>
-                    <Globe className="h-5 w-5" />
-                    <span>العربية</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handleLocaleChange('sv')}>
-                    <Globe className="h-5 w-5" />
-                    <span>Svenska</span>
-                </DropdownMenuItem>
-            </DropdownMenuContent>
-        </DropdownMenu>
-    )
-}
-
 function Header({
     onToggleSidebar,
     collapsed,
@@ -149,12 +123,6 @@ function Header({
     onToggleSidebar: () => void
     collapsed: boolean
 }) {
-    const pathname = usePathname()
-    const [Icon, setIcon] = useState<React.ElementType>(Home)
-    const [title, setTitle] = useState((() => {
-        const slug = pathname?.split('/').filter(Boolean).pop() ?? 'dashboard'
-        return slug.charAt(0).toUpperCase() + slug.slice(1)
-    })())
     const user = useAuthStore(state => state.user)
     const logout = useAuthStore(state => state.logout)
     const getRoles = useAuthStore(state => state.getRoles)
@@ -170,17 +138,17 @@ function Header({
     const t = useTranslations('roles')
     return (
         <header className="flex h-16 items-center justify-between gap-4 border-b border-border bg-background px-4">
-            <button
-                onClick={onToggleSidebar}
-                className="rounded-md p-2 hover:bg-muted"
-            >
-                {!collapsed ? <CircleX className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
-            <h1 className="text-lg font-semibold flex items-center gap-2">
-                {Icon && <Icon className="h-5 w-5" />}
-                {title}
-            </h1>
-            <div className="ms-auto flex items-center gap-2">
+            <div className='flex items-center gap-3.5 max-w-32'>
+                <button
+                    onClick={onToggleSidebar}
+                    className="rounded-md p-2 hover:bg-muted"
+                >
+                    {!collapsed ? <CircleX className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+                </button>
+                <PageTitle />
+            </div>
+            <Image src="/logo/logo-horizontal-light-bg.png" alt="logo" width={100} height={100} />
+            <div className="justify-end flex items-center gap-2">
                 <LocaleSwitcher />
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>

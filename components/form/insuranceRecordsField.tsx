@@ -16,13 +16,15 @@ interface InsuranceRecordsFieldProps {
   name: string
   label: string
   required?: boolean
+  serverError?: string
 }
 
 export default function InsuranceRecordsField({
   control,
   name,
   label,
-  required
+  required,
+  serverError
 }: InsuranceRecordsFieldProps) {
   const [isExpanded, setIsExpanded] = React.useState(false)
   
@@ -180,6 +182,11 @@ export default function InsuranceRecordsField({
           </Button>
         </CollapsibleContent>
       </Collapsible>
+      {serverError && (
+        <div className="text-sm font-medium text-destructive">
+          {serverError}
+        </div>
+      )}
     </div>
   )
 }

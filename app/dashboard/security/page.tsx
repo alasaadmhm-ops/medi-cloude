@@ -16,7 +16,11 @@ import { SecurityPageSkeleton } from '@/components/security/SecurityPageSkeleton
 import { securityRepository } from '@/lib/repositories'
 import { Role, Permission, PermissionModule, CreateRoleRequest } from '@/types/security'
 import { useRolePermissions } from '@/hooks/use-role-permissions'
+import { usePageHeader } from '@/hooks/use-page-header'
+import { Lock } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
+import Forbidden from '@/components/errors/Forbidden'
 
 // Group permissions by module
 const groupPermissionsByModule = (permissions: Permission[]): PermissionModule[] => {
@@ -61,18 +65,15 @@ const getModuleDisplayName = (module: string): string => {
 
 export default function SecurityPage() {
   const { canCreateRole, canUpdateRole, canDeleteRole, canReadPermission, canAccessRoleManagement } = useRolePermissions()
+  const t = useTranslations('pages')
+  
+  // Set page header
+  usePageHeader(Lock, t('security'))
 
   // Check if user has permission to access this page
   if (!canAccessRoleManagement()) {
     return (
-      <div className="container mx-auto p-6">
-        <div className="flex items-center justify-center h-64">
-          <div className="text-center">
-            <h1 className="text-2xl font-bold text-red-600 mb-2">Access Denied</h1>
-            <p className="text-muted-foreground">You don't have permission to access this page.</p>
-          </div>
-        </div>
-      </div>
+      <Forbidden />
     )
   }
 
@@ -147,9 +148,9 @@ export default function SecurityPage() {
   const handleModuleSelectAll = (module: PermissionModule) => {
     const modulePermissionIds = module.permissions.map(p => p.id)
     const allSelected = modulePermissionIds.every(id => selectedPermissions.has(id))
-    
+
     const newSelected = new Set(selectedPermissions)
-    
+
     if (allSelected) {
       // Deselect all permissions in this module
       modulePermissionIds.forEach(id => newSelected.delete(id))
@@ -157,7 +158,7 @@ export default function SecurityPage() {
       // Select all permissions in this module
       modulePermissionIds.forEach(id => newSelected.add(id))
     }
-    
+
     setSelectedPermissions(newSelected)
   }
 

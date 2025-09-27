@@ -5,6 +5,9 @@ import CRUD from '@/components/widgets/crud'
 import * as yup from 'yup'
 import { ColumnDef } from '@tanstack/react-table'
 import { DoctorsRepository } from '@/lib/repositories/doctors.repository'
+import { usePageHeader } from '@/hooks/use-page-header'
+import { Users } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 
 // Define the validation schema for doctor data
 const formSchema = yup.object({
@@ -288,6 +291,9 @@ const tableColumns: ColumnDef<any, any>[] = [
 ]
 
 export default function Doctors() {
+  const t = useTranslations('pages');
+  usePageHeader(Users, t('doctors'));
+
   return (
     <CRUD
       resourceEndpoint="doctors"

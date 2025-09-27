@@ -1,5 +1,6 @@
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Control } from 'react-hook-form'
+import { ServerErrorDisplay } from './ServerErrorDisplay'
 import LabOrderTypeSelect from '@/components/form/labOrderTypeSelect'
 
 interface LabOrderTypeCrudFieldProps {
@@ -8,9 +9,10 @@ interface LabOrderTypeCrudFieldProps {
   label: string
   placeholder?: string
   required?: boolean
+  serverError?: string
 }
 
-export function LabOrderTypeCrudField({ control, name, label, placeholder, required }: LabOrderTypeCrudFieldProps) {
+export function LabOrderTypeCrudField({ control, name, label, placeholder, required , serverError}: LabOrderTypeCrudFieldProps) {
   return (
     <FormField
       control={control}
@@ -29,6 +31,7 @@ export function LabOrderTypeCrudField({ control, name, label, placeholder, requi
             />
           </FormControl>
           <FormMessage />
+          <ServerErrorDisplay serverError={serverError} />
         </FormItem>
       )}
     />

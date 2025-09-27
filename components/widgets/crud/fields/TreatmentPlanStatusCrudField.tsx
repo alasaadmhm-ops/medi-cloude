@@ -1,5 +1,6 @@
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Control } from 'react-hook-form'
+import { ServerErrorDisplay } from './ServerErrorDisplay'
 import TreatmentPlanStatusSelect from '@/components/form/treatmentPlanStatusSelect'
 
 interface TreatmentPlanStatusCrudFieldProps {
@@ -8,6 +9,7 @@ interface TreatmentPlanStatusCrudFieldProps {
   label: string
   placeholder?: string
   required?: boolean
+  serverError?: string
 }
 
 export default function TreatmentPlanStatusCrudField({
@@ -15,7 +17,8 @@ export default function TreatmentPlanStatusCrudField({
   name,
   label,
   placeholder,
-  required
+  required,
+  serverError
 }: TreatmentPlanStatusCrudFieldProps) {
   return (
     <FormField
@@ -35,6 +38,7 @@ export default function TreatmentPlanStatusCrudField({
             />
           </FormControl>
           <FormMessage />
+          <ServerErrorDisplay serverError={serverError} />
         </FormItem>
       )}
     />

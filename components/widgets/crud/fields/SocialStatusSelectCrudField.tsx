@@ -1,6 +1,7 @@
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Control } from 'react-hook-form'
+import { ServerErrorDisplay } from './ServerErrorDisplay'
 
 interface SocialStatusSelectCrudFieldProps {
   control: Control<any>
@@ -8,9 +9,10 @@ interface SocialStatusSelectCrudFieldProps {
   label: string
   placeholder?: string
   required?: boolean
+  serverError?: string
 }
 
-export function SocialStatusSelectCrudField({ control, name, label, placeholder, required }: SocialStatusSelectCrudFieldProps) {
+export function SocialStatusSelectCrudField({ control, name, label, placeholder, required , serverError}: SocialStatusSelectCrudFieldProps) {
   return (
     <FormField
       control={control}
@@ -36,6 +38,7 @@ export function SocialStatusSelectCrudField({ control, name, label, placeholder,
             </SelectContent>
           </Select>
           <FormMessage />
+          <ServerErrorDisplay serverError={serverError} />
         </FormItem>
       )}
     />

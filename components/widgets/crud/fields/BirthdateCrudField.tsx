@@ -1,5 +1,6 @@
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Control } from 'react-hook-form'
+import { ServerErrorDisplay } from './ServerErrorDisplay'
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
 import {
@@ -19,6 +20,7 @@ import { format } from "date-fns"
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight } from "lucide-react"
 import * as React from "react"
 import moment from '@/lib/moment'
+import { months } from 'moment-timezone'
 
 interface BirthdateCrudFieldProps {
   control: Control<any>
@@ -26,14 +28,16 @@ interface BirthdateCrudFieldProps {
   label: string
   placeholder?: string
   required?: boolean
+  serverError?: string
 }
 
-export function BirthdateCrudField({ 
-  control, 
-  name, 
-  label, 
-  placeholder = "Select birth date", 
-  required 
+export function BirthdateCrudField({
+  control,
+  name,
+  label,
+  placeholder = "Select birth date",
+  required,
+  serverError
 }: BirthdateCrudFieldProps) {
   return (
     <FormField
@@ -47,12 +51,12 @@ export function BirthdateCrudField({
           </FormLabel>
           <FormControl>
             <BirthdatePicker
-              value={field.value ? new Date(field.value) : undefined}
+              value={field.value ? moment(field.value).toDate() : undefined}
               onChange={(date) => field.onChange(date ? moment(date).format('YYYY-MM-DD') : undefined)}
               placeholder={placeholder}
             />
           </FormControl>
-          <FormMessage />
+          <FormMessage>{serverError}</FormMessage>
         </FormItem>
       )}
     />
@@ -65,15 +69,29 @@ interface BirthdatePickerProps {
   placeholder?: string
 }
 
-function BirthdatePicker({ value, onChange, placeholder }: BirthdatePickerProps) {
-  const [isOpen, setIsOpen] = React.useState(false)
-  const [viewYear, setViewYear] = React.useState(value?.getFullYear() || new Date().getFullYear() - 25)
-  const [viewMonth, setViewMonth] = React.useState(value?.getMonth() || 0)
+function MonthSelect({ value, onChange }: { value: number, onChange: (month: string) => void }) {
+  const months = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+  ]
 
-  const currentYear = new Date().getFullYear()
-  const minYear = currentYear - 120 // 120 years ago
-  const maxYear = currentYear // Today
+  return (
+    <Select value={value.toString()} onValueChange={onChange}>
+      <SelectTrigger className="w-fit flex-1">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {months.map((month, index) => (
+          <SelectItem key={index} value={index.toString()}>
+            {month}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )
+}
 
+function YearSelect({ value, minYear, maxYear, onChange }: { value: number, minYear: number, maxYear: number, onChange: (month: string) => void }) {
   const years = React.useMemo(() => {
     const yearsList = []
     for (let year = maxYear; year >= minYear; year--) {
@@ -82,10 +100,31 @@ function BirthdatePicker({ value, onChange, placeholder }: BirthdatePickerProps)
     return yearsList
   }, [minYear, maxYear])
 
-  const months = [
-    "January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December"
-  ]
+  return <Select value={value.toString()} onValueChange={onChange}>
+    <SelectTrigger className="w-fit flex-1">
+      <SelectValue />
+    </SelectTrigger>
+    <SelectContent className="h-60">
+      {years.map((year) => (
+        <SelectItem key={year} value={year.toString()}>
+          {year}
+        </SelectItem>
+      ))}
+    </SelectContent>
+  </Select>
+}
+
+
+function BirthdatePicker({ value, onChange, placeholder }: BirthdatePickerProps) {
+  const [isOpen, setIsOpen] = React.useState(false)
+  const [viewYear, setViewYear] = React.useState(value?.getFullYear() || new Date().getFullYear() - 25)
+  const [viewMonth, setViewMonth] = React.useState(value?.getMonth() || 0)
+
+  const currentYear = new Date().getFullYear()
+
+  const minYear = currentYear - 120 // 120 years ago
+  const maxYear = currentYear // Today
+
 
   const handleYearChange = (year: string) => {
     const newYear = parseInt(year)
@@ -97,25 +136,7 @@ function BirthdatePicker({ value, onChange, placeholder }: BirthdatePickerProps)
     setViewMonth(newMonth)
   }
 
-  const navigateMonth = (direction: 'prev' | 'next') => {
-    if (direction === 'prev') {
-      if (viewMonth === 0) {
-        setViewMonth(11)
-        setViewYear(viewYear - 1)
-      } else {
-        setViewMonth(viewMonth - 1)
-      }
-    } else {
-      if (viewMonth === 11) {
-        setViewMonth(0)
-        setViewYear(viewYear + 1)
-      } else {
-        setViewMonth(viewMonth + 1)
-      }
-    }
-  }
-
-  const viewDate = new Date(viewYear, viewMonth)
+  const viewDate = moment().set('month', viewMonth).set('year', viewYear).toDate()
 
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
@@ -132,55 +153,14 @@ function BirthdatePicker({ value, onChange, placeholder }: BirthdatePickerProps)
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0" align="start">
-        <div className="flex items-center justify-between px-3 py-2 border-b">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => navigateMonth('prev')}
-            disabled={viewYear <= minYear && viewMonth === 0}
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </Button>
-          
-          <div className="flex gap-2">
-            <Select value={viewMonth.toString()} onValueChange={handleMonthChange}>
-              <SelectTrigger className="w-32">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {months.map((month, index) => (
-                  <SelectItem key={index} value={index.toString()}>
-                    {month}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            
-            <Select value={viewYear.toString()} onValueChange={handleYearChange}>
-              <SelectTrigger className="w-20">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent className="h-60">
-                {years.map((year) => (
-                  <SelectItem key={year} value={year.toString()}>
-                    {year}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => navigateMonth('next')}
-            disabled={viewYear >= maxYear && viewMonth === 11}
-          >
-            <ChevronRight className="h-4 w-4" />
-          </Button>
+        <div className="flex p-2 flex-1 items-center gap-3 justify-center border-b">
+          <MonthSelect value={viewMonth} onChange={handleMonthChange} />
+
+          <YearSelect value={viewYear} minYear={minYear} maxYear={maxYear} onChange={handleYearChange} />
         </div>
-        
+
         <Calendar
+          className='w-full max-w-3xs mx-auto'
           mode="single"
           selected={value}
           onSelect={(date) => {
@@ -192,11 +172,10 @@ function BirthdatePicker({ value, onChange, placeholder }: BirthdatePickerProps)
             setViewYear(newMonth.getFullYear())
             setViewMonth(newMonth.getMonth())
           }}
-          disabled={(date) => 
-            date > new Date() || 
+          disabled={(date) =>
+            date > new Date() ||
             date < new Date(minYear, 0, 1)
           }
-          initialFocus
         />
       </PopoverContent>
     </Popover>

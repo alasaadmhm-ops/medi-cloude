@@ -288,11 +288,14 @@ type CrudFieldProps =
 // Internal component types (with control prop)
 interface BaseFieldComponentProps extends BaseFieldConfig {
   control: Control<any>
+  serverError?: string
 }
 
 interface TextFieldComponentProps extends BaseFieldComponentProps {
   type: 'text'
   placeholder?: string
+  onlyNumbers?: boolean
+  onlyLetters?: boolean
 }
 
 interface NumberFieldComponentProps extends BaseFieldComponentProps {
@@ -465,7 +468,7 @@ type CrudFieldComponentProps =
   | CustomFieldComponentProps
 
 export function CrudFormField(props: CrudFieldComponentProps) {
-  const { name, label, control, required, type } = props
+  const { name, label, control, required, type, serverError } = props
 
   switch (type) {
     case 'text':
@@ -476,6 +479,9 @@ export function CrudFormField(props: CrudFieldComponentProps) {
           label={label}
           placeholder={props.placeholder}
           required={required}
+          onlyNumbers={props.onlyNumbers}
+          onlyLetters={props.onlyLetters}
+          serverError={serverError}
         />
       )
 
@@ -489,6 +495,7 @@ export function CrudFormField(props: CrudFieldComponentProps) {
           min={props.min}
           max={props.max}
           required={required}
+          serverError={serverError}
         />
       )
 
@@ -500,6 +507,7 @@ export function CrudFormField(props: CrudFieldComponentProps) {
           label={label}
           description={props.description}
           required={required}
+          serverError={serverError}
         />
       )
 
@@ -512,6 +520,7 @@ export function CrudFormField(props: CrudFieldComponentProps) {
           placeholder={props.placeholder}
           rows={props.rows}
           required={required}
+          serverError={serverError}
         />
       )
 
@@ -524,6 +533,7 @@ export function CrudFormField(props: CrudFieldComponentProps) {
           options={props.options}
           placeholder={props.placeholder}
           required={required}
+          serverError={serverError}
         />
       )
 
@@ -535,6 +545,7 @@ export function CrudFormField(props: CrudFieldComponentProps) {
           label={label}
           placeholder={props.placeholder}
           required={required}
+          serverError={serverError}
         />
       )
 
@@ -546,6 +557,7 @@ export function CrudFormField(props: CrudFieldComponentProps) {
           label={label}
           placeholder={props.placeholder}
           required={required}
+          serverError={serverError}
         />
       )
 
@@ -557,6 +569,7 @@ export function CrudFormField(props: CrudFieldComponentProps) {
           label={label}
           placeholder={props.placeholder}
           required={required}
+          serverError={serverError}
         />
       )
 
@@ -568,6 +581,7 @@ export function CrudFormField(props: CrudFieldComponentProps) {
           label={label}
           placeholder={props.placeholder}
           required={required}
+          serverError={serverError}
         />
       )
 
@@ -578,6 +592,7 @@ export function CrudFormField(props: CrudFieldComponentProps) {
           name={name}
           label={label}
           required={required}
+          serverError={serverError}
         />
       )
 
@@ -589,6 +604,7 @@ export function CrudFormField(props: CrudFieldComponentProps) {
           label={label}
           placeholder={props.placeholder}
           required={required}
+          serverError={serverError}
         />
       )
 
@@ -600,6 +616,7 @@ export function CrudFormField(props: CrudFieldComponentProps) {
           label={label}
           placeholder={props.placeholder}
           required={required}
+          serverError={serverError}
         />
       )
 
@@ -611,6 +628,7 @@ export function CrudFormField(props: CrudFieldComponentProps) {
           label={label}
           placeholder={props.placeholder}
           required={required}
+          serverError={serverError}
         />
       )
 
@@ -622,6 +640,7 @@ export function CrudFormField(props: CrudFieldComponentProps) {
           label={label}
           placeholder={props.placeholder}
           required={required}
+          serverError={serverError}
         />
       )
 
@@ -633,6 +652,7 @@ export function CrudFormField(props: CrudFieldComponentProps) {
           label={label}
           placeholder={props.placeholder}
           required={required}
+          serverError={serverError}
         />
       )
 
@@ -644,6 +664,7 @@ export function CrudFormField(props: CrudFieldComponentProps) {
           label={label}
           placeholder={props.placeholder}
           required={required}
+          serverError={serverError}
         />
       )
 
@@ -655,6 +676,7 @@ export function CrudFormField(props: CrudFieldComponentProps) {
           label={label}
           placeholder={props.placeholder}
           required={required}
+          serverError={serverError}
         />
       )
 
@@ -666,6 +688,7 @@ export function CrudFormField(props: CrudFieldComponentProps) {
           label={label}
           placeholder={props.placeholder}
           required={required}
+          serverError={serverError}
         />
       )
 
@@ -676,6 +699,7 @@ export function CrudFormField(props: CrudFieldComponentProps) {
           name={name}
           label={label}
           required={required}
+          serverError={serverError}
         />
       )
 
@@ -690,6 +714,7 @@ export function CrudFormField(props: CrudFieldComponentProps) {
           label={label}
           type={type}
           required={required}
+          serverError={serverError}
         />
       )
 
@@ -702,6 +727,7 @@ export function CrudFormField(props: CrudFieldComponentProps) {
           placeholder={props.placeholder}
           required={required}
           type="password"
+          serverError={serverError}
         />
       )
 
@@ -713,6 +739,7 @@ export function CrudFormField(props: CrudFieldComponentProps) {
           label={label}
           placeholder={props.placeholder}
           required={required}
+          serverError={serverError}
         />
       )
 
@@ -724,6 +751,7 @@ export function CrudFormField(props: CrudFieldComponentProps) {
           label={label}
           placeholder={props.placeholder}
           required={required}
+          serverError={serverError}
         />
       )
 
@@ -735,6 +763,7 @@ export function CrudFormField(props: CrudFieldComponentProps) {
           label={label}
           placeholder={props.placeholder}
           required={required}
+          serverError={serverError}
         />
       )
     case 'lab-order-type-select':
@@ -745,6 +774,7 @@ export function CrudFormField(props: CrudFieldComponentProps) {
           label={label}
           placeholder={props.placeholder}
           required={required}
+          serverError={serverError}
         />
       )
     case 'lab-item-select':
@@ -755,6 +785,7 @@ export function CrudFormField(props: CrudFieldComponentProps) {
           label={label}
           placeholder={props.placeholder}
           required={required}
+          serverError={serverError}
         />
       )
 
@@ -766,6 +797,7 @@ export function CrudFormField(props: CrudFieldComponentProps) {
           label={label}
           placeholder={props.placeholder}
           required={required}
+          serverError={serverError}
         />
       )
 
@@ -777,6 +809,7 @@ export function CrudFormField(props: CrudFieldComponentProps) {
           label={label}
           placeholder={props.placeholder}
           required={required}
+          serverError={serverError}
         />
       )
 
@@ -793,10 +826,15 @@ export function CrudFormField(props: CrudFieldComponentProps) {
                 <CustomComponent 
                   value={field.value}
                   onChange={field.onChange}
-                  error={fieldState.error?.message}
+                  error={fieldState.error?.message || serverError}
                 />
               </FormControl>
               <FormMessage />
+              {serverError && !fieldState.error && (
+                <div className="text-sm font-medium text-destructive">
+                  {serverError}
+                </div>
+              )}
             </FormItem>
           )}
         />

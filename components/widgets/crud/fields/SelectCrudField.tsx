@@ -1,6 +1,7 @@
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Control } from 'react-hook-form'
+import { ServerErrorDisplay } from './ServerErrorDisplay'
 
 interface SelectOption {
   label: string
@@ -14,9 +15,10 @@ interface SelectCrudFieldProps {
   options: SelectOption[]
   placeholder?: string
   required?: boolean
+  serverError?: string
 }
 
-export function SelectCrudField({ control, name, label, options, placeholder, required }: SelectCrudFieldProps) {
+export function SelectCrudField({ control, name, label, options, placeholder, required, serverError }: SelectCrudFieldProps) {
   return (
     <FormField
       control={control}
@@ -42,6 +44,7 @@ export function SelectCrudField({ control, name, label, options, placeholder, re
             </SelectContent>
           </Select>
           <FormMessage />
+          <ServerErrorDisplay serverError={serverError} />
         </FormItem>
       )}
     />

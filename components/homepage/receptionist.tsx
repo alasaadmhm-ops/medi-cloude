@@ -1,9 +1,14 @@
 'use client';
 
 import AppointmentSchedule, { DaySelect } from '@/components/widgets/appointmentSchedule';
+import { usePageHeader } from '@/hooks/use-page-header';
+import { UserCheck } from 'lucide-react';
 import React, { useCallback, useState } from 'react'
 
 export default function ReceptionistDashboard() {
+  // Set page header
+  usePageHeader(UserCheck, 'Receptionist Dashboard');
+  
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
 
   const handleDateChange = useCallback((date: Date | undefined) => {

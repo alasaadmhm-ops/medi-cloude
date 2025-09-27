@@ -2,15 +2,17 @@ import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/comp
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Label } from '@/components/ui/label'
 import { Control } from 'react-hook-form'
+import { ServerErrorDisplay } from './ServerErrorDisplay'
 
 interface GenderSelectCrudFieldProps {
   control: Control<any>
   name: string
   label: string
   required?: boolean
+  serverError?: string
 }
 
-export function GenderSelectCrudField({ control, name, label, required }: GenderSelectCrudFieldProps) {
+export function GenderSelectCrudField({ control, name, label, required, serverError }: GenderSelectCrudFieldProps) {
   return (
     <FormField
       control={control}
@@ -38,6 +40,7 @@ export function GenderSelectCrudField({ control, name, label, required }: Gender
             </RadioGroup>
           </FormControl>
           <FormMessage />
+          <ServerErrorDisplay serverError={serverError} />
         </FormItem>
       )}
     />

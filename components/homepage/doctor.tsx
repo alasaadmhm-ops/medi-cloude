@@ -2,9 +2,14 @@
 
 import { DaySelect } from '@/components/widgets/appointmentSchedule';
 import DoctorAppointmentsList from '@/components/widgets/doctorAppointments';
+import { usePageHeader } from '@/hooks/use-page-header';
+import { Stethoscope } from 'lucide-react';
 import React, { useCallback, useState } from 'react'
 
 export default function DoctorDashboard() {
+  // Set page header
+  usePageHeader(Stethoscope, 'Doctor Dashboard');
+  
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
 
   const handleDateChange = useCallback((date: Date | undefined) => {

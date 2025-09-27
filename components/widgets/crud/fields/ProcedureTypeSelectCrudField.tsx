@@ -1,5 +1,6 @@
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Control } from 'react-hook-form'
+import { ServerErrorDisplay } from './ServerErrorDisplay'
 import ProcedureTypeSelect from '@/components/form/procedureTypeSelect'
 
 interface ProcedureTypeSelectCrudFieldProps {
@@ -8,9 +9,10 @@ interface ProcedureTypeSelectCrudFieldProps {
   label: string
   placeholder?: string
   required?: boolean
+  serverError?: string
 }
 
-export function ProcedureTypeSelectCrudField({ control, name, label, placeholder, required }: ProcedureTypeSelectCrudFieldProps) {
+export function ProcedureTypeSelectCrudField({ control, name, label, placeholder, required , serverError}: ProcedureTypeSelectCrudFieldProps) {
   return (
     <FormField
       control={control}
@@ -29,6 +31,7 @@ export function ProcedureTypeSelectCrudField({ control, name, label, placeholder
             />
           </FormControl>
           <FormMessage />
+          <ServerErrorDisplay serverError={serverError} />
         </FormItem>
       )}
     />

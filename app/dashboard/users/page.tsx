@@ -2,12 +2,14 @@
 
 import React from 'react'
 import CRUD from '@/components/widgets/crud'
-import { useAuthStore } from '@/providers/AuthProvider'
+import { usePageHeader } from '@/hooks/use-page-header'
+import { Users as UsersIcon } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import * as yup from 'yup'
 import { ColumnDef } from '@tanstack/react-table'
-import { UserRole } from '@/types'
+import { useRolePermissions } from '@/hooks/use-role-permissions'
+import Forbidden from '@/components/errors/Forbidden'
 
-// Define the validation schema for user data
 const userSchema = yup.object({
   name: yup.string().required('Name is required'),
   email: yup.string().email('Invalid email').required('Email is required'),
@@ -17,7 +19,6 @@ const userSchema = yup.object({
   role_ids: yup.array().of(yup.number().required()).required('At least one role is required'),
 })
 
-// Define the field configurations for the form
 const userFieldConfigs = [
   {
     name: 'name',
@@ -80,7 +81,6 @@ const viewUserFieldConfigs = [
   },
 ]
 
-// Define custom table columns for users
 const userColumns: ColumnDef<any, any>[] = [
   {
     accessorKey: 'name',
@@ -101,11 +101,15 @@ const userColumns: ColumnDef<any, any>[] = [
 ]
 
 export default function Users() {
-  const hasRole = useAuthStore(state => state.hasRole)
-  const isAdmin = hasRole(UserRole.ADMIN)
+  const { canAccessUserManagement } = useRolePermissions()
+  const t = useTranslations('pages')
+  
+  usePageHeader(UsersIcon, t('users'))
 
-  if (!isAdmin) {
-    return <div>You do not have permission to view this page.</div>
+  if (!canAccessUserManagement()) {
+    return (
+      <Forbidden />
+    )
   }
 
   return (

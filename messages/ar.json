@@ -65,6 +65,39 @@
             "completed": "مكتمل"
         }
     },
+    "pages": {
+        "dashboard": "الرئيسية",
+        "doctors": "الأطباء",
+        "patients": "المرضى",
+        "users": "المستخدمين",
+        "security": "الأمان",
+        "my_leaves": "إجازاتي",
+        "treatment_plans": "خطط العلاج",
+        "visits": "الزيارات",
+        "lab": "المختبر",
+        "lab_orders": "طلبات المختبر",
+        "lab_items": "عناصر المختبر",
+        "lab_item_categories": "فئات عناصر المختبر",
+        "labs": "المختبرات",
+        "hr": "الموارد البشرية",
+        "hr_staff": "الموظفين",
+        "hr_leaves": "إدارة الإجازات",
+        "hr_leave_types": "أنواع الإجازات",
+        "data": "إدارة البيانات",
+        "data_clinics": "العيادات",
+        "data_diseases": "الأمراض",
+        "data_documents": "المستندات",
+        "data_document_types": "أنواع المستندات",
+        "data_insurance_companies": "شركات التأمين",
+        "data_medical_specialties": "التخصصات الطبية",
+        "data_medicines": "الأدوية",
+        "data_procedures": "الإجراءات",
+        "data_procedure_types": "أنواع الإجراءات",
+        "data_referrals": "الإحالات",
+        "data_sensitivities": "الحساسيات",
+        "data_sensitivity_types": "أنواع الحساسيات",
+        "data_surgeries": "العمليات الجراحية"
+    },
     "hr": {
         "leaves": {
             "title": "إدارة الإجازات",
@@ -90,6 +123,32 @@
             "pending": "في الانتظار",
             "approved": "موافق عليه",
             "rejected": "مرفوض"
+        }
+    },
+    "auth": {
+        "login": {
+            "title": "تسجيل الدخول إلى حسابك",
+            "subtitle": "أدخل بيانات الاعتماد للوصول إلى MediCloud",
+            "email": "البريد الإلكتروني",
+            "email_placeholder": "أدخل بريدك الإلكتروني",
+            "password": "كلمة المرور",
+            "password_placeholder": "••••••••",
+            "login_button": "تسجيل الدخول",
+            "logging_in": "جاري تسجيل الدخول...",
+            "clinic_management": "نظام إدارة العيادة",
+            "our_values": "قيمنا",
+            "our_values_subtitle": "المبادئ التي توجه عملنا",
+            "values": {
+                "teamwork": "العمل الجماعي",
+                "respect": "الاحترام",
+                "up_to_standards": "مطابق للمعايير",
+                "social_responsibility": "المسؤولية الاجتماعية",
+                "truth": "الصدق"
+            },
+            "our_vision": "رؤيتنا",
+            "our_mission": "مهمتنا",
+            "vision_text": "رائد التميز في الرعاية الصحية",
+            "mission_text": "تقديم خدمات رعاية صحية عالية الجودة في بيئة أخلاقية"
         }
     }
 }

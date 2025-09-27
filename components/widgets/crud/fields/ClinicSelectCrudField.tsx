@@ -1,5 +1,6 @@
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Control } from 'react-hook-form'
+import { ServerErrorDisplay } from './ServerErrorDisplay'
 import ClinicSelect from '@/components/form/clinicSelect'
 
 interface ClinicSelectCrudFieldProps {
@@ -8,9 +9,10 @@ interface ClinicSelectCrudFieldProps {
   label: string
   placeholder?: string
   required?: boolean
+  serverError?: string
 }
 
-export function ClinicSelectCrudField({ control, name, label, placeholder, required }: ClinicSelectCrudFieldProps) {
+export function ClinicSelectCrudField({ control, name, label, placeholder, required , serverError}: ClinicSelectCrudFieldProps) {
   return (
     <FormField
       control={control}
@@ -29,6 +31,7 @@ export function ClinicSelectCrudField({ control, name, label, placeholder, requi
             />
           </FormControl>
           <FormMessage />
+          <ServerErrorDisplay serverError={serverError} />
         </FormItem>
       )}
     />

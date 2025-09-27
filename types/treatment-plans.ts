@@ -29,7 +29,9 @@ export interface TreatmentPlan {
   }
   doctors?: TreatmentPlanDoctor[]
   procedures?: TreatmentPlanProcedure[]
-  completion_percentage?: number
+  completeness: {
+    percentage: number
+  }
 }
 
 export interface TreatmentPlanDoctor {
@@ -110,7 +112,8 @@ export interface CreateTreatmentPlanData {
     role: 'lead' | 'consultant' | 'assistant'
   }>
   procedures?: Array<{
-    procedure_name: string
+    procedure_id?: number
+    procedure_name?: string
     tooth_site?: string
     required_sessions: number
     estimated_cost: number

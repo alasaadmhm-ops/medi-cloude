@@ -113,6 +113,7 @@ function CrudFormModal({
                   key={fieldConfig.name}
                   {...fieldConfig}
                   control={form.control}
+                  serverError={errors[fieldConfig.name]}
                 />
               ))}
             </div>

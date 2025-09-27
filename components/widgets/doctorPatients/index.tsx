@@ -7,8 +7,13 @@ import CrudDataTable from '../crud/CrudDataTable'
 import { ColumnDef } from '@tanstack/react-table'
 import CrudViewModal from '../crud/CrudViewModal'
 import PatientDocumentsDialog from '../PatientDocumentsDialog'
+import { usePageHeader } from '@/hooks/use-page-header'
+import { Users } from 'lucide-react'
 
 export default function DoctorPatientsList() {
+  // Set page header
+  usePageHeader(Users, 'My Patients')
+  
   const [patients, setPatients] = useState<Patient[]>([])
   const [filteredPatients, setFilteredPatients] = useState<Patient[]>([])
   const [searchQuery, setSearchQuery] = useState('')

@@ -4,7 +4,9 @@ import React, { useState, useMemo, useCallback } from 'react'
 import { ColumnDef } from '@tanstack/react-table'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Check, Eye, X } from 'lucide-react'
+import { Check, Eye, X, Calendar } from 'lucide-react'
+import { usePageHeader } from '@/hooks/use-page-header'
+import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 import * as yup from 'yup'
 import CRUD from '@/components/widgets/crud'
@@ -24,6 +26,11 @@ const leaveSchema = yup.object({
 })
 
 export default function LeavesPage() {
+  const t = useTranslations('pages')
+  
+  // Set page header
+  usePageHeader(Calendar, t('hr_leaves'))
+  
   const [selectedLeave, setSelectedLeave] = useState<Leave | null>(null)
   const [approvalDialogOpen, setApprovalDialogOpen] = useState(false)
 

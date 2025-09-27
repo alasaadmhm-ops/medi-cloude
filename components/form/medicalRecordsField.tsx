@@ -19,6 +19,7 @@ interface MedicalRecordsFieldProps {
   label: string
   type: 'surgeries' | 'medicines' | 'sensitivities' | 'diseases'
   required?: boolean
+  serverError?: string
 }
 
 const SelectComponents = {
@@ -47,19 +48,20 @@ export default function MedicalRecordsField({
   name,
   label,
   type,
-  required
+  required,
+  serverError
 }: MedicalRecordsFieldProps) {
   const [isExpanded, setIsExpanded] = React.useState(false)
   
   const { fields, append, remove } = useFieldArray({
     control,
-    name,
+    name
   })
-
+  
   const SelectComponent = SelectComponents[type]
   const selectLabel = SelectLabels[type]
   const idField = IdFields[type]
-
+  
   const addRecord = () => {
     append({
       [idField]: '',
@@ -103,8 +105,7 @@ export default function MedicalRecordsField({
                     name={`${name}.${index}.${idField}`}
                     render={({ field }) => (
                       <FormItem>
-                        <div>{JSON.stringify(field, null, 2)}</div>
-                        <FormLabel>{selectLabel} *</FormLabel>
+                        <FormLabel><span className='me-0.5'>{selectLabel}</span>*</FormLabel>
                         <FormControl>
                           <SelectComponent
                             value={field.value}
@@ -149,6 +150,11 @@ export default function MedicalRecordsField({
           </Button>
         </CollapsibleContent>
       </Collapsible>
+      {serverError && (
+        <div className="text-sm font-medium text-destructive">
+          {serverError}
+        </div>
+      )}
     </div>
   )
 }

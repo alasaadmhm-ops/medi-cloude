@@ -1,5 +1,6 @@
 // Edit Field Components
 export { TextCrudField } from './TextCrudField'
+export { ServerErrorDisplay } from './ServerErrorDisplay'
 export { NumberCrudField } from './NumberCrudField'
 export { BooleanCrudField } from './BooleanCrudField'
 export { TextareaCrudField } from './TextareaCrudField'

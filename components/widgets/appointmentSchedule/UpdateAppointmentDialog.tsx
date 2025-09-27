@@ -11,6 +11,7 @@ import ClinicSelect from '@/components/form/clinicSelect'
 import { useTranslations } from 'next-intl'
 import React, { useState, useEffect } from 'react'
 import { AppointmentApiResponse, CreateAppointmentData } from '@/types/appointments'
+import moment from '@/lib/moment'
 
 interface UpdateAppointmentDialogProps {
     appointment: AppointmentApiResponse | null
@@ -18,6 +19,8 @@ interface UpdateAppointmentDialogProps {
     onClose: () => void
     onUpdate: (id: number, data: Partial<CreateAppointmentData>) => void
     onDelete: (id: number) => void
+    isUpdating: boolean
+    isDeleting: boolean
 }
 
 const appointmentTypes = [
@@ -32,7 +35,9 @@ export default function UpdateAppointmentDialog({
     open,
     onClose,
     onUpdate,
-    onDelete
+    onDelete,
+    isUpdating,
+    isDeleting
 }: UpdateAppointmentDialogProps) {
     const t = useTranslations('appointmentSchedule')
     const [formData, setFormData] = useState<Partial<CreateAppointmentData>>({})
@@ -44,9 +49,9 @@ export default function UpdateAppointmentDialog({
                 patient_id: appointment.patient_id,
                 doctor_id: appointment.doctor_id,
                 clinic_id: appointment.clinic_id,
-                appointment_date: appointment.appointment_date,
-                start_time: appointment.start_time,
-                end_time: appointment.end_time,
+                appointment_date: moment(appointment.appointment_date).format('YYYY-MM-DD'),
+                start_time: moment(appointment.start_time).format('HH:mm'),
+                end_time: moment(appointment.end_time).format('HH:mm'),
                 appointment_type: appointment.appointment_type,
                 reason: appointment.reason,
                 notes: appointment.notes || '',
@@ -78,15 +83,14 @@ export default function UpdateAppointmentDialog({
     return (
         <>
             <Dialog open={open} onOpenChange={(open) => !open && onClose()}>
-                <form onSubmit={handleSubmit}>
-                    <DialogContent className='sm:max-w-3xl'>
-                        <DialogHeader>
-                            <DialogTitle>Update Appointment</DialogTitle>
-                            <DialogDescription>
-                                Modify the appointment details below
-                            </DialogDescription>
-                        </DialogHeader>
-
+                <DialogContent className='sm:max-w-3xl'>
+                    <DialogHeader>
+                        <DialogTitle>Update Appointment</DialogTitle>
+                        <DialogDescription>
+                            Modify the appointment details below
+                        </DialogDescription>
+                    </DialogHeader>
+                    <form onSubmit={handleSubmit}>
                         <div className='space-y-4'>
                             <div className='space-y-2'>
                                 <Label htmlFor="clinic">Clinic *</Label>
@@ -202,14 +206,14 @@ export default function UpdateAppointmentDialog({
                             </div>
                         </div>
 
-                        <DialogFooter className='flex justify-between'>
+                        <DialogFooter className='flex justify-between pt-4'>
                             <Button type="button" variant="outline" onClick={onClose}>
                                 Cancel
                             </Button>
                             <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
                                 <AlertDialogTrigger asChild>
-                                    <Button type="button" variant="destructive">
-                                        Delete Appointment
+                                    <Button type="button" variant="destructive" disabled={isDeleting || isUpdating}>
+                                        {isDeleting ? 'Deleting...' : 'Delete Appointment'}
                                     </Button>
                                 </AlertDialogTrigger>
                                 <AlertDialogContent>
@@ -228,12 +232,12 @@ export default function UpdateAppointmentDialog({
                                 </AlertDialogContent>
                             </AlertDialog>
 
-                            <Button type="submit">
-                                Update Appointment
+                            <Button type="submit" disabled={isDeleting || isUpdating}>
+                                {isUpdating ? 'Updating...' : 'Update Appointment'}
                             </Button>
                         </DialogFooter>
-                    </DialogContent>
-                </form>
+                    </form>
+                </DialogContent>
             </Dialog>
         </>
     )

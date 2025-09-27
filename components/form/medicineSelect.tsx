@@ -16,15 +16,17 @@ export default function MedicineSelect({
     onAddMedicine
 }: MedicineSelectProps) {
     return (
-        <DataSelect
-            endpoint="backoffice/medicines"
-            value={value}
-            onChange={onChange}
-            placeholder={placeholder || 'Select medicine'}
-            className={className}
-            onAdd={onAddMedicine}
-            addButtonText="Add"
-            emptyText="No medicines found"
-        />
+        <>
+            <DataSelect
+                endpoint="backoffice/medicines"
+                value={value}
+                onChange={onChange}
+                placeholder={placeholder || 'Select medicine'}
+                className={className}
+                onAdd={onAddMedicine}
+                addButtonText="Add"
+                emptyText="No medicines found"
+            />
+        </>
     )
 }

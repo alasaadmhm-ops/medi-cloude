@@ -109,8 +109,7 @@ export default function AppointmentStatusDialog({
     <Dialog open={open} onOpenChange={(open) => !open && handleClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <DollarSign className="h-5 w-5" />
+          <DialogTitle>
             Appointment Actions
           </DialogTitle>
           <DialogDescription>

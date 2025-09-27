@@ -2,6 +2,7 @@
 
 import * as React from 'react'
 import { Control } from 'react-hook-form'
+import { ServerErrorDisplay } from './ServerErrorDisplay'
 import { Check, ChevronsUpDown } from 'lucide-react'
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -266,6 +267,7 @@ interface NationalitySelectCrudFieldProps {
   label: string
   placeholder?: string
   required?: boolean
+  serverError?: string
 }
 
 export function NationalitySelectCrudField({
@@ -274,7 +276,7 @@ export function NationalitySelectCrudField({
   label,
   placeholder = 'Select nationality',
   required
-}: NationalitySelectCrudFieldProps) {
+, serverError}: NationalitySelectCrudFieldProps) {
   return (
     <FormField
       control={control}
@@ -335,6 +337,7 @@ export function NationalitySelectCrudField({
               </PopoverContent>
             </Popover>
             <FormMessage />
+          <ServerErrorDisplay serverError={serverError} />
           </FormItem>
         )
       }}

@@ -2,6 +2,9 @@
 
 import React from 'react'
 import CRUD from '@/components/widgets/crud'
+import { usePageHeader } from '@/hooks/use-page-header'
+import { Pill } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import * as yup from 'yup'
 import { UserPermission } from '@/types'
 
@@ -45,6 +48,11 @@ const medicineFieldConfigs = [
 ]
 
 export default function MedicinesPage() {
+  const t = useTranslations('pages')
+  
+  // Set page header
+  usePageHeader(Pill, t('data_medicines'))
+
   return (
     <CRUD
       resourceEndpoint="backoffice/medicines"

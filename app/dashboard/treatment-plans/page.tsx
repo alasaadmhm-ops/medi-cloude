@@ -5,7 +5,9 @@ import { ColumnDef } from '@tanstack/react-table'
 import * as yup from 'yup'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Users } from 'lucide-react'
+import { Users, FileText } from 'lucide-react'
+import { useTranslations } from 'next-intl'
+import { usePageHeader } from '@/hooks/use-page-header'
 import CRUD from '@/components/widgets/crud'
 import { CrudFieldProps } from '@/components/widgets/crud/CrudFormFields'
 import CreateTreatmentPlanModal from '@/components/treatment-plans/CreateTreatmentPlanModal'
@@ -37,6 +39,10 @@ export default function TreatmentPlansPage() {
   const { canCreateTreatmentPlans, canUpdateTreatmentPlans, canDeleteTreatmentPlans } = useRolePermissions()
   const [createModalOpen, setCreateModalOpen] = useState(false)
   const [refreshKey, setRefreshKey] = useState(0)
+  const t = useTranslations('pages')
+  
+  // Set page header
+  usePageHeader(FileText, t('treatment_plans'))
 
   const fieldConfigs: CrudFieldProps[] = [
     {

@@ -2,6 +2,9 @@
 
 import React from 'react'
 import CRUD from '@/components/widgets/crud'
+import { usePageHeader } from '@/hooks/use-page-header'
+import { Stethoscope } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import * as yup from 'yup'
 import { UserPermission } from '@/types'
 
@@ -66,6 +69,11 @@ const procedureFieldConfigs = [
 ]
 
 export default function ProceduresPage() {
+  const t = useTranslations('pages')
+  
+  // Set page header
+  usePageHeader(Stethoscope, t('data_procedures'))
+
   return (
     <CRUD
       resourceEndpoint="backoffice/procedures"

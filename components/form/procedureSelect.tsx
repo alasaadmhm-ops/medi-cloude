@@ -4,7 +4,7 @@ import * as React from 'react'
 type Procedure = { id: number, est_cost: string }
 
 interface ProcedureSelectProps {
-    value?: Procedure | Procedure[] | number | number[] | null
+    value?: Procedure | Procedure[] | number | number[] | string | string[] | null
     onChange: (value: Procedure | Procedure[] | null) => void
     placeholder?: string
     className?: string
@@ -26,21 +26,23 @@ export default function ProcedureSelect({
     
     // Convert ID values to Procedure objects for DataSelect
     const convertedValue = React.useMemo(() => {
-        if (value === null || value === undefined) {
+        if (value === null || value === undefined || value === '') {
             return null
         }
         
         if (multiple) {
             const valueArray = Array.isArray(value) ? value : [value]
             return valueArray.map(v => {
-                if (typeof v === 'number') {
-                    return availableOptions.find(option => option.id === v) || null
+                if (typeof v === 'number' || typeof v === 'string') {
+                    const id = typeof v === 'string' ? parseInt(v) : v
+                    return availableOptions.find(option => option.id === id) || null
                 }
                 return v as Procedure
             }).filter(Boolean) as Procedure[]
         } else {
-            if (typeof value === 'number') {
-                return availableOptions.find(option => option.id === value) || null
+            if (typeof value === 'number' || typeof value === 'string') {
+                const id = typeof value === 'string' ? parseInt(value) : value
+                return availableOptions.find(option => option.id === id) || null
             }
             return value as Procedure | null
         }

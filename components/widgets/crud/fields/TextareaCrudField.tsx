@@ -1,6 +1,7 @@
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Textarea } from '@/components/ui/textarea'
 import { Control } from 'react-hook-form'
+import { ServerErrorDisplay } from './ServerErrorDisplay'
 
 interface TextareaCrudFieldProps {
   control: Control<any>
@@ -9,9 +10,10 @@ interface TextareaCrudFieldProps {
   placeholder?: string
   rows?: number
   required?: boolean
+  serverError?: string
 }
 
-export function TextareaCrudField({ control, name, label, placeholder, rows, required }: TextareaCrudFieldProps) {
+export function TextareaCrudField({ control, name, label, placeholder, rows, required, serverError }: TextareaCrudFieldProps) {
   return (
     <FormField
       control={control}
@@ -30,6 +32,7 @@ export function TextareaCrudField({ control, name, label, placeholder, rows, req
             />
           </FormControl>
           <FormMessage />
+          <ServerErrorDisplay serverError={serverError} />
         </FormItem>
       )}
     />

@@ -42,10 +42,18 @@ export interface Patient {
     };
   }>;
   surgeries?: Array<{
-    id?: number;
-    surgery_id: number;
-    date: string;
-    notes?: string;
+    id: number;
+    name: string;
+    description: string;
+    created_at: string;
+    updated_at: string;
+    pivot: {
+      patient_id: number;
+      surgery_id: number;
+      from_date: string;
+      created_at: string;
+      updated_at: string;
+    };
   }>;
   medicines?: Array<{
     id: number;
@@ -56,18 +64,27 @@ export interface Patient {
     created_at: string;
     updated_at: string;
     pivot: {
-        patient_id: number;
-        medicine_id: number;
-        from_date: string;
-        created_at: string;
-        updated_at: string;
+      patient_id: number;
+      medicine_id: number;
+      from_date: string;
+      created_at: string;
+      updated_at: string;
     };
   }>;
   sensitivities?: Array<{
-    id?: number;
-    sensitivity_id: number;
-    severity: string;
-    notes?: string;
+    id: number;
+    name: string;
+    description: string;
+    sensitivity_type_id: number;
+    created_at: string;
+    updated_at: string;
+    pivot: {
+      patient_id: number;
+      sensitivity_id: number;
+      from_date: string;
+      created_at: string;
+      updated_at: string;
+    };
   }>;
   diseases?: Array<{
     id: number;

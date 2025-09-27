@@ -7,7 +7,6 @@ import {
   AttachDoctorsData,
   AddProcedureToTreatmentPlanData,
   AddSessionData,
-  LinkSessionData,
   TreatmentPlanProcedure,
   TreatmentPlanSession
 } from "@/types";
@@ -42,7 +41,12 @@ export class TreatmentPlansRepository extends CrudRepository<TreatmentPlan> {
   }
 
   async createTreatmentPlan(data: CreateTreatmentPlanData): Promise<TreatmentPlan> {
-    return this.create(data as any);
+    const payload = data
+    payload.procedures = data.procedures?.map((procedure, index) => ({
+      ...procedure,
+      procedure_name: `Test ${index + 1}`
+    }))
+    return this.create(payload as any);
   }
 
   async updateTreatmentPlan(

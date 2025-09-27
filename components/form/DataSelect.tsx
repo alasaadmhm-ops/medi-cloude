@@ -17,6 +17,110 @@ import {
 import { cn } from '@/lib/utils'
 import { CrudRepository } from '@/lib/repositories/crud.repository'
 
+/**
+ * Optimized DataSelect Component
+ * 
+ * Performance optimizations implemented:
+ * 1. Memoized expensive derived values (selectedOptions, displayValue)
+ * 2. useCallback for all handlers to prevent unnecessary re-renders
+ * 3. Improved fetch handling with proper AbortController per request
+ * 4. useDebounce hook instead of setTimeout-based debouncing
+ * 5. IntersectionObserver for efficient infinite scrolling
+ * 6. Centralized selection logic with utility functions
+ * 7. Reduced render cycles with optimized state management
+ */
+
+// Utility functions for selection logic
+const getSelectedValues = <T,>(
+  value: T,
+  multiple: boolean,
+  returnObject: boolean,
+  valueKey: keyof SelectOption
+): string[] => {
+  if (multiple && Array.isArray(value)) {
+    return value.map((v: any) => 
+      typeof v === 'object' && v !== null ? v[valueKey]?.toString() : v?.toString()
+    ).filter(Boolean)
+  }
+  
+  if (!multiple && value) {
+    const stringValue = returnObject && typeof value === 'object' && value !== null
+      ? (value as Record<string, any>)[valueKey]?.toString()
+      : value?.toString()
+    return stringValue ? [stringValue] : []
+  }
+  
+  return []
+}
+
+const toggleValue = <T,>(
+  currentValue: T,
+  selectedValue: string,
+  multiple: boolean,
+  returnObject: boolean,
+  valueKey: keyof SelectOption,
+  options: SelectOption[]
+): T => {
+  if (multiple) {
+    const currentValues = Array.isArray(currentValue) ? currentValue : []
+    const currentStringValues = getSelectedValues(currentValue, true, returnObject, valueKey)
+    
+    let newStringValues: string[]
+    if (currentStringValues.includes(selectedValue)) {
+      newStringValues = currentStringValues.filter(v => v !== selectedValue)
+    } else {
+      newStringValues = [...currentStringValues, selectedValue]
+    }
+    
+    if (returnObject) {
+      const selectedObjects = options.filter(option => 
+        newStringValues.includes(option[valueKey]?.toString())
+      )
+      return selectedObjects as T
+    } else {
+      return newStringValues as T
+    }
+  } else {
+    const currentStringValue = getSelectedValues(currentValue, false, returnObject, valueKey)[0]
+    const isCurrentlySelected = currentStringValue === selectedValue
+    
+    if (returnObject) {
+      const selectedObject = isCurrentlySelected ? null : 
+        options.find(option => option[valueKey]?.toString() === selectedValue)
+      return (selectedObject || '') as T
+    } else {
+      return (isCurrentlySelected ? '' : selectedValue) as T
+    }
+  }
+}
+
+const mapToObjects = (
+  values: string[],
+  options: SelectOption[],
+  valueKey: keyof SelectOption
+): SelectOption[] => {
+  return options.filter(option => 
+    values.includes(option[valueKey]?.toString())
+  )
+}
+
+// Custom hook for debouncing
+const useDebounce = <T,>(value: T, delay: number): T => {
+  const [debouncedValue, setDebouncedValue] = React.useState(value)
+
+  React.useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedValue(value)
+    }, delay)
+
+    return () => {
+      clearTimeout(handler)
+    }
+  }, [value, delay])
+
+  return debouncedValue
+}
+
 export type SelectOption = Record<string, any>
 
 interface DataSelectProps<T> {
@@ -78,25 +182,94 @@ export default function DataSelect<T extends string | string[] | Record<string, 
     const [searchQuery, setSearchQuery] = React.useState('')
     const [hasMore, setHasMore] = React.useState(true)
     const [page, setPage] = React.useState(1)
-    const controller = React.useRef(new AbortController())
+    const abortControllerRef = React.useRef<AbortController | null>(null)
+    const loadMoreObserverRef = React.useRef<IntersectionObserver | null>(null)
+    const loadMoreTriggerRef = React.useRef<HTMLDivElement | null>(null)
+    
+    // Memoized repository instance
     const repository = React.useMemo(() => new CrudRepository<SelectOption>(endpoint, paginated), [endpoint, paginated])
-    const loadingRef = React.useRef(false)
+    
+    // Debounced search query for better performance
+    const debouncedSearchQuery = useDebounce(searchQuery, 300)
+    
+    // Memoized selected options to avoid expensive filtering on every render
+    const selectedOptions = React.useMemo(() => {
+        if (multiple) {
+            return options.filter(option => {
+                const selectedValues = getSelectedValues(value, multiple, returnObject, valueKey)
+                return selectedValues.includes(option[valueKey]?.toString())
+            })
+        } else {
+            const selectedValues = getSelectedValues(value, multiple, returnObject, valueKey)
+            return selectedValues.length > 0 
+                ? options.find(option => option[valueKey]?.toString() === selectedValues[0])
+                : undefined
+        }
+    }, [options, value, multiple, returnObject, valueKey])
+    
+    // Memoized display value for the trigger button
+    const displayValue = React.useMemo(() => {
+        if (multiple) {
+            return Array.isArray(value) && value.length > 0 ? `${value.length} selected` : placeholder
+        } else {
+            if (value === null && emptyOption) {
+                return emptyOptionText
+            }
+            if (selectedOptions) {
+                return typeof labelKey === 'function' 
+                    ? labelKey(selectedOptions as SelectOption) 
+                    : (selectedOptions as SelectOption)[labelKey]
+            }
+            return placeholder
+        }
+    }, [multiple, value, placeholder, emptyOption, emptyOptionText, selectedOptions, labelKey])
 
-    // Update loading ref when loading state changes
+    // Auto-select correct item when options are updated - optimized with memoized values
     React.useEffect(() => {
-        loadingRef.current = loading
-    }, [loading])
+        if (!value || options.length === 0) return
 
-    // Handle adding new option
+        const findMatchingOption = () => {
+            if (multiple && Array.isArray(value)) {
+                if (returnObject) {
+                    const needsConversion = value.some(v => typeof v !== 'object' || v === null)
+                    
+                    if (needsConversion) {
+                        const currentStringValues = getSelectedValues(value, multiple, returnObject, valueKey)
+                        const matchingOptions = mapToObjects(currentStringValues, options, valueKey)
+                        
+                        if (matchingOptions.length > 0) {
+                            onChange(matchingOptions as T)
+                        }
+                    }
+                }
+            } else if (!multiple) {
+                if (returnObject) {
+                    const isValuePrimitive = typeof value !== 'object' || value === null
+                    
+                    if (isValuePrimitive && value) {
+                        const matchingOption = options.find(option => 
+                            option[valueKey]?.toString() === value?.toString()
+                        )
+                        
+                        if (matchingOption) {
+                            onChange(matchingOption as T)
+                        }
+                    }
+                }
+            }
+        }
+
+        findMatchingOption()
+    }, [options, value, multiple, returnObject, valueKey, onChange])
+
+    // Handle adding new option - memoized to prevent unnecessary re-renders
     const addOption = React.useCallback((newOption: SelectOption) => {
         setOptions(prev => {
             const newOptions = [newOption, ...prev]
             onOptionsChange?.(newOptions)
             return newOptions
         })
-        if (onAddOption) {
-            onAddOption(newOption)
-        }
+        onAddOption?.(newOption)
     }, [onAddOption])
 
     // Expose addOption through ref
@@ -104,46 +277,47 @@ export default function DataSelect<T extends string | string[] | Record<string, 
         addOption
     }), [addOption])
 
-
-
+    // Cleanup effect for aborting requests and observers
     React.useEffect(() => {
         return () => {
-            controller.current.abort()
+            abortControllerRef.current?.abort()
+            loadMoreObserverRef.current?.disconnect()
         }
     }, [])
 
-    // Load initial data when component mounts or search query changes
+    // Load initial data when component mounts or debounced search query changes
     React.useEffect(() => {
-        let timeoutId: NodeJS.Timeout
-        
         const loadData = async () => {
-            if (loadingRef.current) return
+            if (loading) return
+        
+            // Abort previous request
+            abortControllerRef.current?.abort()
+            abortControllerRef.current = new AbortController()
             
             try {
                 setLoading(true)
+                
                 // Clear options when starting a new search
-                if (searchable && searchQuery.trim()) {
+                if (searchable && debouncedSearchQuery.trim()) {
                     setOptions([])
                 }
                 
                 let result: { data: SelectOption[], total: number }
                 
-                if (searchable && searchQuery.trim()) {
-                    // Use search endpoint when query exists and searchable is enabled
-                    result = await repository.search(searchQuery, {
+                if (searchable && debouncedSearchQuery.trim()) {
+                    result = await repository.search(debouncedSearchQuery, {
                         pagination: paginated ? {
                             page: 1,
                             perPage: 50
                         } : null
-                    }, { signal: controller.current.signal })
+                    }, { signal: abortControllerRef.current.signal })
                 } else {
-                    // Use regular findMany when no search query or searchable is disabled
                     const response = await repository.findMany({
                         pagination: paginated ? {
                             page: 1,
                             perPage: 50
                         } : null
-                    }, { signal: controller.current.signal }) as { data: SelectOption[], total: number }
+                    }, { signal: abortControllerRef.current.signal }) as { data: SelectOption[], total: number }
                     result = response
                 }
                 
@@ -153,10 +327,12 @@ export default function DataSelect<T extends string | string[] | Record<string, 
                 setHasMore(paginated && newOptions.length < result.total)
                 setPage(1)
                 
-            } catch (error) {
+            } catch (error: any) {
+                if (error.name !== 'AbortError') {
                 console.error(`Failed to search data from ${endpoint}:`, error)
                 setOptions([])
                 onOptionsChange?.([])
+                }
             } finally {
                 setLoading(false)
             }
@@ -168,49 +344,44 @@ export default function DataSelect<T extends string | string[] | Record<string, 
             return
         }
 
-        timeoutId = setTimeout(loadData, 300)
-        
-        return () => {
-            clearTimeout(timeoutId)
-        }
-    }, [searchQuery, repository, endpoint, searchable, dontFetch, refreshTrigger])
+        loadData()
+    }, [debouncedSearchQuery, repository, endpoint, searchable, dontFetch, refreshTrigger, paginated])
 
-    // Handle search input change
-    const handleSearchChange = (search: string) => {
+    
+
+    // Handle search input change - memoized to prevent unnecessary re-renders
+    const handleSearchChange = React.useCallback((search: string) => {
         setSearchQuery(search)
-    }
+    }, [])
 
-    // Load more data on scroll
+    // Load more data - optimized with new AbortController and memoized
     const handleLoadMore = React.useCallback(async () => {
-        if (loadingRef.current || !hasMore || !paginated) return
-
-        if (dontFetch) {
-            return
-        }
+        if (loading || !hasMore || !paginated || dontFetch) return
         
         const nextPage = page + 1
+        
+        // Create new AbortController for this request
+        const loadMoreController = new AbortController()
         
         try {
             setLoading(true)
             
             let result: { data: SelectOption[], total: number }
             
-            if (searchable && searchQuery.trim()) {
-                // Use search endpoint when query exists and searchable is enabled
-                result = await repository.search(searchQuery, {
+            if (searchable && debouncedSearchQuery.trim()) {
+                result = await repository.search(debouncedSearchQuery, {
                     pagination: paginated ? {
                         page: nextPage,
                         perPage: 50
                     } : null
-                }, { signal: controller.current.signal })
+                }, { signal: loadMoreController.signal })
             } else {
-                // Use regular findMany when no search query or searchable is disabled
                 const response = await repository.findMany({
                     pagination: paginated ? {
                         page: nextPage,
                         perPage: 50
                     } : null
-                }, { signal: controller.current.signal }) as { data: SelectOption[], total: number }
+                }, { signal: loadMoreController.signal }) as { data: SelectOption[], total: number }
                 result = response
             }
             
@@ -221,122 +392,67 @@ export default function DataSelect<T extends string | string[] | Record<string, 
                 return updatedOptions
             })
             
-            // Calculate total by looking at current page and items per page
             const totalLoadedItems = (nextPage * 50) - 50 + newOptions.length
             setHasMore(paginated && totalLoadedItems < result.total)
             setPage(nextPage)
             
-        } catch (error) {
+        } catch (error: any) {
+            if (error.name !== 'AbortError') {
             console.error(`Failed to load more data from ${endpoint}:`, error)
+            }
         } finally {
             setLoading(false)
         }
-    }, [hasMore, page, searchQuery, repository, endpoint, searchable])
+    }, [hasMore, page, debouncedSearchQuery, repository, endpoint, searchable, paginated, dontFetch])
 
-    // Handle selection
-    const handleSelect = (selectedValue: string) => {
+    // Setup IntersectionObserver for infinite scrolling
+    React.useEffect(() => {
+        if (!loadMoreTriggerRef.current || !hasMore || !paginated) return
+
+        loadMoreObserverRef.current = new IntersectionObserver(
+            (entries) => {
+                const [entry] = entries
+                if (entry.isIntersecting && !loading) {
+                    handleLoadMore()
+                }
+            },
+            { threshold: 0.1 }
+        )
+
+        loadMoreObserverRef.current.observe(loadMoreTriggerRef.current)
+
+        return () => {
+            loadMoreObserverRef.current?.disconnect()
+        }
+    }, [hasMore, handleLoadMore, paginated])
+
+    // Handle selection - optimized with utility functions and memoized
+    const handleSelect = React.useCallback((selectedValue: string) => {
         // Handle "none" option selection
         if (selectedValue === '__none__') {
-            onChange(null as unknown as T);
+            onChange(null as unknown as T)
             if (!multiple) {
-                setOpen(false);
+                setOpen(false)
             }
-            return;
+            return
         }
 
-        if (multiple) {
-            const currentValues = Array.isArray(value) ? value : [] as string[];
-            let newValues: string[];
-            
-            if (returnObject) {
-                // For returnObject with multiple, check against both object values and string values
-                const isCurrentlySelected = currentValues.some(v => {
-                    if (typeof v === 'object' && v !== null) {
-                        return v[valueKey]?.toString() === selectedValue;
-                    }
-                    return v?.toString() === selectedValue;
-                });
-                
-                if (isCurrentlySelected) {
-                    newValues = ((currentValues as any[]).filter(v => {
-                        if (typeof v === 'object' && v !== null) {
-                            return v[valueKey]?.toString() !== selectedValue;
-                        }
-                        return v?.toString() !== selectedValue;
-                    }).map((v: any) => typeof v === 'object' ? v[valueKey]?.toString() : v?.toString()).filter(Boolean)) as string[];
-                } else {
-                    const mappedValues = (currentValues as any[]).map((v: any) => typeof v === 'object' ? v[valueKey]?.toString() : v?.toString()).filter(Boolean);
-                    newValues = [...mappedValues, selectedValue];
-                }
-            } else {
-                if (currentValues.includes(selectedValue)) {
-                    newValues = currentValues.filter(v => v !== selectedValue);
-                } else {
-                    newValues = [...currentValues, selectedValue];
-                }
-            }
-            
-            if (returnObject) {
-                const selectedObjects = options.filter(option => 
-                    newValues.includes(option[valueKey].toString())
-                );
-                onChange(selectedObjects as T);
-            } else {
-                onChange(newValues as T);
-            }
-        } else {
-            // Check if currently selected (handles both object and single value)
-            const isCurrentlySelected = returnObject 
-                ? (typeof value === 'object' && value !== null 
-                    ? (value as Record<string, any>)[valueKey]?.toString() === selectedValue
-                    : value?.toString() === selectedValue)
-                : value === selectedValue;
-
-            if (returnObject) {
-                const selectedObject = isCurrentlySelected ? null : 
-                    options.find(option => option[valueKey].toString() === selectedValue);
-                onChange((selectedObject || '') as T);
-            } else {
-                onChange(isCurrentlySelected ? '' as T : selectedValue as T);
-            }
-            setOpen(false);
-        }
-    }
-
-    // Find selected option(s) for display
-    const selectedOptions = multiple
-        ? options.filter(option => {
-            if (returnObject && Array.isArray(value)) {
-                return value.some(v => {
-                    if (typeof v === 'object' && v !== null) {
-                        return v[valueKey]?.toString() === option[valueKey]?.toString();
-                    }
-                    return v?.toString() === option[valueKey]?.toString();
-                });
-            }
-            return Array.isArray(value) && value.includes(option[valueKey].toString());
-        })
-        : options.find(option => {
-            if (returnObject) {
-                if (typeof value === 'object' && value !== null) {
-                    return (value as Record<string, any>)[valueKey]?.toString() === option[valueKey]?.toString();
-                }
-                // Handle single value when returnObject is true
-                return option[valueKey].toString() === value?.toString();
-            }
-            return option[valueKey].toString() === value;
-        });
-
-    // Handle scroll in command list
-    const handleScroll = React.useCallback((event: React.UIEvent<HTMLDivElement>) => {
-        const target = event.currentTarget
-        const { scrollTop, scrollHeight, clientHeight } = target
+        // Use utility function for simplified selection logic
+        const newValue = toggleValue(value, selectedValue, multiple, returnObject, valueKey, options)
+        onChange(newValue as T)
         
-        // Load more when scrolled to bottom (with 10px threshold)
-        if (scrollHeight - scrollTop <= clientHeight + 10 && hasMore && !loading) {
-            handleLoadMore()
+        if (!multiple) {
+            setOpen(false)
         }
-    }, [hasMore, loading, handleLoadMore])
+    }, [value, multiple, returnObject, valueKey, options, onChange])
+
+    // Memoized function to check if option is selected
+    const isOptionSelected = React.useCallback((optionValue: string) => {
+        const selectedValues = getSelectedValues(value, multiple, returnObject, valueKey)
+        return selectedValues.includes(optionValue)
+    }, [value, multiple, returnObject, valueKey])
+
+
 
     return (
         <div className="flex items-center gap-2">
@@ -347,18 +463,9 @@ export default function DataSelect<T extends string | string[] | Record<string, 
                         role="combobox"
                         aria-expanded={open}
                         className={cn("w-full flex-1 justify-between", className)}
-                        disabled={disabled}
+                        disabled={disabled || loading}
                     >
-                        {multiple
-                            ? (Array.isArray(value) && value.length > 0
-                                ? `${value.length} selected`
-                                : placeholder)
-                            : (value === null && emptyOption
-                                ? emptyOptionText
-                                : (selectedOptions
-                                    ? (typeof labelKey === 'function' ? labelKey(selectedOptions as SelectOption) : (selectedOptions as SelectOption)[labelKey])
-                                    : placeholder))
-                        }
+                        {displayValue}
                         <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                     </Button>
                 </PopoverTrigger>
@@ -371,7 +478,7 @@ export default function DataSelect<T extends string | string[] | Record<string, 
                                 onValueChange={handleSearchChange}
                             />
                         )}
-                        <CommandList onScroll={handleScroll} className="max-h-[200px] w-full">
+                        <CommandList className="max-h-[200px] w-full">
                             <CommandEmpty>
                                 {loading ? (
                                     <div className="flex items-center justify-center py-4">
@@ -401,21 +508,9 @@ export default function DataSelect<T extends string | string[] | Record<string, 
                                     </CommandItem>
                                 )}
                                 {options.map((option) => {
-                                    const optionValue = option[valueKey].toString();
-                                    const isSelected = multiple
-                                        ? Array.isArray(value) && (returnObject 
-                                            ? value.some(v => {
-                                                if (typeof v === 'object' && v !== null) {
-                                                    return v[valueKey]?.toString() === optionValue;
-                                                }
-                                                return v?.toString() === optionValue;
-                                            })
-                                            : value.includes(optionValue))
-                                        : returnObject 
-                                            ? (typeof value === 'object' && value !== null 
-                                                ? (value as Record<string, any>)[valueKey]?.toString() === optionValue
-                                                : value?.toString() === optionValue)
-                                            : value === optionValue;
+                                    const optionValue = option[valueKey].toString()
+                                    const isSelected = isOptionSelected(optionValue)
+                                    
                                     return (
                                         <CommandItem
                                             key={optionValue}
@@ -432,13 +527,21 @@ export default function DataSelect<T extends string | string[] | Record<string, 
                                             />
                                             {typeof labelKey === 'function' ? labelKey(option) : option[labelKey]}
                                         </CommandItem>
-                                    );
+                                    )
                                 })}
                                 {loading && options.length > 0 && (
                                     <div className="flex items-center justify-center py-2 w-full">
                                         <Loader2 className="h-4 w-4 animate-spin mr-2" />
                                         <span className="text-sm text-muted-foreground">Loading more...</span>
                                     </div>
+                                )}
+                                {/* Intersection Observer trigger for infinite scrolling */}
+                                {hasMore && !loading && paginated && options.length > 0 && (
+                                    <div 
+                                        ref={loadMoreTriggerRef}
+                                        className="h-1 w-full"
+                                        aria-hidden="true"
+                                    />
                                 )}
                                 {!hasMore && options.length > 0 && (
                                     <div className="text-center py-2 text-sm text-muted-foreground border-t w-full">
@@ -458,7 +561,7 @@ export default function DataSelect<T extends string | string[] | Record<string, 
                     onClick={onAdd}
                     className="shrink-0"
                     size="sm"
-                    disabled={disabled}
+                    disabled={disabled || loading}
                 >
                     <Plus className="h-4 w-4 mr-1" />
                     {addButtonText}

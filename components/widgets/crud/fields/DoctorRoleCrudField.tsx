@@ -1,5 +1,6 @@
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Control } from 'react-hook-form'
+import { ServerErrorDisplay } from './ServerErrorDisplay'
 import DoctorRoleSelect from '@/components/form/doctorRoleSelect'
 
 interface DoctorRoleCrudFieldProps {
@@ -8,6 +9,7 @@ interface DoctorRoleCrudFieldProps {
   label: string
   placeholder?: string
   required?: boolean
+  serverError?: string
 }
 
 export default function DoctorRoleCrudField({
@@ -15,7 +17,8 @@ export default function DoctorRoleCrudField({
   name,
   label,
   placeholder,
-  required
+  required,
+  serverError
 }: DoctorRoleCrudFieldProps) {
   return (
     <FormField
@@ -34,7 +37,7 @@ export default function DoctorRoleCrudField({
               placeholder={placeholder}
             />
           </FormControl>
-          <FormMessage />
+          <FormMessage>{serverError}</FormMessage>
         </FormItem>
       )}
     />

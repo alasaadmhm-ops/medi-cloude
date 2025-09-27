@@ -8,6 +8,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useVisitData } from '@/hooks/use-visit-data'
 import { useVisitStatus } from '@/hooks/use-visit-status'
 import { useVisitProcedures } from '@/hooks/use-visit-procedures'
+import { usePageHeader } from '@/hooks/use-page-header'
+import { Calendar } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { VisitHeader } from '@/components/visits/VisitHeader'
 import { VisitNotes } from '@/components/visits/VisitNotes'
 import { PatientTab } from '@/components/visits/PatientTab'
@@ -20,6 +23,10 @@ import PatientDocumentUploadModal from '@/components/widgets/crud/PatientDocumen
 export default function VisitDetailsPage() {
   const params = useParams()
   const visitId = params.visitId as string
+  const t = useTranslations('pages')
+  
+  // Set page header
+  usePageHeader(Calendar, t('visits'))
   
   const { visit, loading, error, setVisit } = useVisitData(visitId)
   const [documentUploadOpen, setDocumentUploadOpen] = useState(false)

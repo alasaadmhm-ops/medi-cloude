@@ -1,6 +1,7 @@
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { Control } from 'react-hook-form'
+import { ServerErrorDisplay } from './ServerErrorDisplay'
 
 interface NumberCrudFieldProps {
   control: Control<any>
@@ -10,9 +11,10 @@ interface NumberCrudFieldProps {
   min?: number
   max?: number
   required?: boolean
+  serverError?: string
 }
 
-export function NumberCrudField({ control, name, label, placeholder, min, max, required }: NumberCrudFieldProps) {
+export function NumberCrudField({ control, name, label, placeholder, min, max, required, serverError }: NumberCrudFieldProps) {
   return (
     <FormField
       control={control}
@@ -34,6 +36,7 @@ export function NumberCrudField({ control, name, label, placeholder, min, max, r
             />
           </FormControl>
           <FormMessage />
+          <ServerErrorDisplay serverError={serverError} />
         </FormItem>
       )}
     />

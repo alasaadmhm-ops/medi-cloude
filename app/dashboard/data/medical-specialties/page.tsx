@@ -2,6 +2,9 @@
 
 import React from 'react'
 import CRUD from '@/components/widgets/crud'
+import { usePageHeader } from '@/hooks/use-page-header'
+import { GraduationCap } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import * as yup from 'yup'
 import { UserPermission } from '@/types'
 
@@ -29,6 +32,11 @@ const medicalSpecialtyFieldConfigs = [
 ]
 
 export default function MedicalSpecialtiesPage() {
+  const t = useTranslations('pages')
+  
+  // Set page header
+  usePageHeader(GraduationCap, t('data_medical_specialties'))
+
   return (
     <CRUD
       resourceEndpoint="backoffice/medical-specialties"

@@ -187,14 +187,13 @@ export function CrudViewField({ fieldConfig, data }: CrudViewFieldProps) {
           value={value}
           renderItem={(item) => (
             <div className="grid grid-cols-2 gap-4">
-              <RelatedEntityCrudViewField
+              <TextCrudViewField
                 label="Surgery"
-                value={item.surgery_id}
-                endpoint="backoffice/surgeries"
+                value={item.name}
               />
               <DateCrudViewField
                 label="From Date"
-                value={item.from_date}
+                value={item.pivot.from_date}
               />
             </div>
           )}
@@ -209,10 +208,9 @@ export function CrudViewField({ fieldConfig, data }: CrudViewFieldProps) {
           value={value}
           renderItem={(item) => (
             <div className="grid grid-cols-2 gap-4">
-              <RelatedEntityCrudViewField
+              <TextCrudViewField
                 label="Medicine"
-                value={item.id}
-                endpoint="backoffice/medicines"
+                value={item.name}
               />
               <DateCrudViewField
                 label="From Date"
@@ -231,14 +229,13 @@ export function CrudViewField({ fieldConfig, data }: CrudViewFieldProps) {
           value={value}
           renderItem={(item) => (
             <div className="grid grid-cols-2 gap-4">
-              <RelatedEntityCrudViewField
+              <TextCrudViewField
                 label="Sensitivity"
-                value={item.sensitivity_id}
-                endpoint="backoffice/sensitivities"
+                value={item.name}
               />
               <DateCrudViewField
                 label="From Date"
-                value={item.from_date}
+                value={item.pivot.from_date}
               />
             </div>
           )}
