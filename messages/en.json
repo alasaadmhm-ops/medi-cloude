@@ -58,7 +58,8 @@
         "save": "Save",
         "saving": "Saving...",
         "loading": "Loading...",
-        "no_results": "No results found"
+        "no_results": "No results found",
+        "clear" : "Clear"
     },
     "pagination": {
         "showing": "Showing",
@@ -115,7 +116,8 @@
         "data_referrals": "Referrals",
         "data_sensitivities": "Sensitivities",
         "data_sensitivity_types": "Sensitivity Types",
-        "data_surgeries": "Surgeries"
+        "data_surgeries": "Surgeries",
+        "offers": "Offers"
     },
     "hr": {
         "leaves": {

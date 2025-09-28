@@ -27,7 +27,10 @@ import {
   LabOrderTypeCrudField,
   LabItemSelectCrudField,
   TreatmentPlanStatusCrudField,
-  DoctorRoleCrudField
+  DoctorRoleCrudField,
+  ItemsCategorySelectCrudField,
+  ItemsSelectCrudField,
+  ProcedureSelectCrudField
 } from './fields'
 import InsuranceRecordsField from '@/components/form/insuranceRecordsField'
 import MedicalRecordsField from '@/components/form/medicalRecordsField'
@@ -69,6 +72,9 @@ type FieldType =
   | 'treatment-plan-doctors'
   | 'treatment-plan-procedures'
   | 'sensitivity-type-select'
+  | 'items-category-select'
+  | 'items-select'
+  | 'procedure-select'
   | 'custom'
 
 // Configuration types (used for fieldConfigs array)
@@ -253,6 +259,21 @@ interface SensitivityTypeSelectFieldConfig extends BaseFieldConfig {
   placeholder?: string
 }
 
+interface ItemsCategorySelectFieldConfig extends BaseFieldConfig {
+  type: 'items-category-select'
+  placeholder?: string
+}
+
+interface ItemsSelectFieldConfig extends BaseFieldConfig {
+  type: 'items-select'
+  placeholder?: string
+}
+
+interface ProcedureSelectFieldConfig extends BaseFieldConfig {
+  type: 'procedure-select'
+  placeholder?: string
+}
+
 
 
 interface CustomFieldComponentProps extends BaseFieldComponentProps {
@@ -291,6 +312,9 @@ type CrudFieldProps =
   | TreatmentPlanStatusSelectFieldConfig
   | DoctorRoleSelectFieldConfig
   | SensitivityTypeSelectFieldConfig
+  | ItemsCategorySelectFieldConfig
+  | ItemsSelectFieldConfig
+  | ProcedureSelectFieldConfig
   | CustomFieldConfig
   | TreatmentPlanDoctorsFieldConfig
   | TreatmentPlanProceduresFieldConfig
@@ -449,6 +473,21 @@ interface SensitivityTypeSelectFieldComponentProps extends BaseFieldComponentPro
   placeholder?: string
 }
 
+interface ItemsCategorySelectFieldComponentProps extends BaseFieldComponentProps {
+  type: 'items-category-select'
+  placeholder?: string
+}
+
+interface ItemsSelectFieldComponentProps extends BaseFieldComponentProps {
+  type: 'items-select'
+  placeholder?: string
+}
+
+interface ProcedureSelectFieldComponentProps extends BaseFieldComponentProps {
+  type: 'procedure-select'
+  placeholder?: string
+}
+
 type CrudFieldComponentProps =
   | TextFieldComponentProps
   | NumberFieldComponentProps
@@ -481,6 +520,9 @@ type CrudFieldComponentProps =
   | TreatmentPlanDoctorsFieldComponentProps
   | TreatmentPlanProceduresFieldComponentProps
   | SensitivityTypeSelectFieldComponentProps
+  | ItemsCategorySelectFieldComponentProps
+  | ItemsSelectFieldComponentProps
+  | ProcedureSelectFieldComponentProps
   | CustomFieldComponentProps
 
 export function CrudFormField(props: CrudFieldComponentProps) {
@@ -832,6 +874,42 @@ export function CrudFormField(props: CrudFieldComponentProps) {
     case 'sensitivity-type-select':
       return (
         <SensitivityTypeSelectCrudField
+          control={control}
+          name={name}
+          label={label}
+          placeholder={props.placeholder}
+          required={required}
+          serverError={serverError}
+        />
+      )
+
+    case 'items-category-select':
+      return (
+        <ItemsCategorySelectCrudField
+          control={control}
+          name={name}
+          label={label}
+          placeholder={props.placeholder}
+          required={required}
+          serverError={serverError}
+        />
+      )
+
+    case 'items-select':
+      return (
+        <ItemsSelectCrudField
+          control={control}
+          name={name}
+          label={label}
+          placeholder={props.placeholder}
+          required={required}
+          serverError={serverError}
+        />
+      )
+
+    case 'procedure-select':
+      return (
+        <ProcedureSelectCrudField
           control={control}
           name={name}
           label={label}

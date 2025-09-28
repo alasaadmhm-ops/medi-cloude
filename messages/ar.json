@@ -46,7 +46,8 @@
         "edit": "تعديل",
         "view": "عرض",
         "add": "إضافة",
-        "search": "بحث"
+        "search": "بحث",
+        "clear" : "مسح"
     },
     "roles": {
         "user": "مستخدم",
@@ -96,7 +97,8 @@
         "data_referrals": "الإحالات",
         "data_sensitivities": "الحساسيات",
         "data_sensitivity_types": "أنواع الحساسيات",
-        "data_surgeries": "العمليات الجراحية"
+        "data_surgeries": "العمليات الجراحية",
+        "offers": "العروض"
     },
     "hr": {
         "leaves": {
