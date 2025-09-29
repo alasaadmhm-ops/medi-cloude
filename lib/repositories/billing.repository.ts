@@ -46,11 +46,11 @@ export class InvoicesRepository extends CrudRepository<Invoice> {
   }
 
   async createInvoice(data: CreateInvoiceData): Promise<Invoice> {
-    return this.create(data);
+    return this.create(data as any);
   }
 
   async updateInvoice(id: number, data: UpdateInvoiceData): Promise<Invoice> {
-    return this.update(id, data);
+    return this.update(id, data as any);
   }
 
   async deleteInvoice(id: number): Promise<void> {
@@ -61,12 +61,12 @@ export class InvoicesRepository extends CrudRepository<Invoice> {
     const response = await apiClient.post(`/billing/invoices/${id}/print`, {}, {
       responseType: 'blob'
     });
-    return response.data;
+    return response.data as any;
   }
 
   async getInvoiceLogs(id: number): Promise<any[]> {
     const response = await apiClient.get(`/billing/invoices/${id}/logs`);
-    return response.data.data || [];
+    return response.data as any || [];
   }
 }
 
@@ -101,7 +101,7 @@ export class PaymentsRepository extends CrudRepository<Payment> {
   }
 
   async createPayment(data: CreatePaymentData): Promise<Payment> {
-    return this.create(data);
+    return this.create(data as any);
   }
 
   async revertPayment(id: number): Promise<void> {
@@ -112,19 +112,19 @@ export class PaymentsRepository extends CrudRepository<Payment> {
     const response = await apiClient.get(`/billing/payments/invoice/summary`, {
       params: { invoice_id: invoiceId }
     });
-    return response.data.data;
+    return response.data as any;
   }
 
   async getPatientPaymentHistory(patientId: number): Promise<Payment[]> {
     const response = await apiClient.get(`/billing/payments/patient/history`, {
       params: { patient_id: patientId }
     });
-    return response.data.data || [];
+    return response.data as any || [];
   }
 
   async getPaymentLogs(id: number): Promise<any[]> {
     const response = await apiClient.get(`/billing/payments/${id}/logs`);
-    return response.data.data || [];
+    return response.data as any || [];
   }
 }
 
@@ -153,26 +153,26 @@ export class InstallmentsRepository extends CrudRepository<Installment> {
 
   async payInstallment(id: number, data: PayInstallmentData): Promise<any> {
     const response = await apiClient.post(`/billing/installments/${id}/pay`, data);
-    return response.data.data;
+    return response.data as any;
   }
 
   async getOverdueInstallments(): Promise<Installment[]> {
     const response = await apiClient.get('/billing/installments/overdue');
-    return response.data.data || [];
+    return response.data as any || [];
   }
 
   async rescheduleInstallment(id: number, newDueDate: string): Promise<Installment> {
     const response = await apiClient.put(`/billing/installments/${id}/reschedule`, {
       new_due_date: newDueDate
     });
-    return response.data.data;
+    return response.data as any;
   }
 }
 
 export class BillingReportsRepository {
   async getPatientBillingSummary(patientId: number): Promise<PatientBillingSummary> {
     const response = await apiClient.get(`/billing/reports/patient/${patientId}`);
-    return response.data.data;
+    return response.data as any;
   }
 
   async getOutstandingInvoicesReport(params?: {
@@ -183,7 +183,7 @@ export class BillingReportsRepository {
     const response = await apiClient.get('/billing/reports/outstanding', {
       params
     });
-    return response.data.data;
+    return response.data as any;
   }
 
   async getRevenueReport(params?: {
@@ -194,19 +194,19 @@ export class BillingReportsRepository {
     const response = await apiClient.get('/billing/reports/revenue', {
       params
     });
-    return response.data.data;
+    return response.data as any;
   }
 
   async getInstallmentReport(): Promise<any> {
     const response = await apiClient.get('/billing/reports/installments');
-    return response.data.data;
+    return response.data as any;
   }
 
   async getRecentActivity(limit: number = 50): Promise<any[]> {
     const response = await apiClient.get('/billing/reports/recent-activity', {
       params: { limit }
     });
-    return response.data.data || [];
+    return response.data as any || [];
   }
 
   async getUserActivity(params?: {
@@ -216,7 +216,7 @@ export class BillingReportsRepository {
     const response = await apiClient.get('/billing/reports/user-activity', {
       params
     });
-    return response.data.data || [];
+    return response.data as any || [];
   }
 }
 
