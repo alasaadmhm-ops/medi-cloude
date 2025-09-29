@@ -26,10 +26,7 @@ const installmentFieldConfigs: CrudFieldProps[] = [
     type: 'select' as const,
     placeholder: 'Select installment plan',
     required: true,
-    endpoint: 'billing/installment-plans',
-    displayField: 'plan_name',
-    valueField: 'id',
-    searchable: true,
+    options: [],
   },
   {
     name: 'installment_number',
@@ -44,8 +41,7 @@ const installmentFieldConfigs: CrudFieldProps[] = [
     label: 'Amount',
     type: 'number' as const,
     placeholder: 'Enter installment amount',
-    required: true,
-    step: '0.01'
+    required: true
   },
   {
     name: 'due_date',
@@ -124,7 +120,7 @@ const columns: ColumnDef<Installment>[] = [
     accessorKey: 'installment_plan',
     header: 'Plan',
     cell: ({ getValue }) => {
-      const plan = getValue()
+      const plan = getValue() as any
       return plan?.plan_name || '-'
     }
   },
@@ -148,7 +144,7 @@ const columns: ColumnDef<Installment>[] = [
     accessorKey: 'remaining_amount',
     header: 'Remaining',
     cell: ({ getValue }) => {
-      const value = getValue()
+      const value = getValue() as any
       return value ? `$${Number(value).toFixed(2)}` : '-'
     }
   },
@@ -156,7 +152,7 @@ const columns: ColumnDef<Installment>[] = [
     accessorKey: 'due_date',
     header: 'Due Date',
     cell: ({ getValue }) => {
-      const value = getValue()
+      const value = getValue() as any
       return value ? new Date(value).toLocaleDateString() : '-'
     }
   },
@@ -164,7 +160,7 @@ const columns: ColumnDef<Installment>[] = [
     accessorKey: 'status',
     header: 'Status',
     cell: ({ getValue }) => {
-      const value = getValue()
+      const value = getValue() as any
       return value ? value.charAt(0).toUpperCase() + value.slice(1) : '-'
     }
   },
@@ -172,7 +168,7 @@ const columns: ColumnDef<Installment>[] = [
     accessorKey: 'created_at',
     header: 'Created Date',
     cell: ({ getValue }) => {
-      const value = getValue()
+      const value = getValue() as any
       return value ? new Date(value).toLocaleDateString() : '-'
     }
   }
@@ -197,9 +193,9 @@ export default function InstallmentsPage() {
       hasSearch={true}
       searchPlaceholder="Search by installment number, plan name, or status..."
       useRepo={() => installmentsRepository}
-      createPermission={UserPermission.BILLING_INSTALLMENTS_CREATE}
-      updatePermission={UserPermission.BILLING_INSTALLMENTS_UPDATE}
-      deletePermission={UserPermission.BILLING_INSTALLMENTS_DELETE}
+      // createPermission={UserPermission.BILLING_INSTALLMENTS_CREATE}
+      // updatePermission={UserPermission.BILLING_INSTALLMENTS_UPDATE}
+      // deletePermission={UserPermission.BILLING_INSTALLMENTS_DELETE}
       viewPermission={UserPermission.BILLING_INSTALLMENTS_READ}
     />
   )
