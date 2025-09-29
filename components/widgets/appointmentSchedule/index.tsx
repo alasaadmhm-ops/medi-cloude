@@ -8,6 +8,7 @@ import CreateAppointmentDialog from './CreateAppointmentDialog';
 import UpdateAppointmentDialog from './UpdateAppointmentDialog';
 import AppointmentStatusDialog from './AppointmentStatusDialog';
 import { appointmentsRepository, clinicsRepository, doctorsRepository } from '@/lib/repositories';
+import CreateInvoiceDialog from '@/components/billing/CreateInvoiceDialog';
 import { AppointmentApiResponse, CreateAppointmentData } from '@/types/appointments';
 import { LoaderIcon } from 'lucide-react';
 import moment from '@/lib/moment'
@@ -71,6 +72,10 @@ function AppointmentSchedule({
         appointment: AppointmentApiResponse | null;
     }>({ open: false, appointment: null });
     const [statusDialogState, setStatusDialogState] = useState<{
+        open: boolean;
+        appointment: AppointmentApiResponse | null;
+    }>({ open: false, appointment: null });
+    const [invoiceDialogState, setInvoiceDialogState] = useState<{
         open: boolean;
         appointment: AppointmentApiResponse | null;
     }>({ open: false, appointment: null });
@@ -245,6 +250,21 @@ function AppointmentSchedule({
         }
     }, [statusDialogState.appointment]);
 
+    const handleInvoice = useCallback(() => {
+        const appointment = statusDialogState.appointment;
+        if (appointment) {
+            setInvoiceDialogState({
+                open: true,
+                appointment
+            });
+        }
+    }, [statusDialogState.appointment]);
+
+    const handleInvoiceSuccess = useCallback((invoice: any) => {
+        console.log('Invoice created:', invoice);
+        setInvoiceDialogState({ open: false, appointment: null });
+    }, []);
+
     const [isUpdating, setIsUpdating] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
 
@@ -343,6 +363,14 @@ function AppointmentSchedule({
                 onClose={handleCloseStatusDialog}
                 onStatusUpdated={handleStatusUpdated}
                 onMoreOptions={handleMoreOptions}
+                onInvoice={handleInvoice}
+            />
+
+            <CreateInvoiceDialog
+                appointment={invoiceDialogState.appointment}
+                open={invoiceDialogState.open}
+                onClose={() => setInvoiceDialogState({ open: false, appointment: null })}
+                onSuccess={handleInvoiceSuccess}
             />
         </div>
     )

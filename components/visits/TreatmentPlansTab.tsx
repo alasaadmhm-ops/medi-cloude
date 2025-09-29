@@ -12,6 +12,7 @@ import { TreatmentPlan } from '@/types'
 import { format } from 'date-fns'
 import LinkSessionDialog from '@/components/treatment-plans/LinkSessionDialog'
 import CreateTreatmentPlanFromVisitModal from '@/components/treatment-plans/CreateTreatmentPlanFromVisitModal'
+import CreateSessionDialog from '@/components/treatment-plans/CreateSessionDialog'
 
 interface TreatmentPlansTabProps {
   patientId: number
@@ -55,6 +56,12 @@ export function TreatmentPlansTab({ patientId, visitId }: TreatmentPlansTabProps
   const [expandedPlans, setExpandedPlans] = useState<Set<number>>(new Set())
   const [linkSessionOpen, setLinkSessionOpen] = useState(false)
   const [createModalOpen, setCreateModalOpen] = useState(false)
+  const [createSessionOpen, setCreateSessionOpen] = useState(false)
+  const [selectedProcedure, setSelectedProcedure] = useState<{
+    id: number
+    requiredSessions: number
+    existingSessionNumbers: number[]
+  } | null>(null)
 
   useEffect(() => {
     const fetchTreatmentPlans = async () => {
@@ -99,6 +106,16 @@ export function TreatmentPlansTab({ patientId, visitId }: TreatmentPlansTabProps
       }
     }
     fetchTreatmentPlans()
+  }
+
+  const handleCreateSession = (procedure: { id: number; required_sessions: number; sessions?: any[] }) => {
+    const existingSessionNumbers = procedure.sessions?.map(s => s.session_number) || []
+    setSelectedProcedure({
+      id: procedure.id,
+      requiredSessions: procedure.required_sessions,
+      existingSessionNumbers
+    })
+    setCreateSessionOpen(true)
   }
 
   if (loading) {
@@ -201,6 +218,18 @@ export function TreatmentPlansTab({ patientId, visitId }: TreatmentPlansTabProps
         onSuccess={handleCreateSuccess}
         patientId={patientId}
       />
+
+      {/* Create Session Dialog */}
+      {selectedProcedure && (
+        <CreateSessionDialog
+          open={createSessionOpen}
+          onOpenChange={setCreateSessionOpen}
+          onSuccess={handleCreateSuccess}
+          treatmentPlanProcedureId={selectedProcedure.id}
+          requiredSessions={3}
+          existingSessionNumbers={selectedProcedure.existingSessionNumbers}
+        />
+      )}
 
       {treatmentPlans.map((plan) => {
         const isExpanded = expandedPlans.has(plan.id)
@@ -361,9 +390,24 @@ export function TreatmentPlansTab({ patientId, visitId }: TreatmentPlansTabProps
                               </div>
 
                               {/* Sessions */}
-                              {procedure.sessions && procedure.sessions.length > 0 && (
-                                <div className="mt-3 pt-3 border-t">
-                                  <h6 className="text-sm font-medium mb-2">Sessions</h6>
+                              <div className="mt-3 pt-3 border-t">
+                                <div className="flex items-center justify-between mb-2">
+                                  <h6 className="text-sm font-medium">
+                                    Sessions ({procedure.sessions?.length || 0}/{procedure.required_sessions})
+                                  </h6>
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => handleCreateSession(procedure)}
+                                    disabled={(procedure.sessions?.length || 0) >= procedure.required_sessions}
+                                    className="h-7 text-xs"
+                                  >
+                                    <Plus className="h-3 w-3 mr-1" />
+                                    Create Session
+                                  </Button>
+                                </div>
+                                
+                                {procedure.sessions && procedure.sessions.length > 0 ? (
                                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
                                     {procedure.sessions.map((session) => (
                                       <div key={session.id} className="flex items-center justify-between p-2 bg-muted/30 rounded">
@@ -374,8 +418,12 @@ export function TreatmentPlansTab({ patientId, visitId }: TreatmentPlansTabProps
                                       </div>
                                     ))}
                                   </div>
-                                </div>
-                              )}
+                                ) : (
+                                  <p className="text-sm text-muted-foreground">
+                                    No sessions created yet. Click "Create Session" to add the first session.
+                                  </p>
+                                )}
+                              </div>
                             </div>
                           ))}
                         </div>

@@ -58,7 +58,7 @@ export default function LinkSessionDialog({
         plan.procedures?.forEach(procedure => {
           procedure.sessions?.forEach(session => {
             // Only include sessions that are not already linked to a visit
-            if (!session.visit_id && (session.status === 'planned' || session.status === 'in_progress')) {
+            if (!session.visit_id && (session.status === 'planned' || session.status === 'scheduled' || session.status === 'in_progress')) {
               sessions.push({
                 ...session,
                 procedure: {
@@ -168,7 +168,11 @@ export default function LinkSessionDialog({
 
                           <div className="flex items-center gap-2">
                             <Badge 
-                              variant={session.status === 'planned' ? 'default' : 'secondary'}
+                              variant={
+                                session.status === 'planned' ? 'default' : 
+                                session.status === 'scheduled' ? 'secondary' :
+                                session.status === 'in_progress' ? 'destructive' : 'outline'
+                              }
                             >
                               {session.status}
                             </Badge>

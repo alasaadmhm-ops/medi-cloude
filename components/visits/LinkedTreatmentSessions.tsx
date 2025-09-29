@@ -94,6 +94,7 @@ export default function LinkedTreatmentSessions({
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'planned': return 'bg-blue-500'
+      case 'scheduled': return 'bg-purple-500'
       case 'in_progress': return 'bg-yellow-500' 
       case 'completed': return 'bg-green-500'
       case 'cancelled': return 'bg-red-500'

@@ -60,6 +60,9 @@ const FlexScheduleGrid = React.memo(function FlexScheduleGrid({
         
         // Calculate exact position withins the slot
         const slotStartTime = timeSlots[timeSlotIndex];
+        if (!slotStartTime) {
+            return timeSlots.length - 1;
+        }
         const [slotHour, slotMinute] = slotStartTime.split(':').map(Number);
         const slotStartMinutes = slotHour * 60 + slotMinute;
         const currentMinutes = currentHour * 60 + currentMinute;

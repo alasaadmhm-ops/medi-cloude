@@ -36,14 +36,16 @@ export function TextCrudField({ control, name, label, placeholder, required, typ
                   e.target.value = e.target.value.replace(/[^0-9]/g, '')
                 }
                 if (onlyLetters) {
-                  e.target.value = e.target.value.replace(/[^a-zA-Z]/g, '')
+                  e.target.value = e.target.value.replace(/[0-9]/g, '')
                 }
                 onChange(e)
               }}
               {...field} 
             />
           </FormControl>
-          <FormMessage />
+          <FormMessage>
+            <p>{}</p>
+          </FormMessage>
           <ServerErrorDisplay serverError={serverError} />
         </FormItem>
       )}

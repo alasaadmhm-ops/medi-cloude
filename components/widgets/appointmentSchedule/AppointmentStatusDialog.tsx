@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { AlertTriangle, DollarSign, X, Settings } from 'lucide-react';
+import { AlertTriangle, DollarSign, X, Settings, Receipt } from 'lucide-react';
 import { AppointmentApiResponse } from '@/types/appointments';
 import { appointmentsRepository } from '@/lib/repositories';
 
@@ -16,6 +16,7 @@ interface AppointmentStatusDialogProps {
   onClose: () => void;
   onStatusUpdated: (updatedAppointment: AppointmentApiResponse) => void;
   onMoreOptions: () => void;
+  onInvoice: () => void;
 }
 
 export default function AppointmentStatusDialog({
@@ -23,7 +24,8 @@ export default function AppointmentStatusDialog({
   open,
   onClose,
   onStatusUpdated,
-  onMoreOptions
+  onMoreOptions,
+  onInvoice
 }: AppointmentStatusDialogProps) {
   const [paidAmount, setPaidAmount] = useState('');
   const [cancellationReason, setCancellationReason] = useState('');
@@ -97,6 +99,11 @@ export default function AppointmentStatusDialog({
     handleClose();
     onMoreOptions();
   }, [handleClose, onMoreOptions]);
+
+  const handleInvoice = useCallback(() => {
+    handleClose();
+    onInvoice();
+  }, [handleClose, onInvoice]);
 
   const patientName = useMemo(() => {
     if (!appointment) return '';
@@ -205,16 +212,28 @@ export default function AppointmentStatusDialog({
         </div>
 
         <DialogFooter className="flex justify-between">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleMoreOptions}
-            disabled={isUpdating}
-            className="flex items-center gap-2"
-          >
-            <Settings className="h-4 w-4" />
-            More Options
-          </Button>
+          <div className="flex gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleInvoice}
+              disabled={isUpdating}
+              className="flex items-center gap-2"
+            >
+              <Receipt className="h-4 w-4" />
+              Invoice
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleMoreOptions}
+              disabled={isUpdating}
+              className="flex items-center gap-2"
+            >
+              <Settings className="h-4 w-4" />
+              More Options
+            </Button>
+          </div>
           <Button
             type="button"
             variant="outline"

@@ -26,7 +26,7 @@ export function ProcedureSelectCrudField({ control, name, label, placeholder, re
           <FormControl>
             <ProcedureSelect
               value={field.value}
-              onChange={field.onChange}
+              onChange={(v: any) => field.onChange(v.id)}
               placeholder={placeholder}
             />
           </FormControl>

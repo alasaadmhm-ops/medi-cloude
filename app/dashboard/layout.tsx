@@ -2,7 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
-import { Home, Users, Calendar, Menu, User as UserIcon, Globe, CircleX, Database, Loader2, UserCheck, Shield, Lock, FlaskConical, FileText, Package, Percent } from 'lucide-react'
+import { Home, Users, Calendar, Menu, User as UserIcon, Globe, CircleX, Database, Loader2, UserCheck, Shield, Lock, FlaskConical, FileText, Package, Receipt, Percent } from 'lucide-react'
 import clsx from 'clsx'
 import ModuleLink from '@/components/layout/moduleLink'
 import PageTitle from '@/components/layout/PageTitle'
@@ -67,7 +67,7 @@ function Sidebar() {
     const { collapsed, setCollapsed } = useContext(SidebarContext)
 
     const t = useTranslations('sidebar');
-    const { canAccessRoleManagement, canAccessPatients, canViewLabOrders, canAccessDoctors, canAccessBackOffice, canAccessUsers, canAccessHRManagement, canAccessTreatmentPlans } = useRolePermissions();
+    const { canAccessRoleManagement, canAccessPatients, canViewLabOrders, canAccessDoctors, canAccessBackOffice, canAccessUsers, canAccessHRManagement, canAccessTreatmentPlans, canAccessBilling } = useRolePermissions();
 
     const navItems: NavItem[] = [
         { label: t('dashboard'), description: t('dashboard_description'), href: '/dashboard', icon: Home },
@@ -82,6 +82,7 @@ function Sidebar() {
         { label: 'Treatment Plans', description: 'Manage patient treatment plans', href: '/dashboard/treatment-plans', icon: FileText, canAccess: canAccessTreatmentPlans() },
         { label: 'Inventory', description: 'Manage inventory items', href: '/dashboard/inventory', icon: Package },
         { label: 'Offers', description: 'Manage special offers and discounts', href: '/dashboard/offers', icon: Percent },
+        { label: 'Billing', description: 'Manage invoices, payments, and billing', href: '/dashboard/billing', icon: Receipt, canAccess: canAccessBilling() },
         // { label: t('calendar'), description: t('calendar_description'), href: '/dashboard/calendar', icon: Calendar },
         // { label: t('materials'), description: t('materials_description'), href: '/dashboard/materials', icon: FileIcon },
         // { label: t('laser'), description: t('laser_description'), href: '/dashboard/Laser', icon: Zap },

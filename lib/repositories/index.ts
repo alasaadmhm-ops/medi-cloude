@@ -10,6 +10,18 @@ export { LabOrdersRepository, labOrdersRepository } from './labOrders.repository
 export { TreatmentPlansRepository, treatmentPlansRepository } from './treatmentPlans.repository'
 export * from './hr'
 export * from './inventory.repository'
+export { 
+  InvoicesRepository, 
+  PaymentsRepository, 
+  InstallmentPlansRepository, 
+  InstallmentsRepository, 
+  BillingReportsRepository,
+  invoicesRepository,
+  paymentsRepository,
+  installmentPlansRepository,
+  installmentsRepository,
+  billingReportsRepository
+} from './billing.repository'
 
 // Export types for easier importing
 export type { TreatmentPlan, TreatmentPlanDoctor, TreatmentPlanProcedure, TreatmentPlanSession } from '@/types'

@@ -77,7 +77,7 @@ export interface TreatmentPlanSession {
   id: number
   treatment_plan_procedure_id: number
   session_number: number
-  status: 'planned' | 'in_progress' | 'completed' | 'cancelled'
+  status: 'planned' | 'scheduled' | 'in_progress' | 'completed' | 'cancelled'
   planned_date?: string
   completed_date?: string
   duration?: number
@@ -159,7 +159,7 @@ export interface AddProcedureToTreatmentPlanData {
 export interface AddSessionData {
   treatment_plan_procedure_id: number
   session_number: number
-  status: 'planned'
+  status: 'planned' | 'scheduled' | 'in_progress' | 'completed' | 'cancelled'
   planned_date?: string
   duration?: number
   notes?: string

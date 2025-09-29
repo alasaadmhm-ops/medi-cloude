@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react'
-import CRUD from '@/components/widgets/crud'
+import CRUD, { CrudFieldProps } from '@/components/widgets/crud'
 import { usePageHeader } from '@/hooks/use-page-header'
 import { Percent } from 'lucide-react'
 import { useTranslations } from 'next-intl'
@@ -29,7 +29,7 @@ const offerSchema = yup.object({
       if (!value || !from_date) return true
       return new Date(value) >= new Date(from_date)
     }),
-  procedure_id: yup.number().nullable(),
+  procedure_id: yup.string().nullable(),
   items_category_id: yup.number().nullable(),
   item_id: yup.number().nullable(),
 }).test('percentage-or-flat', 'Either percentage or flat amount must be provided', function(value) {
@@ -38,7 +38,7 @@ const offerSchema = yup.object({
 })
 
 // Define the field configurations for the form
-const offerFieldConfigs = [
+const offerFieldConfigs: CrudFieldProps[] = [
   {
     name: 'name',
     label: 'Offer Name',

@@ -108,12 +108,14 @@ function CrudFormModal({
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <div className="grid gap-4">
               {fieldConfigs.map((fieldConfig) => (
-                <CrudFormField
-                  key={fieldConfig.name}
-                  {...fieldConfig}
-                  control={form.control}
-                  serverError={errors[fieldConfig.name]}
-                />
+                <div>
+                  <CrudFormField
+                    key={fieldConfig.name}
+                    {...fieldConfig}
+                    control={form.control}
+                    serverError={errors[fieldConfig.name]}
+                  />
+                </div>
               ))}
             </div>
 
