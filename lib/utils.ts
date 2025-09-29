@@ -11,7 +11,7 @@ export function money(amount: number | string) {
     amount = Number(amount)
   }
 
-  const locale = useLocale()
+  const locale = 'en-US'
 
   return new Intl.NumberFormat(locale, {
     style: 'currency',
