@@ -60,16 +60,19 @@
     },
     "appointments": {
         "status": {
+            "scheduled": "قيد الانتظار",
             "confirmed": "مؤكد",
-            "pending": "في الانتظار",
+            "in_progress": "قيد التنفيذ",
+            "completed": "مكتمل",
             "cancelled": "ملغي",
-            "completed": "مكتمل"
+            "no_show": "لم يظهر"
         }
     },
     "pages": {
         "dashboard": "الرئيسية",
         "doctors": "الأطباء",
         "patients": "المرضى",
+        "patient_details": "تفاصيل المريض",
         "users": "المستخدمين",
         "security": "الأمان",
         "my_leaves": "إجازاتي",

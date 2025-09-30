@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Card, CardContent } from '@/components/ui/card'
-import { FileIcon, DownloadIcon, EyeIcon, CalendarIcon } from 'lucide-react'
+import { FileIcon, DownloadIcon, CalendarIcon } from 'lucide-react'
 import { documentsRepository, Document } from '@/lib/repositories/documents.repository'
 import { Patient } from '@/lib/repositories/patients.repository'
 import moment from '@/lib/moment'
@@ -71,21 +71,21 @@ export default function PatientDocumentsDialog({
     }
   }, [open, patient?.id, loadDocuments])
 
-  const handleViewDocument = (document: Document) => {
-    if (document.file_exists && document.url) {
-      window.open(document.url, '_blank')
-    }
-  }
+  const handleDownloadDocument = async (documentToDownload: Document) => {
+    if (!documentToDownload.file_exists) return
 
-  const handleDownloadDocument = (documentToDownload: Document) => {
-    if (documentToDownload.file_exists && documentToDownload.url) {
+    try {
+      const blob = await documentsRepository.downloadDocument(patient.id, documentToDownload.id)
+      const url = window.URL.createObjectURL(blob)
       const link = document.createElement('a')
-      link.href = documentToDownload.url
+      link.href = url
       link.download = documentToDownload.filename
-      link.target = '_blank'
       document.body.appendChild(link)
       link.click()
       document.body.removeChild(link)
+      window.URL.revokeObjectURL(url)
+    } catch (error) {
+      console.error('Failed to download document:', error)
     }
   }
 
@@ -132,8 +132,7 @@ export default function PatientDocumentsDialog({
                         </div>
                       </div>
                       <div className="flex space-x-2">
-                        <Skeleton className="h-8 w-16" />
-                        <Skeleton className="h-8 w-16" />
+                        <Skeleton className="h-8 w-20" />
                       </div>
                     </div>
                   </CardContent>
@@ -199,26 +198,15 @@ export default function PatientDocumentsDialog({
 
                           <div className="flex items-center space-x-2 flex-shrink-0">
                             {document.file_exists ? (
-                              <>
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => handleViewDocument(document)}
-                                  className="text-xs"
-                                >
-                                  <EyeIcon className="h-3 w-3 mr-1" />
-                                  View
-                                </Button>
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => handleDownloadDocument(document)}
-                                  className="text-xs"
-                                >
-                                  <DownloadIcon className="h-3 w-3 mr-1" />
-                                  Download
-                                </Button>
-                              </>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => handleDownloadDocument(document)}
+                                className="text-xs"
+                              >
+                                <DownloadIcon className="h-3 w-3 mr-1" />
+                                Download
+                              </Button>
                             ) : (
                               <Badge variant="destructive" className="text-xs">
                                 File Missing

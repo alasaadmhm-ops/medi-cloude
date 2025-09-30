@@ -44,6 +44,7 @@
         "dashboard": "Översikt",
         "doctors": "Läkare",
         "patients": "Patienter",
+        "patient_details": "Patientdetaljer",
         "users": "Användare",
         "security": "Säkerhet",
         "my_leaves": "Mina Ledigheter",

@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+import { useRouter } from 'next/navigation'
 import CRUD from '@/components/widgets/crud'
 import DoctorPatientsList from '@/components/widgets/doctorPatients'
 import { useAuthStore } from '@/providers/AuthProvider'
@@ -16,17 +17,17 @@ const patientSchema = yup.object({
   file_number: yup.string().required('File number is required'),
   first_name: yup.string().required('First name is required'),
   last_name: yup.string().required('Last name is required'),
-  birthdate: yup.string().required('Birth date is required'),
-  nationality: yup.string().required('Nationality is required'),
-  gender: yup.boolean().required('Gender is required'),
-  citizen_number: yup.string().required('Citizen number is required'),
+  birthdate: yup.string(),
+  nationality: yup.string(),
+  gender: yup.boolean(),
+  citizen_number: yup.string(),
   phone_number: yup.string().required('Phone number is required'),
-  address: yup.string().required('Address is required'),
-  email: yup.string().email('Invalid email').required('Email is required'),
-  social_status: yup.string().required('Social status is required'),
-  profession: yup.string().required('Profession is required'),
-  emergency_full_name: yup.string().required('Emergency contact name is required'),
-  emergency_phone_number: yup.string().required('Emergency contact phone is required'),
+  address: yup.string(),
+  email: yup.string().email('Invalid email'),
+  social_status: yup.string(),
+  profession: yup.string(),
+  emergency_full_name: yup.string(),
+  emergency_phone_number: yup.string(),
   referral_id: yup.number().nullable(),
   notes: yup.string(),
   stress_flag: yup.boolean().default(false),
@@ -267,12 +268,17 @@ const patientColumns: ColumnDef<any, any>[] = [
 ]
 
 export default function Patients() {
+  const router = useRouter()
   const hasRole = useAuthStore(state => state.hasRole)
   const isDoctor = hasRole(UserRole.DOCTOR)
   const t = useTranslations('pages')
   
   // Set page header
   usePageHeader(Users, t('patients'))
+
+  const handleViewPatient = (patient: any) => {
+    router.push(`/dashboard/patients/${patient.id}`)
+  }
   
   if (isDoctor) {
     return <DoctorPatientsList />
@@ -291,6 +297,7 @@ export default function Patients() {
       searchPlaceholder="Search patients by name, email, or phone..."
       hasDocumentUpload={true}
       hasViewDocuments={true}
+      onView={handleViewPatient}
     />
   )
 }

@@ -89,6 +89,7 @@
         "dashboard": "Dashboard",
         "doctors": "Doctors",
         "patients": "Patients",
+        "patient_details": "Patient Details",
         "users": "Users",
         "security": "Security",
         "my_leaves": "My Leaves",

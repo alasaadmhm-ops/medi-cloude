@@ -6,6 +6,11 @@ import { Visit } from '@/types/visits'
 import { Patient } from '@/lib/repositories/patients.repository'
 import { patientsRepository } from '@/lib/repositories/patients.repository'
 import moment from '@/lib/moment'
+import MedicalRecordCard from '../patients/MedicalRecordCard'
+import SurgeryCard from '../patients/SurgeryCard'
+import MedicineCard from '../patients/MedicineCard'
+import SensitivityCard from '../patients/SensitivityCard'
+import DiseaseCard from '../patients/DiseaseCard'
 
 interface PatientTabProps {
   visit: Visit
@@ -143,161 +148,53 @@ export const PatientTab = memo(({ visit }: PatientTabProps) => {
       </Card>
 
       {/* Diseases */}
-      {(patient.diseases && patient.diseases.length > 0) && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center">
-              <Heart className="h-5 w-5 mr-2" />
-              Diseases
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {patient.diseases.map((disease, index) => (
-                <div key={index} className="border rounded-lg p-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <p className="text-sm font-medium text-gray-600">Name</p>
-                      <p>{disease.name}</p>
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-gray-600">Disease Code</p>
-                      <p>{disease.icd_code}</p>
-                    </div>
-                    <div className='col-span-2'>
-                      <p className="text-sm font-medium text-gray-600">Description</p>
-                      <p>{disease.description}</p>
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-gray-600">Diagnosis Date</p>
-                      <p>{moment(disease.pivot.from_date).format('MMMM D, YYYY')}</p>
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-gray-600">Endemic</p>
-                      <Badge className={disease.endemic_flag ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'}>
-                        {disease.endemic_flag ? 'Yes' : 'No'}
-                      </Badge>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      )}
+      <MedicalRecordCard
+        title="Diseases"
+        description="Medical conditions and diseases"
+        icon={<Heart className="h-5 w-5 mr-2" />}
+        items={patient.diseases}
+        emptyMessage="No medical conditions recorded for this patient."
+        emptyIcon={<Heart className="h-12 w-12 mx-auto text-muted-foreground mb-4" />}
+      >
+        {(disease, index) => <DiseaseCard disease={disease} index={index} />}
+      </MedicalRecordCard>
 
 
       {/* Current Medications */}
-      {(patient.medicines && patient.medicines.length > 0) && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center">
-              <Pill className="h-5 w-5 mr-2" />
-              Current Medications
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {patient.medicines.map((medicine, index) => (
-                <div key={index} className="border rounded-lg p-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <p className="text-sm font-medium text-gray-600">Medicine ID</p>
-                      <p>{medicine.name}</p>
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-gray-600">Brand</p>
-                      <p>{medicine.brand}</p>
-                    </div>
-                    <div className='col-span-2'>
-                      <p className="text-sm font-medium text-gray-600">Description</p>
-                      <p>{medicine.description}</p>
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-gray-600">Dosage</p>
-                      <p>{medicine.strength}</p>
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-gray-600">Start Date</p>
-                      <p>{moment(medicine.pivot.from_date).format('MMMM D, YYYY')}</p>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      )}
+      <MedicalRecordCard
+        title="Current Medications"
+        description="Current and past medications"
+        icon={<Pill className="h-5 w-5 mr-2" />}
+        items={patient.medicines}
+        emptyMessage="No medications recorded for this patient."
+        emptyIcon={<Pill className="h-12 w-12 mx-auto text-muted-foreground mb-4" />}
+      >
+        {(medicine, index) => <MedicineCard medicine={medicine} index={index} />}
+      </MedicalRecordCard>
 
       {/* Allergies & Sensitivities */}
-      {(patient.sensitivities && patient.sensitivities.length > 0) && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center">
-              <AlertTriangle className="h-5 w-5 mr-2" />
-              Allergies & Sensitivities
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {patient.sensitivities.map((sensitivity, index) => (
-                <div key={index} className="border rounded-lg p-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <p className="text-sm font-medium text-gray-600">Sensitivity ID</p>
-                      <p>{sensitivity.pivot.sensitivity_id}</p>
-                    </div>
-
-                    <div>
-                      <p className="text-sm font-medium text-gray-600">Sensitivity Name</p>
-                      <p>{sensitivity.name}</p>
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-gray-600">Sensitivity Description</p>
-                      <p>{sensitivity.description}</p>
-                    </div>
-
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      )}
+      <MedicalRecordCard
+        title="Allergies & Sensitivities"
+        description="Allergies and sensitivities"
+        icon={<AlertTriangle className="h-5 w-5 mr-2" />}
+        items={patient.sensitivities}
+        emptyMessage="No allergies or sensitivities recorded for this patient."
+        emptyIcon={<AlertTriangle className="h-12 w-12 mx-auto text-muted-foreground mb-4" />}
+      >
+        {(sensitivity, index) => <SensitivityCard sensitivity={sensitivity} index={index} />}
+      </MedicalRecordCard>
 
       {/* Surgical History */}
-      {(patient.surgeries && patient.surgeries.length > 0) && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center">
-              <Stethoscope className="h-5 w-5 mr-2" />
-              Surgical History
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {patient.surgeries.map((surgery, index) => (
-                <div key={index} className="border rounded-lg p-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <p className="text-sm font-medium text-gray-600">Surgery Name</p>
-                      <p>{surgery.name}</p>
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-gray-600">Surgery Description</p>
-                      <p>{surgery.description}</p>
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-gray-600">Surgery Date</p>
-                      <p>{moment(surgery.pivot.from_date).format('MMMM D, YYYY')}</p>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      )}
+      <MedicalRecordCard
+        title="Surgical History"
+        description="Surgical procedures and history"
+        icon={<Stethoscope className="h-5 w-5 mr-2" />}
+        items={patient.surgeries}
+        emptyMessage="No surgical procedures recorded for this patient."
+        emptyIcon={<Stethoscope className="h-12 w-12 mx-auto text-muted-foreground mb-4" />}
+      >
+        {(surgery, index) => <SurgeryCard surgery={surgery} index={index} />}
+      </MedicalRecordCard>
 
       {/* Insurance Information */}
       {(patient.insurance_records && patient.insurance_records.length > 0) && (

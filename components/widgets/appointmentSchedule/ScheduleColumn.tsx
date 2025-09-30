@@ -5,6 +5,7 @@ import { Appointment } from './types';
 import { timeSlots } from './constants';
 import { useSelection } from './SelectionContext';
 import { LoaderIcon } from 'lucide-react';
+import { getAppointmentBlockColor } from '@/lib/utils/visit-utils';
 
 const ScheduleCell = React.memo(function ScheduleCell({
     rowIndex,
@@ -76,11 +77,13 @@ const AppointmentBlock = React.memo(function AppointmentBlock({
         onClick?.(appointment);
     }, [onClick, appointment, disabled]);
 
+    const statusColors = getAppointmentBlockColor(appointment.status);
+    
     return (
         <div
             className={cn(
                 'absolute z-10 left-1 right-1 rounded-lg px-3 py-2 flex flex-col justify-center transition-all duration-200 cursor-pointer',
-                'bg-primary/30 border border-primary hover:bg-primary/40',
+                statusColors,
                 isSelected && 'ring-2 ring-primary bg-primary/35',
                 disabled && 'opacity-50 cursor-not-allowed' // Add visual indication
             )}

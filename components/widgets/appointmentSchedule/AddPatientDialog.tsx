@@ -8,7 +8,7 @@ import { patientsRepository, CreatePatientData } from '@/lib/repositories/patien
 interface AddPatientDialogProps {
   open: boolean
   onClose: () => void
-  onPatientCreated: (patient: { id: number; file_number: string; first_name: string; last_name: string }) => void
+  onPatientCreated: (patient: { id: number; file_number: string; first_name: string; last_name: string; phone_number: string; email?: string }) => void
 }
 
 export default function AddPatientDialog({ open, onClose, onPatientCreated }: AddPatientDialogProps) {
@@ -16,7 +16,8 @@ export default function AddPatientDialog({ open, onClose, onPatientCreated }: Ad
     file_number: '',
     first_name: '',
     last_name: '',
-    phone_number: ''
+    phone_number: '',
+    email: ''
   })
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState<Partial<CreatePatientData>>({})
@@ -48,6 +49,10 @@ export default function AddPatientDialog({ open, onClose, onPatientCreated }: Ad
       newErrors.phone_number = 'Phone number is required'
     }
     
+    if (formData.email && formData.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      newErrors.email = 'Invalid email format'
+    }
+    
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
   }
@@ -65,7 +70,7 @@ export default function AddPatientDialog({ open, onClose, onPatientCreated }: Ad
       onPatientCreated(newPatient)
       
       // Reset form
-      setFormData({ file_number: '', first_name: '', last_name: '', phone_number: '' })
+      setFormData({ file_number: '', first_name: '', last_name: '', phone_number: '', email: '' })
       setErrors({})
       onClose()
     } catch (error) {
@@ -76,7 +81,7 @@ export default function AddPatientDialog({ open, onClose, onPatientCreated }: Ad
   }
 
   const handleClose = () => {
-    setFormData({ file_number: '', first_name: '', last_name: '', phone_number: '' })
+    setFormData({ file_number: '', first_name: '', last_name: '', phone_number: '', email: '' })
     setErrors({})
     onClose()
   }
@@ -132,6 +137,21 @@ export default function AddPatientDialog({ open, onClose, onPatientCreated }: Ad
               />
               {errors.last_name && (
                 <p className="text-sm text-red-500">{errors.last_name}</p>
+              )}
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                value={formData.email}
+                onChange={(e) => handleFieldChange('email', e.target.value)}
+                placeholder="Enter email address"
+                className={errors.email ? 'border-red-500' : ''}
+              />
+              {errors.email && (
+                <p className="text-sm text-red-500">{errors.email}</p>
               )}
             </div>
             

@@ -22,7 +22,7 @@ export default function PatientSelect({
         setAddPatientDialogOpen(true)
     }, [])
 
-    const handlePatientCreated = useCallback((newPatient: { id: number; file_number: string; first_name: string; last_name: string }) => {
+    const handlePatientCreated = useCallback((newPatient: { id: number; file_number: string; first_name: string; last_name: string; phone_number: string; email?: string }) => {
         // Add the new patient to the options list
         selectRef.current?.addOption(newPatient)
         // Auto-select the newly created patient

@@ -6,40 +6,31 @@ import { Clock, User } from 'lucide-react'
 import { AppointmentApiResponse } from '@/types/appointments'
 import moment from '@/lib/moment'
 import { useTranslations } from 'next-intl'
+import { getStatusColor } from '@/lib/utils/visit-utils'
 
 interface AppointmentCardProps {
   appointment: AppointmentApiResponse
   onViewDetails: (visitId?: number) => void
 }
 
-const getStatusColor = (status: string) => {
-  switch (status.toLowerCase()) {
-    case 'confirmed':
-      return 'bg-green-100 text-green-800'
-    case 'pending':
-      return 'bg-yellow-100 text-yellow-800'
-    case 'cancelled':
-      return 'bg-red-100 text-red-800'
-    case 'completed':
-      return 'bg-blue-100 text-blue-800'
-    default:
-      return 'bg-gray-100 text-gray-800'
-  }
-}
 
 export default function AppointmentCard({ appointment, onViewDetails }: AppointmentCardProps) {
   const t = useTranslations('appointments')
 
   const getStatusTranslation = (status: string) => {
     switch (status.toLowerCase()) {
+      case 'scheduled':
+        return t('status.scheduled', { default: 'Scheduled' })
       case 'confirmed':
         return t('status.confirmed', { default: 'Confirmed' })
-      case 'pending':
-        return t('status.pending', { default: 'Pending' })
-      case 'cancelled':
-        return t('status.cancelled', { default: 'Cancelled' })
+      case 'in_progress':
+        return t('status.in_progress', { default: 'In Progress' })
       case 'completed':
         return t('status.completed', { default: 'Completed' })
+      case 'cancelled':
+        return t('status.cancelled', { default: 'Cancelled' })
+      case 'no_show':
+        return t('status.no_show', { default: 'No Show' })
       default:
         return status
     }

@@ -43,9 +43,7 @@ export function TextCrudField({ control, name, label, placeholder, required, typ
               {...field} 
             />
           </FormControl>
-          <FormMessage>
-            <p>{}</p>
-          </FormMessage>
+          <FormMessage />
           <ServerErrorDisplay serverError={serverError} />
         </FormItem>
       )}

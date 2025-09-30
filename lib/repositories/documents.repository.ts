@@ -113,6 +113,21 @@ export class DocumentsRepository {
       );
     }
   }
+
+  async downloadDocument(patientId: number, documentId: number): Promise<Blob> {
+    try {
+      const response = await apiClient.get(`/patients/${patientId}/documents/${documentId}/download`, {
+        responseType: 'blob'
+      });
+      return response.data as any;
+    } catch (error) {
+      throw new Error(
+        `Failed to download document: ${
+          error instanceof Error ? error.message : "Unknown error"
+        }`
+      );
+    }
+  }
 }
 
 export const documentsRepository = new DocumentsRepository();

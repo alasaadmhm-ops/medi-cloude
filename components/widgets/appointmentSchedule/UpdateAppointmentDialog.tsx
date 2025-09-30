@@ -8,6 +8,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import PatientSelect from '@/components/form/patientSelect'
 import DoctorSelect from '@/components/form/doctorSelect'
 import ClinicSelect from '@/components/form/clinicSelect'
+import ProcedureSelect from '@/components/form/procedureSelect'
 import { useTranslations } from 'next-intl'
 import React, { useState, useEffect } from 'react'
 import { AppointmentApiResponse, CreateAppointmentData } from '@/types/appointments'
@@ -55,7 +56,8 @@ export default function UpdateAppointmentDialog({
                 appointment_type: appointment.appointment_type,
                 reason: appointment.reason,
                 notes: appointment.notes || '',
-                fee: appointment.fee
+                fee: appointment.fee,
+                procedure_id: appointment.procedure_id || null
             })
         }
     }, [appointment, open])
@@ -83,7 +85,7 @@ export default function UpdateAppointmentDialog({
     return (
         <>
             <Dialog open={open} onOpenChange={(open) => !open && onClose()}>
-                <DialogContent className='sm:max-w-3xl'>
+                <DialogContent className='sm:max-w-3xl max-h-[90vh] overflow-y-auto'>
                     <DialogHeader>
                         <DialogTitle>Update Appointment</DialogTitle>
                         <DialogDescription>
@@ -173,6 +175,20 @@ export default function UpdateAppointmentDialog({
 
                             <div className='grid grid-cols-2 gap-4'>
                                 <div className='space-y-2'>
+                                    <Label htmlFor="procedure">Procedure</Label>
+                                    <ProcedureSelect
+                                        value={formData.procedure_id ?? null}
+                                        onChange={(value) => {
+                                            const procedure = Array.isArray(value) ? null : value;
+                                            handleFieldChange('procedure_id', procedure?.id ?? null);
+                                            handleFieldChange('fee', parseFloat(procedure?.est_cost || '0'));
+                                        }}
+                                        placeholder="No Procedure"
+                                        className='w-full'
+                                        multiple={false}
+                                    />
+                                </div>
+                                <div className='space-y-2'>
                                     <Label htmlFor="fee">Fee *</Label>
                                     <Input
                                         id="fee"
@@ -184,15 +200,16 @@ export default function UpdateAppointmentDialog({
                                         required
                                     />
                                 </div>
-                                <div className='space-y-2'>
-                                    <Label htmlFor="reason">Reason *</Label>
-                                    <Input
-                                        id="reason"
-                                        value={formData.reason || ''}
-                                        onChange={(e) => handleFieldChange('reason', e.target.value)}
-                                        required
-                                    />
-                                </div>
+                            </div>
+
+                            <div className='space-y-2'>
+                                <Label htmlFor="reason">Reason *</Label>
+                                <Input
+                                    id="reason"
+                                    value={formData.reason || ''}
+                                    onChange={(e) => handleFieldChange('reason', e.target.value)}
+                                    required
+                                />
                             </div>
 
                             <div className='space-y-2'>
