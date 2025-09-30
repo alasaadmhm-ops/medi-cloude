@@ -53,14 +53,14 @@ export const getStatusColor = (status: string) => {
 export const getAppointmentBlockColor = (status: string) => {
   switch (status) {
     case 'scheduled':
+      return 'bg-orange-500/30 border border-orange-600 hover:bg-orange-500/40'
+    case 'confirmed': // approved
       return 'bg-blue-500/30 border border-blue-600 hover:bg-blue-500/40'
-    case 'confirmed':
-      return 'bg-green-500/30 border border-green-600 hover:bg-green-500/40'
-    case 'in_progress':
+    case 'in_progress': // in-progress
       return 'bg-yellow-500/30 border border-yellow-600 hover:bg-yellow-500/40'
-    case 'completed':
+    case 'completed': // completed
       return 'bg-emerald-500/30 border border-emerald-600 hover:bg-emerald-500/40'
-    case 'cancelled':
+    case 'cancelled': // cancelled
       return 'bg-red-500/30 border border-red-600 hover:bg-red-500/40'
     case 'no_show':
       return 'bg-orange-500/30 border border-orange-600 hover:bg-orange-500/40'
@@ -68,3 +68,4 @@ export const getAppointmentBlockColor = (status: string) => {
       return 'bg-gray-500/30 border border-gray-600 hover:bg-gray-500/40'
   }
 }
+

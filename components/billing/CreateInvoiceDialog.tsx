@@ -8,11 +8,15 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { AlertTriangle, Plus, Trash2, DollarSign, Calendar, CreditCard } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { AlertTriangle, Plus, Trash2, DollarSign, Calendar } from 'lucide-react';
 import { AppointmentApiResponse } from '@/types/appointments';
 import { CreateInvoiceData, InvoiceDetail, InstallmentPlan } from '@/types/billing';
 import { invoicesRepository } from '@/lib/repositories';
+import { money } from '@/lib/utils';
 import { toast } from 'sonner';
+import { DatePicker } from '../ui/date-picker';
+import { FormDatePicker } from '../ui/form-date-picker';
 
 interface CreateInvoiceDialogProps {
   appointment: AppointmentApiResponse | null;
@@ -67,15 +71,40 @@ export default function CreateInvoiceDialog({
   }, []);
 
   const updateDetail = useCallback((index: number, field: keyof InvoiceDetail, value: any) => {
-    setDetails(prev => prev.map((detail, i) => 
-      i === index ? { ...detail, [field]: value } : detail
-    ));
+    setDetails(prev => prev.map((detail, i) => {
+      if (i !== index) return detail;
+
+      const updatedDetail = { ...detail, [field]: value };
+
+      if (field === 'discount_amount') {
+        const subtotal = detail.unit_price * detail.quantity;
+        const discountPercentage = subtotal > 0 ? (value / subtotal) * 100 : 0;
+        updatedDetail.discount_percentage = discountPercentage;
+      } else if (field === 'discount_percentage') {
+        const subtotal = detail.unit_price * detail.quantity;
+        const discountAmount = (value / 100) * subtotal;
+        updatedDetail.discount_amount = discountAmount;
+      } else if (field === 'unit_price' || field === 'quantity') {
+        // Recalculate discount percentage when unit price or quantity changes
+        if (detail.discount_amount && detail.discount_amount > 0) {
+          const newSubtotal = updatedDetail.unit_price * updatedDetail.quantity;
+          const discountPercentage = newSubtotal > 0 ? (detail.discount_amount / newSubtotal) * 100 : 0;
+          updatedDetail.discount_percentage = discountPercentage;
+        } else if (detail.discount_percentage && detail.discount_percentage > 0) {
+          const newSubtotal = updatedDetail.unit_price * updatedDetail.quantity;
+          const discountAmount = (detail.discount_percentage / 100) * newSubtotal;
+          updatedDetail.discount_amount = discountAmount;
+        }
+      }
+
+      return updatedDetail;
+    }));
   }, []);
 
   const handleSubmit = useCallback(async () => {
     if (!appointment) return;
 
-    const hasValidDetails = details.some(detail => 
+    const hasValidDetails = details.some(detail =>
       detail.description.trim() && detail.unit_price > 0
     );
 
@@ -92,10 +121,13 @@ export default function CreateInvoiceDialog({
         patient_id: appointment.patient.id,
         clinic_id: appointment.clinic_id,
         payment_type: paymentType,
-        details: details.map(detail => ({
-          ...detail,
-          description: detail.description.trim()
-        })).filter(detail => detail.description && detail.unit_price > 0),
+        details: details.map(detail => {
+          const { discount_amount, ...detailWithoutAmount } = detail;
+          return {
+            ...detailWithoutAmount,
+            description: detail.description.trim()
+          };
+        }).filter(detail => detail.description && detail.unit_price > 0),
         ...(paymentType === 'installment' && { installment_plan: installmentPlan })
       };
 
@@ -151,91 +183,75 @@ export default function CreateInvoiceDialog({
 
         <div className="space-y-6">
           {/* Payment Type Selection */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Payment Type</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex gap-4">
-                <Button
-                  type="button"
-                  variant={paymentType === 'cash' ? 'default' : 'outline'}
-                  onClick={() => setPaymentType('cash')}
-                  className="flex items-center gap-2"
-                >
-                  <DollarSign className="h-4 w-4" />
-                  Cash Payment
-                </Button>
-                <Button
-                  type="button"
-                  variant={paymentType === 'installment' ? 'default' : 'outline'}
-                  onClick={() => setPaymentType('installment')}
-                  className="flex items-center gap-2"
-                >
-                  <Calendar className="h-4 w-4" />
-                  Installment Plan
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+          <Tabs value={paymentType} onValueChange={(value) => setPaymentType(value as 'cash' | 'installment')}>
+            <TabsList>
+              <TabsTrigger value="cash" className="flex items-center gap-2">
+                <DollarSign className="h-4 w-4" />
+                Cash Payment
+              </TabsTrigger>
+              <TabsTrigger value="installment" className="flex items-center gap-2">
+                <Calendar className="h-4 w-4" />
+                Installment Plan
+              </TabsTrigger>
+            </TabsList>
 
-          {/* Installment Plan Configuration */}
-          {paymentType === 'installment' && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">Installment Plan</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="numInstallments">Number of Installments</Label>
-                    <Input
-                      id="numInstallments"
-                      type="number"
-                      min="2"
-                      max="24"
-                      value={installmentPlan.num_installments}
-                      onChange={(e) => setInstallmentPlan(prev => ({
-                        ...prev,
-                        num_installments: parseInt(e.target.value) || 3
-                      }))}
-                    />
+            <TabsContent value="installment" className="mt-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">Installment Plan Configuration</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="space-y-2 w-full">
+                      <Label htmlFor="numInstallments">Number of Installments</Label>
+                      <Input
+                        id="numInstallments"
+                        type="number"
+                        className='w-full'
+                        min="2"
+                        max="24"
+                        value={installmentPlan.num_installments}
+                        onChange={(e) => setInstallmentPlan(prev => ({
+                          ...prev,
+                          num_installments: parseInt(e.target.value) || 3
+                        }))}
+                      />
+                    </div>
+                    <div className="space-y-2 w-full">
+                      <Label htmlFor="startDate">Start Date</Label>
+                      <FormDatePicker
+                        value={installmentPlan.start_date ? new Date(installmentPlan.start_date) : undefined}
+                        onChange={(date) => setInstallmentPlan(prev => ({
+                          ...prev,
+                          start_date: date?.toISOString().split('T')[0] || ''
+                        }))}
+                        placeholder="Select expiry date"
+                      />
+                    </div>
+                    <div className="space-y-2 w-full">
+                      <Label htmlFor="frequency">Frequency</Label>
+                      <Select
+                        value={installmentPlan.frequency}
+                        onValueChange={(value: 'weekly' | 'monthly' | 'quarterly' | 'yearly') =>
+                          setInstallmentPlan(prev => ({ ...prev, frequency: value }))
+                        }
+                      >
+                        <SelectTrigger className='w-full'>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="weekly">Weekly</SelectItem>
+                          <SelectItem value="monthly">Monthly</SelectItem>
+                          <SelectItem value="quarterly">Quarterly</SelectItem>
+                          <SelectItem value="yearly">Yearly</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="startDate">Start Date</Label>
-                    <Input
-                      id="startDate"
-                      type="date"
-                      value={installmentPlan.start_date}
-                      onChange={(e) => setInstallmentPlan(prev => ({
-                        ...prev,
-                        start_date: e.target.value
-                      }))}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="frequency">Frequency</Label>
-                    <Select
-                      value={installmentPlan.frequency}
-                      onValueChange={(value: 'weekly' | 'monthly' | 'quarterly' | 'yearly') =>
-                        setInstallmentPlan(prev => ({ ...prev, frequency: value }))
-                      }
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="weekly">Weekly</SelectItem>
-                        <SelectItem value="monthly">Monthly</SelectItem>
-                        <SelectItem value="quarterly">Quarterly</SelectItem>
-                        <SelectItem value="yearly">Yearly</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+          </Tabs>
 
           {/* Invoice Details */}
           <Card>
@@ -271,7 +287,7 @@ export default function CreateInvoiceDialog({
                       </Button>
                     )}
                   </div>
-                  
+
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label htmlFor={`description-${index}`}>Description</Label>
@@ -285,15 +301,21 @@ export default function CreateInvoiceDialog({
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor={`unitPrice-${index}`}>Unit Price</Label>
-                      <Input
-                        id={`unitPrice-${index}`}
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        placeholder="0.00"
-                        value={detail.unit_price}
-                        onChange={(e) => updateDetail(index, 'unit_price', parseFloat(e.target.value) || 0)}
-                      />
+                      <div className="relative">
+                        <Input
+                          id={`unitPrice-${index}`}
+                          type="number"
+                          step="0.01"
+                          min="0"
+                          placeholder="0.00"
+                          value={detail.unit_price}
+                          onChange={(e) => updateDetail(index, 'unit_price', parseFloat(e.target.value) || 0)}
+                          className="pr-16"
+                        />
+                        <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm text-muted-foreground">
+                          KWD
+                        </div>
+                      </div>
                     </div>
                   </div>
 
@@ -310,15 +332,26 @@ export default function CreateInvoiceDialog({
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor={`discountAmount-${index}`}>Discount Amount</Label>
-                      <Input
-                        id={`discountAmount-${index}`}
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        placeholder="0.00"
-                        value={detail.discount_amount || ''}
-                        onChange={(e) => updateDetail(index, 'discount_amount', parseFloat(e.target.value) || 0)}
-                      />
+                      <div className="relative">
+                        <Input
+                          id={`discountAmount-${index}`}
+                          type="number"
+                          step="0.01"
+                          min="0"
+                          placeholder="0.00"
+                          value={detail.discount_amount || ''}
+                          onChange={(e) => updateDetail(index, 'discount_amount', parseFloat(e.target.value) || 0)}
+                          className="pr-16"
+                        />
+                        <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm text-muted-foreground">
+                          KWD
+                        </div>
+                      </div>
+                      {detail.discount_amount && detail.discount_amount > 0 && (
+                        <div className="text-xs text-muted-foreground">
+                          {detail.discount_percentage?.toFixed(1)}% of subtotal
+                        </div>
+                      )}
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor={`discountPercentage-${index}`}>Discount %</Label>
@@ -331,41 +364,59 @@ export default function CreateInvoiceDialog({
                         placeholder="0.0"
                         value={detail.discount_percentage || ''}
                         onChange={(e) => updateDetail(index, 'discount_percentage', parseFloat(e.target.value) || 0)}
+                        className="pr-8"
                       />
+                      {detail.discount_percentage && detail.discount_percentage > 0 && (
+                        <div className="text-xs text-muted-foreground">
+                          {money(detail.discount_amount || 0)} of subtotal
+                        </div>
+                      )}
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor={`insuranceCover-${index}`}>Insurance Cover</Label>
-                      <Input
-                        id={`insuranceCover-${index}`}
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        placeholder="0.00"
-                        value={detail.insurance_cover_amount || ''}
-                        onChange={(e) => updateDetail(index, 'insurance_cover_amount', parseFloat(e.target.value) || 0)}
-                      />
+                      <div className="relative">
+                        <Input
+                          id={`insuranceCover-${index}`}
+                          type="number"
+                          step="0.01"
+                          min="0"
+                          placeholder="0.00"
+                          value={detail.insurance_cover_amount || ''}
+                          onChange={(e) => updateDetail(index, 'insurance_cover_amount', parseFloat(e.target.value) || 0)}
+                          className="pr-16"
+                        />
+                        <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm text-muted-foreground">
+                          KWD
+                        </div>
+                      </div>
                     </div>
+                  </div>
+
+                  {/* Subtotal for this detail */}
+                  <div className="flex justify-between items-center pt-2 border-t">
+                    <span className="text-sm font-medium">Subtotal:</span>
+                    <span className="text-sm font-medium">
+                      {money((detail.unit_price * detail.quantity) - (detail.discount_amount || 0) - (detail.insurance_cover_amount || 0))}
+                    </span>
                   </div>
                 </div>
               ))}
             </CardContent>
           </Card>
 
-          {/* Total Amount */}
-          <Card>
-            <CardContent className="pt-6">
-              <div className="flex justify-between items-center text-lg font-semibold">
-                <span>Total Amount:</span>
-                <span>${totalAmount.toFixed(2)}</span>
+          {/* Total Amount - Integrated Display */}
+          <div className="bg-muted/50 rounded-lg p-6">
+            <div className="flex justify-between items-center text-xl font-semibold">
+              <span>Total Amount:</span>
+              <span className="text-primary">{money(totalAmount)}</span>
+            </div>
+            {paymentType === 'installment' && (
+              <div className="flex justify-between items-center text-sm text-muted-foreground mt-2">
+                <span>Per Installment ({installmentPlan.num_installments} installments):</span>
+                <span>{money(totalAmount / installmentPlan.num_installments)}</span>
               </div>
-              {paymentType === 'installment' && (
-                <div className="flex justify-between items-center text-sm text-muted-foreground mt-2">
-                  <span>Per Installment:</span>
-                  <span>${(totalAmount / installmentPlan.num_installments).toFixed(2)}</span>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+            )}
+          </div>
         </div>
 
         <DialogFooter>
