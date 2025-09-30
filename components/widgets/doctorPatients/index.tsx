@@ -1,7 +1,8 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { Patient, patientsRepository } from '@/lib/repositories/patients.repository'
+import { patientsRepository } from '@/lib/repositories/patients.repository'
+import { Patient } from '@/types'
 import moment from '@/lib/moment'
 import CrudDataTable from '../crud/CrudDataTable'
 import { ColumnDef } from '@tanstack/react-table'

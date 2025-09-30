@@ -9,7 +9,7 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { Card, CardContent } from '@/components/ui/card'
 import { FileIcon, DownloadIcon, CalendarIcon } from 'lucide-react'
 import { documentsRepository, Document } from '@/lib/repositories/documents.repository'
-import { Patient } from '@/lib/repositories/patients.repository'
+import { Patient } from '@/types'
 import moment from '@/lib/moment'
 
 interface PatientDocumentsDialogProps {
