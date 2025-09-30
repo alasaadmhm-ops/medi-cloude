@@ -19,6 +19,7 @@ export interface AppointmentApiResponse {
   clinic_id: number;
   appointment_date: string;
   start_time: string;
+  procedure_id?: number | null;
   end_time: string;
   status: string;
   appointment_type: 'consultation' | 'follow_up' | 'emergency' | 'routine_checkup';
