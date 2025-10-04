@@ -66,7 +66,7 @@ const invoiceFieldConfigs: CrudFieldProps[] = [
   }
 ]
 
-const viewFieldConfigs = [
+const viewFieldConfigs: CrudFieldProps[] = [
   {
     name: 'number',
     label: 'Invoice Number',
@@ -75,12 +75,14 @@ const viewFieldConfigs = [
   {
     name: 'patient',
     label: 'Patient',
-    type: 'text' as const,
+    type: 'custom' as const,
+    component: (p) =><p>{JSON.stringify(p)}</p>,
   },
   {
     name: 'clinic',
     label: 'Clinic',
-    type: 'text' as const,
+    type: 'custom' as const,
+    component: (p) =><p>{JSON.stringify(p)}</p>,
   },
   {
     name: 'payment_type',
@@ -128,7 +130,7 @@ const columns: ColumnDef<Invoice>[] = [
     header: 'Patient',
     cell: ({ getValue }) => {
       const patient = getValue() as any
-      return patient ? `${patient.name}` : 'N/A'
+      return patient ? patient.name : 'N/A'
     }
   },
   {
@@ -136,7 +138,6 @@ const columns: ColumnDef<Invoice>[] = [
     header: 'Clinic',
     cell: ({ getValue }) => {
       const clinic = getValue() as any
-      console.log(clinic)
       return clinic?.name || 'N/A'
     }
   },
@@ -149,19 +150,19 @@ const columns: ColumnDef<Invoice>[] = [
     }
   },
   {
-    accessorKey: 'amounts',
+    accessorKey: 'total_amount',
     header: 'Total Amount',
     cell: ({ getValue }) => {
-      const amounts = getValue() as any
-      return money(amounts.final_amount)
+      const value = getValue() as any
+      return money(value)
     }
   },
   {
-    accessorKey: 'amounts',
+    accessorKey: 'paid_amount',
     header: 'Paid Amount',
     cell: ({ getValue }) => {
-      const amounts = getValue() as any
-      return money(amounts.paid_amount)
+      const value = getValue() as any
+      return money(value)
     }
   },
   {
@@ -169,7 +170,7 @@ const columns: ColumnDef<Invoice>[] = [
     header: 'Remaining',
     cell: ({ getValue }) => {
       const value = getValue() as any
-      return value ? `$${Number(value).toFixed(2)}` : '-'
+      return value ? money(value) : '-'
     }
   },
   {

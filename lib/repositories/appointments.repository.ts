@@ -84,7 +84,11 @@ export class AppointmentsRepository {
 
   async updateAppointmentStatus(
     id: number, 
-    data: { status: "completed"; paid_amount: number } | { status: "cancelled"; cancellation_reason: string }
+    data: 
+      | { status: "completed"; paid_amount: number } 
+      | { status: "cancelled"; cancellation_reason: string }
+      | { status: "no_answer" }
+      | { status: "no_show" }
   ): Promise<AppointmentApiResponse> {
     try {
       const response = await apiClient.patch<{appointment: AppointmentApiResponse}>(

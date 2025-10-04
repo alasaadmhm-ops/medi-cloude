@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
+import ProcedureSelect from '@/components/form/procedureSelect';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -25,6 +25,12 @@ interface CreateInvoiceDialogProps {
   onSuccess: (invoice: any) => void;
 }
 
+interface Procedure {
+  id: number;
+  name: string;
+  est_cost: string;
+}
+
 export default function CreateInvoiceDialog({
   appointment,
   open,
@@ -34,6 +40,7 @@ export default function CreateInvoiceDialog({
   const [paymentType, setPaymentType] = useState<'cash' | 'installment'>('cash');
   const [details, setDetails] = useState<InvoiceDetail[]>([
     {
+      procedure_id: undefined,
       description: '',
       unit_price: 0,
       quantity: 1,
@@ -59,6 +66,7 @@ export default function CreateInvoiceDialog({
 
   const addDetail = useCallback(() => {
     setDetails(prev => [...prev, {
+      procedure_id: undefined,
       description: '',
       unit_price: 0,
       quantity: 1,
@@ -76,25 +84,25 @@ export default function CreateInvoiceDialog({
 
       const updatedDetail = { ...detail, [field]: value };
 
+      // Handle procedure selection - update unit price from procedure fee
+      if (field === 'procedure_id' && value) {
+        const procedure = value as Procedure;
+        updatedDetail.unit_price = parseFloat(procedure.est_cost) || 0;
+        // Clear discount fields when procedure changes
+        updatedDetail.discount_amount = undefined;
+        updatedDetail.discount_percentage = undefined;
+      }
+
+      // Handle discount amount - don't auto-calculate percentage
       if (field === 'discount_amount') {
-        const subtotal = detail.unit_price * detail.quantity;
-        const discountPercentage = subtotal > 0 ? (value / subtotal) * 100 : 0;
-        updatedDetail.discount_percentage = discountPercentage;
-      } else if (field === 'discount_percentage') {
-        const subtotal = detail.unit_price * detail.quantity;
-        const discountAmount = (value / 100) * subtotal;
-        updatedDetail.discount_amount = discountAmount;
-      } else if (field === 'unit_price' || field === 'quantity') {
-        // Recalculate discount percentage when unit price or quantity changes
-        if (detail.discount_amount && detail.discount_amount > 0) {
-          const newSubtotal = updatedDetail.unit_price * updatedDetail.quantity;
-          const discountPercentage = newSubtotal > 0 ? (detail.discount_amount / newSubtotal) * 100 : 0;
-          updatedDetail.discount_percentage = discountPercentage;
-        } else if (detail.discount_percentage && detail.discount_percentage > 0) {
-          const newSubtotal = updatedDetail.unit_price * updatedDetail.quantity;
-          const discountAmount = (detail.discount_percentage / 100) * newSubtotal;
-          updatedDetail.discount_amount = discountAmount;
-        }
+        // Clear percentage when amount is set
+        updatedDetail.discount_percentage = undefined;
+      }
+
+      // Handle discount percentage - don't auto-calculate amount
+      if (field === 'discount_percentage') {
+        // Clear amount when percentage is set
+        updatedDetail.discount_amount = undefined;
       }
 
       return updatedDetail;
@@ -105,7 +113,7 @@ export default function CreateInvoiceDialog({
     if (!appointment) return;
 
     const hasValidDetails = details.some(detail =>
-      detail.description.trim() && detail.unit_price > 0
+      detail.procedure_id && detail.unit_price > 0
     );
 
     if (!hasValidDetails) {
@@ -122,12 +130,16 @@ export default function CreateInvoiceDialog({
         clinic_id: appointment.clinic_id,
         payment_type: paymentType,
         details: details.map(detail => {
-          const { discount_amount, ...detailWithoutAmount } = detail;
+          // Only send the filled discount field (amount OR percentage, not both)
+          const { discount_amount, discount_percentage, ...detailWithoutDiscount } = detail;
+          const discountData = discount_amount ? { discount_amount } : 
+                              discount_percentage ? { discount_percentage } : {};
+          
           return {
-            ...detailWithoutAmount,
-            description: detail.description.trim()
+            ...detailWithoutDiscount,
+            ...discountData
           };
-        }).filter(detail => detail.description && detail.unit_price > 0),
+        }).filter(detail => detail.procedure_id && detail.unit_price > 0),
         ...(paymentType === 'installment' && { installment_plan: installmentPlan })
       };
 
@@ -146,6 +158,7 @@ export default function CreateInvoiceDialog({
   const handleClose = useCallback(() => {
     setPaymentType('cash');
     setDetails([{
+      procedure_id: undefined,
       description: '',
       unit_price: 0,
       quantity: 1,
@@ -290,13 +303,12 @@ export default function CreateInvoiceDialog({
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor={`description-${index}`}>Description</Label>
-                      <Textarea
-                        id={`description-${index}`}
-                        placeholder="Enter service description"
-                        value={detail.description}
-                        onChange={(e) => updateDetail(index, 'description', e.target.value)}
-                        rows={2}
+                      <Label htmlFor={`procedure-${index}`}>Procedure</Label>
+                      <ProcedureSelect
+                        value={detail.procedure_id || null}
+                        onChange={(procedure) => updateDetail(index, 'procedure_id', procedure)}
+                        placeholder="Select procedure"
+                        allowNone={false}
                       />
                     </div>
                     <div className="space-y-2">
@@ -309,8 +321,8 @@ export default function CreateInvoiceDialog({
                           min="0"
                           placeholder="0.00"
                           value={detail.unit_price}
-                          onChange={(e) => updateDetail(index, 'unit_price', parseFloat(e.target.value) || 0)}
-                          className="pr-16"
+                          disabled={true}
+                          className="pr-16 bg-muted"
                         />
                         <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm text-muted-foreground">
                           KWD
@@ -342,16 +354,12 @@ export default function CreateInvoiceDialog({
                           value={detail.discount_amount || ''}
                           onChange={(e) => updateDetail(index, 'discount_amount', parseFloat(e.target.value) || 0)}
                           className="pr-16"
+                          disabled={!!detail.discount_percentage}
                         />
                         <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm text-muted-foreground">
                           KWD
                         </div>
                       </div>
-                      {detail.discount_amount && detail.discount_amount > 0 && (
-                        <div className="text-xs text-muted-foreground">
-                          {detail.discount_percentage?.toFixed(1)}% of subtotal
-                        </div>
-                      )}
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor={`discountPercentage-${index}`}>Discount %</Label>
@@ -365,12 +373,8 @@ export default function CreateInvoiceDialog({
                         value={detail.discount_percentage || ''}
                         onChange={(e) => updateDetail(index, 'discount_percentage', parseFloat(e.target.value) || 0)}
                         className="pr-8"
+                        disabled={!!detail.discount_amount}
                       />
-                      {detail.discount_percentage && detail.discount_percentage > 0 && (
-                        <div className="text-xs text-muted-foreground">
-                          {money(detail.discount_amount || 0)} of subtotal
-                        </div>
-                      )}
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor={`insuranceCover-${index}`}>Insurance Cover</Label>
@@ -399,6 +403,16 @@ export default function CreateInvoiceDialog({
                       {money((detail.unit_price * detail.quantity) - (detail.discount_amount || 0) - (detail.insurance_cover_amount || 0))}
                     </span>
                   </div>
+                  {detail.discount_amount && detail.discount_amount > 0 && (
+                    <div className="text-xs text-muted-foreground">
+                      Discount: {money(detail.discount_amount)}
+                    </div>
+                  )}
+                  {detail.discount_percentage && detail.discount_percentage > 0 && (
+                    <div className="text-xs text-muted-foreground">
+                      Discount: {detail.discount_percentage.toFixed(1)}%
+                    </div>
+                  )}
                 </div>
               ))}
             </CardContent>

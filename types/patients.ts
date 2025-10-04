@@ -104,7 +104,6 @@ export interface Patient {
 }
 
 export interface CreatePatientData {
-  file_number: string;
   first_name: string;
   last_name: string;
   phone_number: string;

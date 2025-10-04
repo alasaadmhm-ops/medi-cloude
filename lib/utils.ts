@@ -11,6 +11,10 @@ export function money(amount: number | string) {
     amount = Number(amount)
   }
 
+  if (!amount && typeof amount !== 'number') {
+    return '--'
+  }
+
   const locale = 'en-US'
 
   return new Intl.NumberFormat(locale, {

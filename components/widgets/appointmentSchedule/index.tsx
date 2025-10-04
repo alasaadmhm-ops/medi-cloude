@@ -136,7 +136,7 @@ function AppointmentSchedule({
             const month = String(date.getMonth() + 1).padStart(2, '0');
             const day = String(date.getDate()).padStart(2, '0');
             const dateString = `${year}-${month}-${day}`;
-            
+
 
             if (!skipLoading) setIsLoading(true);
 
@@ -171,7 +171,7 @@ function AppointmentSchedule({
         // Immediately add the new appointment to the UI for better UX
         const newUIAppointment = convertApiAppointmentToUI(newAppointment);
         setAppointments(prev => [...prev, newUIAppointment]);
-        
+
         // Reload in the background to ensure data integrity
         loadAppointments(selectedDate, true);
     }, [selectedDate, loadAppointments, convertApiAppointmentToUI]);
@@ -233,8 +233,8 @@ function AppointmentSchedule({
     const handleStatusUpdated = useCallback((updatedAppointment: AppointmentApiResponse) => {
         // Update the appointment in the local state without reloading all appointments
         const updatedUIAppointment = convertApiAppointmentToUI(updatedAppointment);
-        setAppointments(prev => 
-            prev.map(appointment => 
+        setAppointments(prev =>
+            prev.map(appointment =>
                 appointment.id === updatedUIAppointment.id ? updatedUIAppointment : appointment
             )
         );
@@ -312,15 +312,15 @@ function AppointmentSchedule({
 
     return (
         <div className="w-full space-y-4">
-            <Tabs defaultValue="clinics">
+            <Tabs defaultValue="doctors">
                 <TabsList className='translate-z-0'>
-                    <TabsTrigger value="clinics">Clinics</TabsTrigger>
                     <TabsTrigger value="doctors">Doctors</TabsTrigger>
+                    <TabsTrigger value="clinics">Clinics</TabsTrigger>
                 </TabsList>
-                <TabsContent value="clinics">
+                <TabsContent value="doctors">
                     <GroupedAppointmentSchedule
-                        groupBy="clinics"
-                        groupList={clinicData}
+                        groupBy="doctors"
+                        groupList={doctorData}
                         appointments={appointments}
                         onCreateAppointment={handleCreateAppointment}
                         onAppointmentClick={handleAppointmentClick}
@@ -328,10 +328,10 @@ function AppointmentSchedule({
                         selectedDate={selectedDate}
                     />
                 </TabsContent>
-                <TabsContent value="doctors">
+                <TabsContent value="clinics">
                     <GroupedAppointmentSchedule
-                        groupBy="doctors"
-                        groupList={doctorData}
+                        groupBy="clinics"
+                        groupList={clinicData}
                         appointments={appointments}
                         onCreateAppointment={handleCreateAppointment}
                         onAppointmentClick={handleAppointmentClick}

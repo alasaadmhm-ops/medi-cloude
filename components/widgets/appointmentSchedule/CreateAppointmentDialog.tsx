@@ -79,12 +79,11 @@ export default function CreateAppointmentDialog(props: CreateAppointmentDialogPr
             return;
         }
 
-        if (!formData.patient_id || !formData.doctor_id || !formData.clinic_id || !formData.reason) {
+        if (!formData.patient_id || !formData.doctor_id || !formData.clinic_id) {
             console.error('Missing required fields:', {
                 patient_id: formData.patient_id,
                 doctor_id: formData.doctor_id,
-                clinic_id: formData.clinic_id,
-                reason: formData.reason
+                clinic_id: formData.clinic_id
             });
             return;
         }
@@ -102,7 +101,7 @@ export default function CreateAppointmentDialog(props: CreateAppointmentDialogPr
             start_time: appointmentInfo.startTime,
             end_time: appointmentInfo.endTime,
             appointment_type: formData.appointment_type || 'consultation',
-            reason: formData.reason,
+            reason: formData.reason || '',
             notes: formData.notes || '',
             fee: formData.fee || 0,
             procedure_id: formData.procedure_id || null
@@ -263,7 +262,7 @@ export default function CreateAppointmentDialog(props: CreateAppointmentDialogPr
                                 />
                             </div>
                             <div className='space-y-2'>
-                                <Label htmlFor="fee">Fee *</Label>
+                                <Label htmlFor="fee">Fee</Label>
                                 <Input
                                     id="fee"
                                     type="number"
@@ -271,18 +270,18 @@ export default function CreateAppointmentDialog(props: CreateAppointmentDialogPr
                                     min="0"
                                     value={formData.fee || ''}
                                     onChange={(e) => handleFieldChange('fee', parseFloat(e.target.value))}
-                                    required
+                                    disabled
+                                    className="bg-muted"
                                 />
                             </div>
                         </div>
 
                         <div className='space-y-2'>
-                            <Label htmlFor="reason">Reason *</Label>
+                            <Label htmlFor="reason">Reason</Label>
                             <Input
                                 id="reason"
                                 value={formData.reason || ''}
                                 onChange={(e) => handleFieldChange('reason', e.target.value)}
-                                required
                             />
                         </div>
 

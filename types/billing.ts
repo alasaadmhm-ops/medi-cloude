@@ -2,7 +2,7 @@ export interface InvoiceDetail {
   id?: number;
   procedure_id?: number;
   appointment_id?: number;
-  description: string;
+  description?: string;
   unit_price: number;
   quantity: number;
   discount_amount?: number;

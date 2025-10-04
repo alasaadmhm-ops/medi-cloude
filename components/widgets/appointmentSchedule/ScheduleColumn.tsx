@@ -36,8 +36,8 @@ const ScheduleCell = React.memo(function ScheduleCell({
         <div
             className={cn(
                 'h-12 px-3 py-3 relative flex items-center justify-center transition-colors select-none',
-                isDisabled 
-                    ? 'cursor-not-allowed bg-muted/20 opacity-50' 
+                isDisabled
+                    ? 'cursor-not-allowed bg-muted/20 opacity-50'
                     : 'cursor-pointer',
                 !isDisabled && isSelected && 'bg-muted/80',
                 !isDisabled && !hasAppointment && 'hover:bg-muted/50'
@@ -78,7 +78,7 @@ const AppointmentBlock = React.memo(function AppointmentBlock({
     }, [onClick, appointment, disabled]);
 
     const statusColors = getAppointmentBlockColor(appointment.status);
-    
+
     return (
         <div
             className={cn(
@@ -144,7 +144,7 @@ const ScheduleColumn = React.memo(function ScheduleColumn({
         appointments.forEach(appointment => {
             const startIndex = timeSlots.findIndex(slot => slot === appointment.startTime);
             const endIndex = timeSlots.findIndex(slot => slot === appointment.endTime);
-            
+
             if (startIndex !== -1 && endIndex !== -1) {
                 const duration = endIndex - startIndex;
                 appointmentBlocks.push({
@@ -165,7 +165,7 @@ const ScheduleColumn = React.memo(function ScheduleColumn({
 
     const isAppointmentSelected = useCallback((startRow: number, duration: number): boolean => {
         if (!selectionState || selectionState.columnId !== columnId) return false;
-        
+
         const selectionStart = Math.min(selectionState.startRow, selectionState.endRow);
         const selectionEnd = Math.max(selectionState.startRow, selectionState.endRow);
         const appointmentEnd = startRow + duration - 1;
@@ -176,7 +176,7 @@ const ScheduleColumn = React.memo(function ScheduleColumn({
     const handleMouseDown = useCallback((rowIndex: number) => {
         const timeSlot = timeSlots[rowIndex];
         if (isTimeSlotInPast(timeSlot)) return; // Don't allow selection of past slots
-        
+
         setIsDragging(true);
         dragStartRef.current = rowIndex;
         setSelectionState({
@@ -191,7 +191,7 @@ const ScheduleColumn = React.memo(function ScheduleColumn({
         if (isDragging && dragStartRef.current !== -1) {
             const timeSlot = timeSlots[rowIndex];
             if (isTimeSlotInPast(timeSlot)) return; // Don't allow selection of past slots
-            
+
             setSelectionState({
                 columnId,
                 startRow: dragStartRef.current,
@@ -205,7 +205,7 @@ const ScheduleColumn = React.memo(function ScheduleColumn({
         if (isDragging && selectionState && selectionState.columnId === columnId) {
             const startRow = Math.min(selectionState.startRow, selectionState.endRow);
             const endRow = Math.max(selectionState.startRow, selectionState.endRow);
-            
+
             // Check if any of the selected slots are in the past
             let hasPastSlots = false;
             for (let i = startRow; i <= endRow; i++) {
@@ -214,7 +214,7 @@ const ScheduleColumn = React.memo(function ScheduleColumn({
                     break;
                 }
             }
-            
+
             if (hasPastSlots) {
                 // Don't create appointment if any slot is in the past
                 setIsDragging(false);
@@ -222,7 +222,7 @@ const ScheduleColumn = React.memo(function ScheduleColumn({
                 setSelectionState(null);
                 return;
             }
-            
+
             let hasAppointments = false;
             for (let i = startRow; i <= endRow; i++) {
                 if (appointmentData.occupiedSlots.has(i)) {
@@ -230,14 +230,14 @@ const ScheduleColumn = React.memo(function ScheduleColumn({
                     break;
                 }
             }
-            
+
             if (!hasAppointments) {
                 const startTime = timeSlots[startRow];
                 const endTime = timeSlots[endRow + 1] || timeSlots[timeSlots.length - 1];
                 onSelectionComplete(columnId, startTime, endTime);
             }
         }
-        
+
         setIsDragging(false);
         dragStartRef.current = -1;
         setSelectionState(null);
@@ -252,17 +252,19 @@ const ScheduleColumn = React.memo(function ScheduleColumn({
 
     const isCellSelected = useCallback((rowIndex: number): boolean => {
         if (!selectionState || selectionState.columnId !== columnId) return false;
-        
+
         const minRow = Math.min(selectionState.startRow, selectionState.endRow);
         const maxRow = Math.max(selectionState.startRow, selectionState.endRow);
-        
+
         return rowIndex >= minRow && rowIndex <= maxRow;
     }, [selectionState, columnId]);
 
     return (
-        <div className="min-w-32 grow shrink-0 border-e last:border-e-0">
-            <div className="h-10 px-2 font-medium text-start text-foreground border-b flex items-center whitespace-nowrap">
-                {title}
+        <div className="w-40 grow shrink-0 border-e last:border-e-0">
+            <div className="h-10 w-full px-2 truncate font-medium text-start text-foreground border-b flex items-center whitespace-nowrap">
+                <span className='truncate' title={title}>    
+                    {title}
+                </span>
             </div>
             <div className="relative">
                 {/* Render time slot cells */}
@@ -277,7 +279,7 @@ const ScheduleColumn = React.memo(function ScheduleColumn({
                         onMouseEnter={handleMouseEnter}
                     />
                 ))}
-                
+
                 {/* Render appointment blocks */}
                 {appointmentData.appointmentBlocks.map((block, index) => (
                     <AppointmentBlock

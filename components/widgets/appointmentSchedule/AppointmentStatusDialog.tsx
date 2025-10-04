@@ -6,7 +6,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { AlertTriangle, DollarSign, X, Settings, Receipt } from 'lucide-react';
+import { AlertTriangle, DollarSign, X, Settings, Receipt, MessageCircle, PhoneOff, UserX } from 'lucide-react';
+import { toast } from 'sonner';
 import { AppointmentApiResponse } from '@/types/appointments';
 import { appointmentsRepository } from '@/lib/repositories';
 
@@ -105,6 +106,50 @@ export default function AppointmentStatusDialog({
     onInvoice();
   }, [handleClose, onInvoice]);
 
+  const handleNoAnswer = useCallback(async () => {
+    if (!appointment) return;
+
+    setIsUpdating(true);
+    setError('');
+
+    try {
+      const updatedAppointment = await appointmentsRepository.updateAppointmentStatus(
+        appointment.id,
+        { status: 'no_answer' }
+      );
+      onStatusUpdated(updatedAppointment);
+      handleClose();
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'Failed to update appointment status');
+    } finally {
+      setIsUpdating(false);
+    }
+  }, [appointment, onStatusUpdated]);
+
+  const handleNoShow = useCallback(async () => {
+    if (!appointment) return;
+
+    setIsUpdating(true);
+    setError('');
+
+    try {
+      const updatedAppointment = await appointmentsRepository.updateAppointmentStatus(
+        appointment.id,
+        { status: 'no_show' }
+      );
+      onStatusUpdated(updatedAppointment);
+      handleClose();
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'Failed to update appointment status');
+    } finally {
+      setIsUpdating(false);
+    }
+  }, [appointment, onStatusUpdated]);
+
+  const handleWhatsAppReminder = useCallback(() => {
+    toast.info("WhatsApp is not configured yet.");
+  }, []);
+
   const patientName = useMemo(() => {
     if (!appointment) return '';
     return `${appointment.patient.first_name} ${appointment.patient.last_name}`;
@@ -114,7 +159,7 @@ export default function AppointmentStatusDialog({
 
   return (
     <Dialog open={open} onOpenChange={(open) => !open && handleClose()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>
             Appointment Actions
@@ -135,7 +180,7 @@ export default function AppointmentStatusDialog({
           </div>
         )}
 
-        <div className="space-y-4">
+        <div className="grid gap-4 grid-cols-2">
           {canUpdateStatus && (
             <>
               {/* Payment Section - Only for scheduled appointments */}
@@ -198,13 +243,55 @@ export default function AppointmentStatusDialog({
                   {isUpdating ? 'Processing...' : 'Cancel Appointment'}
                 </Button>
               </div>
+
+              {/* No Answer Section */}
+              <div className="space-y-3 p-4 border rounded-lg flex flex-col justify-between gap-1">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <PhoneOff className="h-4 w-4 text-gray-600" />
+                    <Label className="text-sm font-medium">No Answer</Label>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    Mark this appointment as no answer when the patient doesn't respond to calls.
+                  </p>
+                </div>
+                <Button
+                  onClick={handleNoAnswer}
+                  disabled={isUpdating}
+                  variant="outline"
+                  className="w-full bg-gray-500 text-white hover:bg-gray-600 hover:text-white"
+                >
+                  {isUpdating ? 'Processing...' : 'Mark as No Answer'}
+                </Button>
+              </div>
+
+              {/* No Show Section */}
+              <div className="space-y-3 p-4 border rounded-lg flex flex-col justify-between gap-1">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <UserX className="h-4 w-4 text-gray-600" />
+                    <Label className="text-sm font-medium">No Show</Label>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    Mark this appointment as no show when the patient doesn't attend.
+                  </p>
+                </div>
+                <Button
+                  onClick={handleNoShow}
+                  disabled={isUpdating}
+                  variant="outline"
+                  className="w-full bg-gray-500 text-white hover:bg-gray-600 hover:text-white"
+                >
+                  {isUpdating ? 'Processing...' : 'Mark as No Show'}
+                </Button>
+              </div>
             </>
           )}
 
           {!canUpdateStatus && (
-            <div className="p-4 bg-muted/50 rounded-lg text-center">
+            <div className="p-4 bg-muted/50 rounded-lg text-center col-span-2">
               <p className="text-sm text-muted-foreground">
-                This appointment is already {appointment.status}. 
+                This appointment is already {appointment.status}.
                 No status updates available.
               </p>
             </div>
@@ -212,7 +299,17 @@ export default function AppointmentStatusDialog({
         </div>
 
         <DialogFooter className="flex justify-between">
-          <div className="flex gap-2">
+          <div className="grid grid-cols-2 gap-2 w-full">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleWhatsAppReminder}
+              disabled={isUpdating}
+              className="flex items-center gap-2"
+            >
+              <MessageCircle className="h-4 w-4" />
+              Send Reminder
+            </Button>
             <Button
               type="button"
               variant="outline"
@@ -233,15 +330,15 @@ export default function AppointmentStatusDialog({
               <Settings className="h-4 w-4" />
               More Options
             </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleClose}
+              disabled={isUpdating}
+            >
+              Done
+            </Button>
           </div>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleClose}
-            disabled={isUpdating}
-          >
-            Close
-          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

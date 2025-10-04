@@ -189,7 +189,7 @@ export default function UpdateAppointmentDialog({
                                     />
                                 </div>
                                 <div className='space-y-2'>
-                                    <Label htmlFor="fee">Fee *</Label>
+                                    <Label htmlFor="fee">Fee</Label>
                                     <Input
                                         id="fee"
                                         type="number"
@@ -197,18 +197,18 @@ export default function UpdateAppointmentDialog({
                                         min="0"
                                         value={formData.fee || ''}
                                         onChange={(e) => handleFieldChange('fee', parseFloat(e.target.value))}
-                                        required
+                                        disabled
+                                        className="bg-muted"
                                     />
                                 </div>
                             </div>
 
                             <div className='space-y-2'>
-                                <Label htmlFor="reason">Reason *</Label>
+                                <Label htmlFor="reason">Reason</Label>
                                 <Input
                                     id="reason"
                                     value={formData.reason || ''}
                                     onChange={(e) => handleFieldChange('reason', e.target.value)}
-                                    required
                                 />
                             </div>
 

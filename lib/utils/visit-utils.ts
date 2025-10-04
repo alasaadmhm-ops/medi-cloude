@@ -63,7 +63,9 @@ export const getAppointmentBlockColor = (status: string) => {
     case 'cancelled': // cancelled
       return 'bg-red-500/30 border border-red-600 hover:bg-red-500/40'
     case 'no_show':
-      return 'bg-orange-500/30 border border-orange-600 hover:bg-orange-500/40'
+      return 'bg-gray-500/30 border border-gray-600 hover:bg-gray-500/40'
+    case 'no_answer':
+      return 'bg-gray-500/30 border border-gray-600 hover:bg-gray-500/40'
     default:
       return 'bg-gray-500/30 border border-gray-600 hover:bg-gray-500/40'
   }

@@ -60,6 +60,8 @@ export default function ProcedureSelect({
             labelKey={(option) => option.name}
             valueKey="id"
             emptyText="No procedures found"
+            searchable
+            searchPlaceholder='Search procedures'
             multiple={multiple}
             returnObject
             emptyOption={allowNone}

@@ -462,10 +462,12 @@ export default function DataSelect<T extends string | string[] | Record<string, 
                         variant="outline"
                         role="combobox"
                         aria-expanded={open}
-                        className={cn("w-full flex-1 justify-between", className)}
+                        className={cn("w-full flex-1 justify-between ", className)}
                         disabled={disabled || loading}
                     >
-                        {displayValue}
+                        <span className='truncate'>
+                            {displayValue}
+                        </span>
                         <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                     </Button>
                 </PopoverTrigger>
