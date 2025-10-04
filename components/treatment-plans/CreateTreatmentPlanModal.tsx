@@ -2,13 +2,12 @@
 
 import { useState } from 'react'
 import { useForm, useFieldArray } from 'react-hook-form'
-import { yupResolver } from '@hookform/resolvers/yup'
-import * as yup from 'yup'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
+import { FormDatePicker } from '@/components/ui/form-date-picker'
 // import { Separator } from '@/components/ui/separator'
 import { Plus, Trash2, Users, FileText } from 'lucide-react'
 import PatientSelect from '@/components/form/patientSelect'
@@ -22,8 +21,8 @@ type TreatmentPlanFormData = {
   patient_id: string
   main_doctor_id: string
   description: string
-  start_date: string
-  end_date: string
+  start_date: Date | undefined
+  end_date: Date | undefined
   status: 'draft' | 'active'
   insurance_company: string
   insurance_policy_number: string
@@ -47,18 +46,6 @@ type TreatmentPlanFormData = {
   }>
 }
 
-const treatmentPlanSchema = yup.object({
-  patient_id: yup.string().required('Patient is required'),
-  main_doctor_id: yup.string().required('Main doctor is required'),
-  description: yup.string().required('Description is required').min(10, 'Description must be at least 10 characters'),
-  start_date: yup.string().required('Start date is required'),
-  end_date: yup.string().required('End date is required'),
-  status: yup.string().oneOf(['draft', 'active'], 'Invalid status').default('draft'),
-  insurance_company: yup.string().default(''),
-  insurance_policy_number: yup.string().default(''),
-  doctors: yup.array().default([]),
-  procedures: yup.array().default([])
-})
 
 interface CreateTreatmentPlanModalProps {
   open: boolean
@@ -74,13 +61,12 @@ export default function CreateTreatmentPlanModal({
   const [loading, setLoading] = useState(false)
 
   const form = useForm<TreatmentPlanFormData>({
-    resolver: yupResolver(treatmentPlanSchema),
     defaultValues: {
       patient_id: '',
       main_doctor_id: '',
       description: '',
-      start_date: '',
-      end_date: '',
+      start_date: undefined,
+      end_date: undefined,
       status: 'draft',
       insurance_company: '',
       insurance_policy_number: '',
@@ -100,14 +86,36 @@ export default function CreateTreatmentPlanModal({
   })
 
   const handleSubmit = async (data: TreatmentPlanFormData) => {
+    // Manual validation
+    if (!data.patient_id) {
+      form.setError('patient_id', { message: 'Patient is required' })
+      return
+    }
+    if (!data.main_doctor_id) {
+      form.setError('main_doctor_id', { message: 'Main doctor is required' })
+      return
+    }
+    if (!data.description || data.description.length < 10) {
+      form.setError('description', { message: 'Description must be at least 10 characters' })
+      return
+    }
+    if (!data.start_date) {
+      form.setError('start_date', { message: 'Start date is required' })
+      return
+    }
+    if (!data.end_date) {
+      form.setError('end_date', { message: 'End date is required' })
+      return
+    }
+
     setLoading(true)
     try {
       const submitData: CreateTreatmentPlanData = {
         ...data,
         patient_id: Number(data.patient_id),
         main_doctor_id: Number(data.main_doctor_id),
-        start_date: data.start_date,
-        end_date: data.end_date,
+        start_date: data.start_date ? data.start_date.toISOString().split('T')[0] : '',
+        end_date: data.end_date ? data.end_date.toISOString().split('T')[0] : '',
         doctors: data.doctors?.map((doctor: any) => ({
           ...doctor,
           doctor_id: Number(doctor.doctor_id)
@@ -142,7 +150,7 @@ export default function CreateTreatmentPlanModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Create Treatment Plan</DialogTitle>
         </DialogHeader>
@@ -212,11 +220,10 @@ export default function CreateTreatmentPlanModal({
                   <FormItem>
                     <FormLabel>Start Date *</FormLabel>
                     <FormControl>
-                      <Input
-                        {...field}
-                        type="date"
-                        value={field.value ? new Date(field.value).toISOString().split('T')[0] : ''}
-                        onChange={(e) => field.onChange(new Date(e.target.value))}
+                      <FormDatePicker
+                        value={field.value}
+                        onChange={field.onChange}
+                        placeholder="Select start date"
                       />
                     </FormControl>
                     <FormMessage />
@@ -231,11 +238,10 @@ export default function CreateTreatmentPlanModal({
                   <FormItem>
                     <FormLabel>End Date *</FormLabel>
                     <FormControl>
-                      <Input
-                        {...field}
-                        type="date"
-                        value={field.value ? new Date(field.value).toISOString().split('T')[0] : ''}
-                        onChange={(e) => field.onChange(new Date(e.target.value))}
+                      <FormDatePicker
+                        value={field.value}
+                        onChange={field.onChange}
+                        placeholder="Select end date"
                       />
                     </FormControl>
                     <FormMessage />

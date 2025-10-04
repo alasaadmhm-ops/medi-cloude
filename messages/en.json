@@ -82,7 +82,8 @@
             "confirmed": "Confirmed",
             "pending": "Pending",
             "cancelled": "Cancelled",
-            "completed": "Completed"
+            "completed": "Completed",
+            "no_show": "No Show"
         }
     },
     "pages": {
