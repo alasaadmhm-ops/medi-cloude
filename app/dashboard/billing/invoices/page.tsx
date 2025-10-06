@@ -3,7 +3,7 @@
 import React, { useState } from 'react'
 import CRUD, { CrudFieldProps } from '@/components/widgets/crud'
 import { usePageHeader } from '@/hooks/use-page-header'
-import { Receipt } from 'lucide-react'
+import { Receipt, FileText, FileCode } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import * as yup from 'yup'
 import { UserPermission } from '@/types/permissions.enum'
@@ -11,6 +11,9 @@ import { invoicesRepository } from '@/lib/repositories'
 import { Invoice } from '@/types/billing'
 import { ColumnDef } from '@tanstack/react-table'
 import { money } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
+import { toast } from 'sonner'
+import Cookies from 'js-cookie'
 
 const invoiceSchema = yup.object({
   patient_id: yup.number().required('Patient is required'),
@@ -193,8 +196,65 @@ const columns: ColumnDef<Invoice>[] = [
 
 export default function InvoicesPage() {
   const t = useTranslations('pages')
+  const [isDownloading, setIsDownloading] = useState(false)
   
   usePageHeader(Receipt, 'Invoices Management')
+
+  const handleDownload = async (invoiceId: number, format: 'pdf' | 'html') => {
+    setIsDownloading(true)
+    
+    try {
+      const baseURL = process.env.NEXT_PUBLIC_API_URL || '/api'
+      const url = `${baseURL}/billing/invoices/${invoiceId}/download?format=${format}`
+      const token = Cookies.get('auth_token')
+      
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Accept': 'application/json',
+        },
+      })
+
+      if (response.ok) {
+        const blob = await response.blob()
+        
+        let filename = `invoice_${invoiceId}.${format}`
+        const contentDisposition = response.headers.get('Content-Disposition')
+        if (contentDisposition) {
+          const filenameMatch = contentDisposition.match(/filename="?(.+?)"?$/i)
+          if (filenameMatch && filenameMatch[1]) {
+            filename = filenameMatch[1]
+          }
+        }
+        
+        const a = document.createElement('a')
+        const objectUrl = URL.createObjectURL(blob)
+        a.href = objectUrl
+        a.download = filename
+        document.body.appendChild(a)
+        a.click()
+        document.body.removeChild(a)
+        URL.revokeObjectURL(objectUrl)
+        
+        toast.success('Invoice downloaded successfully!')
+      } else {
+        let errorMessage = 'Failed to download invoice'
+        try {
+          const errorData = await response.json()
+          errorMessage = errorData.message || errorMessage
+        } catch {
+          errorMessage = response.statusText || errorMessage
+        }
+        toast.error(errorMessage)
+      }
+    } catch (error) {
+      console.error('Download error:', error)
+      toast.error('An unexpected error occurred during download')
+    } finally {
+      setIsDownloading(false)
+    }
+  }
 
   return (
     <CRUD
@@ -214,6 +274,30 @@ export default function InvoicesPage() {
       updatePermission={UserPermission.BILLING_INVOICES_UPDATE}
       deletePermission={UserPermission.BILLING_INVOICES_DELETE}
       viewPermission={UserPermission.BILLING_INVOICES_READ}
+      customActions={(invoice) => (
+        <>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => handleDownload(invoice.id, 'pdf')}
+            disabled={isDownloading}
+            className="h-8 w-8 p-0"
+            title="Download PDF"
+          >
+            <FileText className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => handleDownload(invoice.id, 'html')}
+            disabled={isDownloading}
+            className="h-8 w-8 p-0"
+            title="Download HTML"
+          >
+            <FileCode className="h-4 w-4" />
+          </Button>
+        </>
+      )}
     />
   )
 }
