@@ -130,15 +130,19 @@ export default function CreateInvoiceDialog({
         clinic_id: appointment.clinic_id,
         payment_type: paymentType,
         details: details.map(detail => {
-          // Only send the filled discount field (amount OR percentage, not both)
-          const { discount_amount, discount_percentage, ...detailWithoutDiscount } = detail;
+          const { discount_amount, discount_percentage, procedure_id, ...detailWithoutDiscount } = detail;
           const discountData = discount_amount ? { discount_amount } : 
                               discount_percentage ? { discount_percentage } : {};
           
-          return {
+          const item = {
             ...detailWithoutDiscount,
+            procedure_id: procedure_id ? (procedure_id as any).id : null,
             ...discountData
           };
+
+          delete item.description;
+
+          return item;
         }).filter(detail => detail.procedure_id && detail.unit_price > 0),
         ...(paymentType === 'installment' && { installment_plan: installmentPlan })
       };
