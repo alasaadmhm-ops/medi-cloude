@@ -4,7 +4,7 @@ import React from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Receipt, CreditCard, Calendar, BarChart3, TrendingUp, DollarSign } from 'lucide-react'
+import { Receipt, CreditCard, Calendar, BarChart3, TrendingUp } from 'lucide-react'
 import { usePageHeader } from '@/hooks/use-page-header'
 import { useTranslations } from 'next-intl'
 
@@ -52,7 +52,6 @@ export default function BillingPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">$45,231.89</div>

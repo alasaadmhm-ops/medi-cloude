@@ -9,7 +9,7 @@ import ProcedureSelect from '@/components/form/procedureSelect';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { AlertTriangle, Plus, Trash2, DollarSign, Calendar } from 'lucide-react';
+import { AlertTriangle, Plus, Trash2, Calendar } from 'lucide-react';
 import { AppointmentApiResponse } from '@/types/appointments';
 import { CreateInvoiceData, InvoiceDetail, InstallmentPlan } from '@/types/billing';
 import { invoicesRepository } from '@/lib/repositories';
@@ -203,7 +203,6 @@ export default function CreateInvoiceDialog({
           <Tabs value={paymentType} onValueChange={(value) => setPaymentType(value as 'cash' | 'installment')}>
             <TabsList>
               <TabsTrigger value="cash" className="flex items-center gap-2">
-                <DollarSign className="h-4 w-4" />
                 Cash Payment
               </TabsTrigger>
               <TabsTrigger value="installment" className="flex items-center gap-2">

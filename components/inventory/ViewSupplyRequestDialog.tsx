@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Badge } from '@/components/ui/badge'
 import { Clock, Check, Truck, X } from 'lucide-react'
 import { SupplyRequest } from '@/types'
+import { useCurrency } from '@/hooks/use-currency'
 
 interface ViewSupplyRequestDialogProps {
   open: boolean
@@ -13,6 +14,8 @@ interface ViewSupplyRequestDialogProps {
 }
 
 export function ViewSupplyRequestDialog({ open, onOpenChange, request }: ViewSupplyRequestDialogProps) {
+  const { formatCurrency } = useCurrency()
+  
   if (!request) return null
 
   const getStatusColor = (status: string) => {
@@ -153,7 +156,7 @@ export function ViewSupplyRequestDialog({ open, onOpenChange, request }: ViewSup
           {request.price && (
             <div>
               <label className="text-sm font-medium text-muted-foreground">Price</label>
-              <p className="text-sm">${request.price.toFixed?.(2)}</p>
+              <p className="text-sm">{formatCurrency(request.price)}</p>
             </div>
           )}
 

@@ -4,9 +4,10 @@ import React from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { DollarSign, CreditCard, AlertCircle, CheckCircle, RefreshCw } from 'lucide-react'
+import { CreditCard, AlertCircle, CheckCircle, RefreshCw } from 'lucide-react'
 import moment from '@/lib/moment'
 import { PatientInvoicesSummary } from '@/types'
+import { useCurrency } from '@/hooks/use-currency'
 
 interface PatientInvoicesTabProps {
   patientId: number
@@ -21,6 +22,8 @@ export default function PatientInvoicesTab({
   summary, 
   onRefresh 
 }: PatientInvoicesTabProps) {
+  const { formatCurrency } = useCurrency()
+  
   const getStatusBadge = (status: string) => {
     switch (status.toLowerCase()) {
       case 'paid':
@@ -47,13 +50,6 @@ export default function PatientInvoicesTab({
     }
   }
 
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD'
-    }).format(amount)
-  }
-
   return (
     <div className="space-y-6">
       {/* Summary Cards */}
@@ -61,7 +57,6 @@ export default function PatientInvoicesTab({
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Invoices</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{summary.total}</div>
@@ -165,7 +160,6 @@ export default function PatientInvoicesTab({
         <CardContent>
           {invoices.length === 0 ? (
             <div className="text-center py-8">
-              <DollarSign className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
               <h3 className="text-lg font-medium">No Invoices</h3>
               <p className="text-muted-foreground">This patient has no invoices yet.</p>
             </div>

@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { useMemo } from 'react'
 import CRUD, { CrudFieldProps } from '@/components/widgets/crud'
 import { usePageHeader } from '@/hooks/use-page-header'
 import { Calendar } from 'lucide-react'
@@ -10,6 +10,7 @@ import { UserPermission } from '@/types/permissions.enum'
 import { installmentsRepository } from '@/lib/repositories'
 import { Installment } from '@/types/billing'
 import { ColumnDef } from '@tanstack/react-table'
+import { useCurrency } from '@/hooks/use-currency'
 
 const installmentSchema = yup.object({
   installment_plan_id: yup.number().required('Installment plan is required'),
@@ -107,77 +108,78 @@ const viewFieldConfigs = [
   }
 ]
 
-const columns: ColumnDef<Installment>[] = [
-  {
-    accessorKey: 'installment_number',
-    header: 'Installment #',
-    cell: ({ getValue }) => {
-      const value = getValue()
-      return value ? `#${value}` : '-'
-    }
-  },
-  {
-    accessorKey: 'installment_plan',
-    header: 'Plan',
-    cell: ({ getValue }) => {
-      const plan = getValue() as any
-      return plan?.plan_name || '-'
-    }
-  },
-  {
-    accessorKey: 'amount',
-    header: 'Amount',
-    cell: ({ getValue }) => {
-      const value = getValue()
-      return value ? `$${Number(value).toFixed(2)}` : '-'
-    }
-  },
-  {
-    accessorKey: 'paid_amount',
-    header: 'Paid',
-    cell: ({ getValue }) => {
-      const value = getValue()
-      return value ? `$${Number(value).toFixed(2)}` : '$0.00'
-    }
-  },
-  {
-    accessorKey: 'remaining_amount',
-    header: 'Remaining',
-    cell: ({ getValue }) => {
-      const value = getValue() as any
-      return value ? `$${Number(value).toFixed(2)}` : '-'
-    }
-  },
-  {
-    accessorKey: 'due_date',
-    header: 'Due Date',
-    cell: ({ getValue }) => {
-      const value = getValue() as any
-      return value ? new Date(value).toLocaleDateString() : '-'
-    }
-  },
-  {
-    accessorKey: 'status',
-    header: 'Status',
-    cell: ({ getValue }) => {
-      const value = getValue() as any
-      return value ? value.charAt(0).toUpperCase() + value.slice(1) : '-'
-    }
-  },
-  {
-    accessorKey: 'created_at',
-    header: 'Created Date',
-    cell: ({ getValue }) => {
-      const value = getValue() as any
-      return value ? new Date(value).toLocaleDateString() : '-'
-    }
-  }
-]
-
 export default function InstallmentsPage() {
   const t = useTranslations('pages')
+  const { formatCurrency } = useCurrency()
   
   usePageHeader(Calendar, 'Installments Management')
+
+  const columns: ColumnDef<Installment>[] = useMemo(() => [
+    {
+      accessorKey: 'installment_number',
+      header: 'Installment #',
+      cell: ({ getValue }) => {
+        const value = getValue()
+        return value ? `#${value}` : '-'
+      }
+    },
+    {
+      accessorKey: 'installment_plan',
+      header: 'Plan',
+      cell: ({ getValue }) => {
+        const plan = getValue() as any
+        return plan?.plan_name || '-'
+      }
+    },
+    {
+      accessorKey: 'amount',
+      header: 'Amount',
+      cell: ({ getValue }) => {
+        const value = getValue() as any
+        return value ? formatCurrency(value) : '-'
+      }
+    },
+    {
+      accessorKey: 'paid_amount',
+      header: 'Paid',
+      cell: ({ getValue }) => {
+        const value = getValue() as any
+        return value ? formatCurrency(value) : formatCurrency(0)
+      }
+    },
+    {
+      accessorKey: 'remaining_amount',
+      header: 'Remaining',
+      cell: ({ getValue }) => {
+        const value = getValue() as any
+        return value ? formatCurrency(value) : '-'
+      }
+    },
+    {
+      accessorKey: 'due_date',
+      header: 'Due Date',
+      cell: ({ getValue }) => {
+        const value = getValue() as any
+        return value ? new Date(value).toLocaleDateString() : '-'
+      }
+    },
+    {
+      accessorKey: 'status',
+      header: 'Status',
+      cell: ({ getValue }) => {
+        const value = getValue() as any
+        return value ? value.charAt(0).toUpperCase() + value.slice(1) : '-'
+      }
+    },
+    {
+      accessorKey: 'created_at',
+      header: 'Created Date',
+      cell: ({ getValue }) => {
+        const value = getValue() as any
+        return value ? new Date(value).toLocaleDateString() : '-'
+      }
+    }
+  ], [formatCurrency])
 
   return (
     <CRUD

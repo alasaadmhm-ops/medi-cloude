@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { useMemo } from 'react'
 import CRUD, { CrudFieldProps } from '@/components/widgets/crud'
 import { usePageHeader } from '@/hooks/use-page-header'
 import { CreditCard } from 'lucide-react'
@@ -10,6 +10,7 @@ import { UserPermission } from '@/types/permissions.enum'
 import { paymentsRepository } from '@/lib/repositories'
 import { Payment } from '@/types/billing'
 import { ColumnDef } from '@tanstack/react-table'
+import { useCurrency } from '@/hooks/use-currency'
 
 const paymentSchema = yup.object({
   invoice_id: yup.number().required('Invoice is required'),
@@ -98,66 +99,67 @@ const viewFieldConfigs: CrudFieldProps[] = [
   }
 ]
 
-const columns: ColumnDef<Payment>[] = [
-  {
-    accessorKey: 'invoice',
-    header: 'Invoice',
-    cell: ({ getValue }) => {
-      const invoice = getValue() as any
-      return invoice ? `#${invoice.number}` : 'N/A'
-    }
-  },
-  {
-    accessorKey: 'amount',
-    header: 'Amount',
-    cell: ({ getValue }) => {
-      const value = getValue() as any
-      return value ? `$${Number(value).toFixed(2)}` : '-'
-    }
-  },
-  {
-    accessorKey: 'payment_method',
-    header: 'Payment Method',
-    cell: ({ getValue }) => {
-      const value = getValue() as any
-      const methods = {
-        'cash': 'Cash',
-        'card': 'Card',
-        'bank_transfer': 'Bank Transfer'
-      }
-      return methods[value as keyof typeof methods] || value || '-'
-    }
-  },
-  {
-    accessorKey: 'clinic',
-    header: 'Clinic',
-    cell: ({ getValue }) => {
-      const clinic = getValue() as any
-      return clinic?.name || '-'
-    }
-  },
-  {
-    accessorKey: 'notes',
-    header: 'Notes',
-    cell: ({ getValue }) => {
-      const value = getValue() as any
-      return value || '-'
-    }
-  },
-  {
-    accessorKey: 'created_at',
-    header: 'Payment Date',
-    cell: ({ getValue }) => {
-      const value = getValue() as any
-      return value ? new Date(value).toLocaleDateString() : '-'
-    }
-  }
-]
-
 export default function PaymentsPage() {
   const t = useTranslations('pages')
+  const { formatCurrency } = useCurrency()
   
   usePageHeader(CreditCard, 'Payments Management')
+
+  const columns: ColumnDef<Payment>[] = useMemo(() => [
+    {
+      accessorKey: 'invoice',
+      header: 'Invoice',
+      cell: ({ getValue }) => {
+        const invoice = getValue() as any
+        return invoice ? `#${invoice.number}` : 'N/A'
+      }
+    },
+    {
+      accessorKey: 'amount',
+      header: 'Amount',
+      cell: ({ getValue }) => {
+        const value = getValue() as any
+        return value ? formatCurrency(value) : '-'
+      }
+    },
+    {
+      accessorKey: 'payment_method',
+      header: 'Payment Method',
+      cell: ({ getValue }) => {
+        const value = getValue() as any
+        const methods = {
+          'cash': 'Cash',
+          'card': 'Card',
+          'bank_transfer': 'Bank Transfer'
+        }
+        return methods[value as keyof typeof methods] || value || '-'
+      }
+    },
+    {
+      accessorKey: 'clinic',
+      header: 'Clinic',
+      cell: ({ getValue }) => {
+        const clinic = getValue() as any
+        return clinic?.name || '-'
+      }
+    },
+    {
+      accessorKey: 'notes',
+      header: 'Notes',
+      cell: ({ getValue }) => {
+        const value = getValue() as any
+        return value || '-'
+      }
+    },
+    {
+      accessorKey: 'created_at',
+      header: 'Payment Date',
+      cell: ({ getValue }) => {
+        const value = getValue() as any
+        return value ? new Date(value).toLocaleDateString() : '-'
+      }
+    }
+  ], [formatCurrency])
 
   return (
     <CRUD

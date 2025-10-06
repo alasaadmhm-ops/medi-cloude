@@ -13,9 +13,11 @@ import { InventoryTransaction, InventoryItem } from '@/types'
 import { CreateTransactionDialog } from '@/components/inventory/CreateTransactionDialog'
 import { ViewTransactionDialog } from '@/components/inventory/ViewTransactionDialog'
 import { EditTransactionDialog } from '@/components/inventory/EditTransactionDialog'
+import { useCurrency } from '@/hooks/use-currency'
 
 export default function InventoryTransactionsPage() {
   usePageHeader(TrendingUp, 'Inventory Transactions')
+  const { formatCurrency } = useCurrency()
 
   const [transactions, setTransactions] = useState<InventoryTransaction[]>([])
   const [items, setItems] = useState<InventoryItem[]>([])
@@ -225,7 +227,7 @@ export default function InventoryTransactionsPage() {
                   {transaction.price && (
                     <div>
                       <span className="text-muted-foreground">Price:</span>
-                      <div className="font-medium">${transaction.price.toFixed?.(2)}</div>
+                      <div className="font-medium">{formatCurrency(transaction.price)}</div>
                     </div>
                   )}
                 </div>

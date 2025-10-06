@@ -1,5 +1,5 @@
 import { Badge } from '@/components/ui/badge'
-import { FileText, DollarSign, Calendar, Shield } from 'lucide-react'
+import { FileText, Calendar, Shield } from 'lucide-react'
 import { TreatmentPlanProcedure } from '@/types'
 
 interface TreatmentPlanProceduresViewFieldProps {
@@ -66,7 +66,6 @@ export default function TreatmentPlanProceduresViewField({
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <DollarSign className="h-4 w-4 text-muted-foreground" />
                     <div>
                       <span className="font-medium">Cost:</span>
                       <span className="ml-1">${procedure.estimated_cost}</span>

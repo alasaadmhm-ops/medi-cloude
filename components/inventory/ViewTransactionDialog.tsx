@@ -4,6 +4,7 @@ import React from 'react'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Badge } from '@/components/ui/badge'
 import { InventoryTransaction } from '@/types'
+import { useCurrency } from '@/hooks/use-currency'
 
 interface ViewTransactionDialogProps {
   open: boolean
@@ -12,6 +13,8 @@ interface ViewTransactionDialogProps {
 }
 
 export function ViewTransactionDialog({ open, onOpenChange, transaction }: ViewTransactionDialogProps) {
+  const { formatCurrency } = useCurrency()
+  
   if (!transaction) return null
 
   const getTransactionTypeColor = (type: string) => {
@@ -103,7 +106,7 @@ export function ViewTransactionDialog({ open, onOpenChange, transaction }: ViewT
               {transaction.price && (
                 <div>
                   <label className="text-sm font-medium text-muted-foreground">Price</label>
-                  <p className="text-sm">${transaction.price.toFixed?.(2)}</p>
+                  <p className="text-sm">{formatCurrency(transaction.price)}</p>
                 </div>
               )}
 

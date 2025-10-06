@@ -3,7 +3,7 @@
 import React, { memo } from 'react'
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
-import { Users, Calendar, DollarSign, UserCheck, Umbrella } from 'lucide-react'
+import { Users, Calendar, UserCheck, Umbrella } from 'lucide-react'
 import clsx from 'clsx'
 import { Button } from '@/components/ui/button'
 

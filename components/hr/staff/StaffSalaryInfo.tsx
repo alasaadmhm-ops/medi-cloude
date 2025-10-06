@@ -4,16 +4,18 @@ import React, { useState, useEffect } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { DollarSign, TrendingUp, Eye, EyeOff } from 'lucide-react'
+import { TrendingUp, Eye, EyeOff } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { staffRepository } from '@/lib/repositories'
+import { useCurrency } from '@/hooks/use-currency'
 
 interface StaffSalaryInfoProps {
   staffId: number
 }
 
 export default function StaffSalaryInfo({ staffId }: StaffSalaryInfoProps) {
+  const { formatCurrency: formatCurrencyHook } = useCurrency()
   const [salaryData, setSalaryData] = useState<{ salary: number } | null>(null)
   const [loading, setLoading] = useState(true)
   const [showSalary, setShowSalary] = useState(false)
@@ -35,17 +37,8 @@ export default function StaffSalaryInfo({ staffId }: StaffSalaryInfoProps) {
     loadSalaryData()
   }, [staffId, loadSalaryData])
 
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount)
-  }
-
   const formatSalaryDisplay = (amount: number) => {
-    return showSalary ? formatCurrency(amount) : '••••••'
+    return showSalary ? formatCurrencyHook(amount) : '••••••'
   }
 
   if (loading) {
@@ -53,7 +46,6 @@ export default function StaffSalaryInfo({ staffId }: StaffSalaryInfoProps) {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <DollarSign className="h-5 w-5" />
             Salary Information
           </CardTitle>
         </CardHeader>
@@ -72,7 +64,6 @@ export default function StaffSalaryInfo({ staffId }: StaffSalaryInfoProps) {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <DollarSign className="h-5 w-5" />
             Salary Information
           </CardTitle>
         </CardHeader>
@@ -92,7 +83,6 @@ export default function StaffSalaryInfo({ staffId }: StaffSalaryInfoProps) {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <DollarSign className="h-5 w-5" />
           Salary Information
         </CardTitle>
         <CardDescription>
@@ -138,7 +128,7 @@ export default function StaffSalaryInfo({ staffId }: StaffSalaryInfoProps) {
                   <p className="text-sm font-medium">Weekly</p>
                 </div>
                 <p className="text-lg font-semibold mt-1">
-                  {formatCurrency(salaryData.salary / 4.33)}
+                  {formatCurrencyHook(salaryData.salary / 4.33)}
                 </p>
               </div>
               <div className="p-4 border rounded-lg">
@@ -147,7 +137,7 @@ export default function StaffSalaryInfo({ staffId }: StaffSalaryInfoProps) {
                   <p className="text-sm font-medium">Daily</p>
                 </div>
                 <p className="text-lg font-semibold mt-1">
-                  {formatCurrency(salaryData.salary / 30)}
+                  {formatCurrencyHook(salaryData.salary / 30)}
                 </p>
               </div>
               <div className="p-4 border rounded-lg">
@@ -156,7 +146,7 @@ export default function StaffSalaryInfo({ staffId }: StaffSalaryInfoProps) {
                   <p className="text-sm font-medium">Hourly (8h/day)</p>
                 </div>
                 <p className="text-lg font-semibold mt-1">
-                  {formatCurrency(salaryData.salary / (30 * 8))}
+                  {formatCurrencyHook(salaryData.salary / (30 * 8))}
                 </p>
               </div>
             </div>

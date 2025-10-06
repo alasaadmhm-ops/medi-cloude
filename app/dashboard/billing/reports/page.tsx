@@ -6,15 +6,17 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { usePageHeader } from '@/hooks/use-page-header'
-import { BarChart3, TrendingUp, DollarSign, Calendar, Users, AlertTriangle } from 'lucide-react'
+import { BarChart3, TrendingUp, Calendar, Users, AlertTriangle } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { UserPermission } from '@/types/permissions.enum'
 import { billingReportsRepository } from '@/lib/repositories'
 import { useRolePermissions } from '@/hooks/use-role-permissions'
+import { useCurrency } from '@/hooks/use-currency'
 
 export default function ReportsPage() {
   const t = useTranslations('pages')
   const { canViewBillingPatientReports, canViewBillingOutstandingReports } = useRolePermissions()
+  const { formatCurrency } = useCurrency()
   
   usePageHeader(BarChart3, 'Billing Reports')
 
@@ -101,7 +103,6 @@ export default function ReportsPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">$45,231.89</div>
@@ -275,7 +276,7 @@ export default function ReportsPage() {
                   </div>
                   <div className="text-right">
                     {activity.amount && (
-                      <p className="font-medium">${activity.amount.toFixed(2)}</p>
+                      <p className="font-medium">{formatCurrency(activity.amount)}</p>
                     )}
                     <p className="text-sm text-muted-foreground">{activity.type}</p>
                   </div>

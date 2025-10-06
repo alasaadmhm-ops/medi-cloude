@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { labOrdersRepository } from '@/lib/repositories'
 import { ColumnDef } from '@tanstack/react-table'
-import { DollarSign, Truck, FileText } from 'lucide-react'
+import { Truck, FileText } from 'lucide-react'
 import AddDocumentsToOrder from '@/components/lab/AddDocumentsToOrder'
 import { CRUDRef } from '@/components/widgets/crud'
 
@@ -304,7 +304,6 @@ export default function LabOrdersPage() {
                   disabled={loading}
                   className="text-green-700 border-green-200 hover:bg-green-50"
                 >
-                  <DollarSign className="h-4 w-4" />
                   Mark Paid
                 </Button>
               )}

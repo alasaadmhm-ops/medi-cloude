@@ -18,7 +18,6 @@ import {
   Receipt,
   CheckCircle,
   Clock,
-  DollarSign,
   Calendar,
   MoreHorizontal
 } from 'lucide-react'
@@ -34,12 +33,14 @@ import { payrollRepository } from '@/lib/repositories'
 import { Payroll } from '@/types'
 import PayrollGenerateDialog from '@/components/hr/PayrollGenerateDialog'
 import PayrollTransactionDialog from '@/components/hr/PayrollTransactionDialog'
+import { useCurrency } from '@/hooks/use-currency'
 
 interface StaffPayrollListProps {
   staffId: number
 }
 
 export default function StaffPayrollList({ staffId }: StaffPayrollListProps) {
+  const { formatCurrency } = useCurrency()
   const [payrolls, setPayrolls] = useState<Payroll[]>([])
   const [loading, setLoading] = useState(true)
   const [total, setTotal] = useState(0)
@@ -85,15 +86,6 @@ export default function StaffPayrollList({ staffId }: StaffPayrollListProps) {
   const handleAddTransaction = (payroll: Payroll) => {
     setSelectedPayroll(payroll)
     setTransactionDialogOpen(true)
-  }
-
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount)
   }
 
   const formatDate = (dateString: string) => {
@@ -244,7 +236,6 @@ export default function StaffPayrollList({ staffId }: StaffPayrollListProps) {
                             <DropdownMenuItem
                               onClick={() => handleAddTransaction(payroll)}
                             >
-                              <DollarSign className="h-4 w-4 mr-2" />
                               Add Transaction
                             </DropdownMenuItem>
                             {payroll.status !== 'paid' && (
