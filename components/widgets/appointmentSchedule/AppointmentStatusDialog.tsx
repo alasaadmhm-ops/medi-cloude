@@ -1,12 +1,12 @@
 'use client';
 
-import React, { useState, useCallback, useMemo } from 'react';
+import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { AlertTriangle, DollarSign, X, Settings, Receipt, MessageCircle, PhoneOff, UserX } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { AlertTriangle, Settings, Receipt, MessageCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { AppointmentApiResponse } from '@/types/appointments';
 import { appointmentsRepository } from '@/lib/repositories';
@@ -28,27 +28,34 @@ export default function AppointmentStatusDialog({
   onMoreOptions,
   onInvoice
 }: AppointmentStatusDialogProps) {
-  const [paidAmount, setPaidAmount] = useState('');
+  const [selectedStatus, setSelectedStatus] = useState<string | null>(null);
   const [cancellationReason, setCancellationReason] = useState('');
   const [isUpdating, setIsUpdating] = useState(false);
   const [error, setError] = useState('');
 
-  const canUpdateStatus = useMemo(() => {
-    if (!appointment) return false;
-    return appointment.status !== 'paid' && appointment.status !== 'cancelled';
+  useEffect(() => {
+    if (appointment) {
+      setSelectedStatus(appointment.status);
+      if (appointment.status !== 'cancelled') {
+        setCancellationReason('');
+      } else if (appointment.cancellation_reason) {
+        setCancellationReason(appointment.cancellation_reason);
+      }
+    }
   }, [appointment]);
 
-  const isScheduled = useMemo(() => {
-    if (!appointment) return false;
-    return appointment.status === 'scheduled';
-  }, [appointment]);
+  const handleClose = useCallback(() => {
+    setCancellationReason('');
+    setError('');
+    setSelectedStatus(null);
+    onClose();
+  }, [onClose]);
 
-  const handlePayment = useCallback(async () => {
-    if (!appointment || !paidAmount) return;
+  const handleUpdateStatus = useCallback(async () => {
+    if (!appointment || !selectedStatus) return;
 
-    const amount = parseFloat(paidAmount);
-    if (isNaN(amount) || amount < 0) {
-      setError('Please enter a valid amount (minimum 0)');
+    if (selectedStatus === 'cancelled' && !cancellationReason.trim()) {
+      toast.error('Cancellation reason is required.');
       return;
     }
 
@@ -56,45 +63,44 @@ export default function AppointmentStatusDialog({
     setError('');
 
     try {
+      let updateData: any;
+      
+      switch (selectedStatus) {
+        case 'scheduled':
+          updateData = { status: 'scheduled' as const };
+          break;
+        case 'confirmed':
+          updateData = { status: 'confirmed' as const };
+          break;
+        case 'completed':
+          updateData = { status: 'completed' as const };
+          break;
+        case 'cancelled':
+          updateData = { status: 'cancelled' as const, cancellation_reason: cancellationReason.trim() };
+          break;
+        case 'no_show':
+          updateData = { status: 'no_show' as const };
+          break;
+        default:
+          throw new Error('Invalid status');
+      }
+
       const updatedAppointment = await appointmentsRepository.updateAppointmentStatus(
         appointment.id,
-        { status: 'completed', paid_amount: amount }
+        updateData
       );
+      
       onStatusUpdated(updatedAppointment);
+      toast.success('Appointment status updated successfully.');
       handleClose();
     } catch (error) {
-      setError(error instanceof Error ? error.message : 'Failed to update payment status');
+      const errorMessage = error instanceof Error ? error.message : 'Failed to update appointment status. Please try again.';
+      setError(errorMessage);
+      toast.error(errorMessage);
     } finally {
       setIsUpdating(false);
     }
-  }, [appointment, paidAmount, onStatusUpdated]);
-
-  const handleCancellation = useCallback(async () => {
-    if (!appointment || !cancellationReason.trim()) return;
-
-    setIsUpdating(true);
-    setError('');
-
-    try {
-      const updatedAppointment = await appointmentsRepository.updateAppointmentStatus(
-        appointment.id,
-        { status: 'cancelled', cancellation_reason: cancellationReason.trim() }
-      );
-      onStatusUpdated(updatedAppointment);
-      handleClose();
-    } catch (error) {
-      setError(error instanceof Error ? error.message : 'Failed to cancel appointment');
-    } finally {
-      setIsUpdating(false);
-    }
-  }, [appointment, cancellationReason, onStatusUpdated]);
-
-  const handleClose = useCallback(() => {
-    setPaidAmount('');
-    setCancellationReason('');
-    setError('');
-    onClose();
-  }, [onClose]);
+  }, [appointment, selectedStatus, cancellationReason, onStatusUpdated, handleClose]);
 
   const handleMoreOptions = useCallback(() => {
     handleClose();
@@ -106,49 +112,15 @@ export default function AppointmentStatusDialog({
     onInvoice();
   }, [handleClose, onInvoice]);
 
-  const handleNoAnswer = useCallback(async () => {
-    if (!appointment) return;
-
-    setIsUpdating(true);
-    setError('');
-
-    try {
-      const updatedAppointment = await appointmentsRepository.updateAppointmentStatus(
-        appointment.id,
-        { status: 'no_answer' }
-      );
-      onStatusUpdated(updatedAppointment);
-      handleClose();
-    } catch (error) {
-      setError(error instanceof Error ? error.message : 'Failed to update appointment status');
-    } finally {
-      setIsUpdating(false);
-    }
-  }, [appointment, onStatusUpdated]);
-
-  const handleNoShow = useCallback(async () => {
-    if (!appointment) return;
-
-    setIsUpdating(true);
-    setError('');
-
-    try {
-      const updatedAppointment = await appointmentsRepository.updateAppointmentStatus(
-        appointment.id,
-        { status: 'no_show' }
-      );
-      onStatusUpdated(updatedAppointment);
-      handleClose();
-    } catch (error) {
-      setError(error instanceof Error ? error.message : 'Failed to update appointment status');
-    } finally {
-      setIsUpdating(false);
-    }
-  }, [appointment, onStatusUpdated]);
-
   const handleWhatsAppReminder = useCallback(() => {
     toast.info("WhatsApp is not configured yet.");
   }, []);
+
+  const isUpdateDisabled = useMemo(() => {
+    if (!selectedStatus || isUpdating) return true;
+    if (selectedStatus === 'cancelled' && !cancellationReason.trim()) return true;
+    return false;
+  }, [selectedStatus, cancellationReason, isUpdating]);
 
   const patientName = useMemo(() => {
     if (!appointment) return '';
@@ -180,122 +152,48 @@ export default function AppointmentStatusDialog({
           </div>
         )}
 
-        <div className="grid gap-4 grid-cols-2">
-          {canUpdateStatus && (
-            <>
-              {/* Payment Section - Only for scheduled appointments */}
-              {isScheduled && (
-                <div className="space-y-3 p-4 border rounded-lg">
-                  <div className="flex items-center gap-2">
-                    <DollarSign className="h-4 w-4 text-green-600" />
-                    <Label className="text-sm font-medium">Mark as Paid</Label>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="paidAmount" className="text-xs">
-                      Amount Paid
-                    </Label>
-                    <Input
-                      id="paidAmount"
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      placeholder="Enter amount"
-                      value={paidAmount}
-                      onChange={(e) => setPaidAmount(e.target.value)}
-                      disabled={isUpdating}
-                    />
-                  </div>
-                  <Button
-                    onClick={handlePayment}
-                    disabled={isUpdating || !paidAmount}
-                    className="w-full bg-green-600 hover:bg-green-700"
-                  >
-                    {isUpdating ? 'Processing...' : 'Mark as Paid'}
-                  </Button>
-                </div>
-              )}
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="status">Status</Label>
+            <Select
+              value={selectedStatus || undefined}
+              onValueChange={setSelectedStatus}
+              disabled={isUpdating}
+            >
+              <SelectTrigger id="status">
+                <SelectValue placeholder="Select Status..." />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="scheduled">Scheduled</SelectItem>
+                <SelectItem value="confirmed">Confirmed</SelectItem>
+                <SelectItem value="completed">Completed</SelectItem>
+                <SelectItem value="cancelled">Cancelled</SelectItem>
+                <SelectItem value="no_show">No-Show</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-              {/* Cancellation Section - Always available for non-cancelled/non-paid appointments */}
-              <div className="space-y-3 p-4 border rounded-lg">
-                <div className="flex items-center gap-2">
-                  <X className="h-4 w-4 text-red-600" />
-                  <Label className="text-sm font-medium">Cancel Appointment</Label>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="cancellationReason" className="text-xs">
-                    Cancellation Reason
-                  </Label>
-                  <Textarea
-                    id="cancellationReason"
-                    placeholder="Enter reason for cancellation"
-                    value={cancellationReason}
-                    onChange={(e) => setCancellationReason(e.target.value)}
-                    disabled={isUpdating}
-                    rows={2}
-                  />
-                </div>
-                <Button
-                  onClick={handleCancellation}
-                  disabled={isUpdating || !cancellationReason.trim()}
-                  variant="destructive"
-                  className="w-full"
-                >
-                  {isUpdating ? 'Processing...' : 'Cancel Appointment'}
-                </Button>
-              </div>
-
-              {/* No Answer Section */}
-              <div className="space-y-3 p-4 border rounded-lg flex flex-col justify-between gap-1">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <PhoneOff className="h-4 w-4 text-gray-600" />
-                    <Label className="text-sm font-medium">No Answer</Label>
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    Mark this appointment as no answer when the patient doesn't respond to calls.
-                  </p>
-                </div>
-                <Button
-                  onClick={handleNoAnswer}
-                  disabled={isUpdating}
-                  variant="outline"
-                  className="w-full bg-gray-500 text-white hover:bg-gray-600 hover:text-white"
-                >
-                  {isUpdating ? 'Processing...' : 'Mark as No Answer'}
-                </Button>
-              </div>
-
-              {/* No Show Section */}
-              <div className="space-y-3 p-4 border rounded-lg flex flex-col justify-between gap-1">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <UserX className="h-4 w-4 text-gray-600" />
-                    <Label className="text-sm font-medium">No Show</Label>
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    Mark this appointment as no show when the patient doesn't attend.
-                  </p>
-                </div>
-                <Button
-                  onClick={handleNoShow}
-                  disabled={isUpdating}
-                  variant="outline"
-                  className="w-full bg-gray-500 text-white hover:bg-gray-600 hover:text-white"
-                >
-                  {isUpdating ? 'Processing...' : 'Mark as No Show'}
-                </Button>
-              </div>
-            </>
-          )}
-
-          {!canUpdateStatus && (
-            <div className="p-4 bg-muted/50 rounded-lg text-center col-span-2">
-              <p className="text-sm text-muted-foreground">
-                This appointment is already {appointment.status}.
-                No status updates available.
-              </p>
+          {selectedStatus === 'cancelled' && (
+            <div className="space-y-2">
+              <Label htmlFor="cancellationReason">Cancellation Reason</Label>
+              <Input
+                id="cancellationReason"
+                placeholder="Enter reason for cancellation"
+                value={cancellationReason}
+                onChange={(e) => setCancellationReason(e.target.value)}
+                disabled={isUpdating}
+                required
+              />
             </div>
           )}
+
+          <Button
+            onClick={handleUpdateStatus}
+            disabled={isUpdateDisabled}
+            className="w-full"
+          >
+            {isUpdating ? 'Updating...' : 'Update Status'}
+          </Button>
         </div>
 
         <DialogFooter className="flex justify-between">

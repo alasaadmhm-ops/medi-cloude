@@ -85,7 +85,9 @@ export class AppointmentsRepository {
   async updateAppointmentStatus(
     id: number, 
     data: 
-      | { status: "completed"; paid_amount: number } 
+      | { status: "scheduled" }
+      | { status: "confirmed" }
+      | { status: "completed"; paid_amount?: number } 
       | { status: "cancelled"; cancellation_reason: string }
       | { status: "no_answer" }
       | { status: "no_show" }
