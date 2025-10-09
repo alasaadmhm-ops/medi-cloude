@@ -71,6 +71,44 @@ const patientSchema = yup.object({
 })
 
 
+function FileNumberComponent({ value, onChange }: any) {
+  const [isGenerating, setIsGenerating] = useState(false)
+  
+  const handleGenerate = async () => {
+    try {
+      setIsGenerating(true)
+      const fileNumber = await patientsRepository.generateFileNumber()
+      onChange(fileNumber)
+      toast.success('File number generated successfully')
+    } catch (error) {
+      toast.error('Failed to generate file number')
+      console.error('Error generating file number:', error)
+    } finally {
+      setIsGenerating(false)
+    }
+  }
+  
+  return (
+    <div className="flex gap-2">
+      <Input
+        value={value?.toString() || ''}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={`MC${new Date().getFullYear()}-000000`}
+        className="flex-1"
+      />
+      <Button
+        type="button"
+        variant="outline"
+        size="icon"
+        onClick={handleGenerate}
+        disabled={isGenerating}
+      >
+        <Sparkles className="h-4 w-4" />
+      </Button>
+    </div>
+  )
+}
+
 // Define the field configurations for the form
 const patientFieldConfigs: CrudFieldProps[] = [
   {
@@ -78,43 +116,7 @@ const patientFieldConfigs: CrudFieldProps[] = [
     label: 'File Number',
     type: 'custom' as const,
     required: true,
-    component: ({ value, onChange }: any) => {
-      const [isGenerating, setIsGenerating] = useState(false)
-      
-      const handleGenerate = async () => {
-        try {
-          setIsGenerating(true)
-          const fileNumber = await patientsRepository.generateFileNumber()
-          onChange(fileNumber)
-          toast.success('File number generated successfully')
-        } catch (error) {
-          toast.error('Failed to generate file number')
-          console.error('Error generating file number:', error)
-        } finally {
-          setIsGenerating(false)
-        }
-      }
-      
-      return (
-        <div className="flex gap-2">
-          <Input
-            value={value?.toString() || ''}
-            onChange={(e) => onChange(e.target.value)}
-            placeholder={`MC${new Date().getFullYear()}-000000`}
-            className="flex-1"
-          />
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            onClick={handleGenerate}
-            disabled={isGenerating}
-          >
-            <Sparkles className="h-4 w-4" />
-          </Button>
-        </div>
-      )
-    },
+    component: FileNumberComponent
   },
   // Personal Information
   {
