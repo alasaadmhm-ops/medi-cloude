@@ -266,7 +266,7 @@ export default function DoctorPatientsList() {
     },
     {
       name: 'sensitivities',
-      label: 'Sensitivities',
+      label: 'Allergies',
       type: 'sensitivities' as const,
     },
     {

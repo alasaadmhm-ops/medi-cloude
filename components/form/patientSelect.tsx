@@ -40,7 +40,7 @@ export default function PatientSelect({
                 className={className}
                 onAdd={handleAddPatient}
                 addButtonText="Add"
-                labelKey={(option) => `${option.first_name} ${option.last_name}`}
+                labelKey={(option) => `${option.first_name} ${option.last_name || ''}`.trim()}
                 valueKey="id"
                 emptyText="No patients found"
                 searchable={true}

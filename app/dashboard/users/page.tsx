@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react'
-import CRUD from '@/components/widgets/crud'
+import CRUD, { CrudFieldProps } from '@/components/widgets/crud'
 import { usePageHeader } from '@/hooks/use-page-header'
 import { Users as UsersIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
@@ -19,7 +19,7 @@ const userSchema = yup.object({
   role_ids: yup.array().of(yup.number().required()).required('At least one role is required'),
 })
 
-const userFieldConfigs = [
+const userFieldConfigs: CrudFieldProps[] = [
   {
     name: 'name',
     label: 'Name',
@@ -95,7 +95,7 @@ const userColumns: ColumnDef<any, any>[] = [
     header: 'Roles',
     cell: ({ getValue }) => {
       const roles = getValue()
-      return roles ? roles.map((role: any) => role.display_name).join(', ') : '-'
+      return roles && roles.length > 0 ? roles.map((role: any) => role.display_name).join(', ') : '-'
     },
   },
 ]
@@ -105,6 +105,8 @@ export default function Users() {
   const t = useTranslations('pages')
   
   usePageHeader(UsersIcon, t('users'))
+
+  const canAccess = canAccessUserManagement()
 
   if (!canAccessUserManagement()) {
     return (
@@ -117,12 +119,16 @@ export default function Users() {
       resourceEndpoint="users"
       schema={userSchema}
       fieldConfigs={userFieldConfigs}
+      viewFieldConfigs={viewUserFieldConfigs}
       tableColumns={userColumns}
       title="Users Management"
       createButtonText="Add New User"
       hasPagination={true}
       hasSearch={true}
-      viewFieldConfigs={viewUserFieldConfigs}
+      mapItemData={(item) => ({
+        ...item,
+        role_ids: item.roles.map((role: any) => role.id),
+      })}
       searchPlaceholder="Search users by name or email..."
     />
   )

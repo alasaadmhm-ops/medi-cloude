@@ -144,7 +144,10 @@ export interface LeaveType {
 }
 
 export interface StaffLeaveBalance {
+  used_annual_leave: number
   annual_leave_balance: number
+  used_sick_leave: number
   sick_leave_balance: number
+  used_personal_leave: number
   personal_leave_balance: number
 }

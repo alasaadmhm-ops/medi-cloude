@@ -68,10 +68,10 @@ export function useRolePermissions() {
       hasPermission(UserPermission.BACKOFFICE_SURGERIES_DELETE),
 
     canAccessBackofficeLabs: () =>
-      hasPermission(UserPermission.BACKOFFICE_LABS_CREATE) ||
-      hasPermission(UserPermission.BACKOFFICE_LABS_READ) ||
-      hasPermission(UserPermission.BACKOFFICE_LABS_UPDATE) ||
-      hasPermission(UserPermission.BACKOFFICE_LABS_DELETE),
+      hasPermission(UserPermission.MANAGE_LAB_ORDERS) ||
+      hasPermission(UserPermission.MANAGE_LAB_ORDERS) ||
+      hasPermission(UserPermission.MANAGE_LAB_ORDERS) ||
+      hasPermission(UserPermission.MANAGE_LAB_ORDERS),
   };
 
   return {
@@ -270,18 +270,18 @@ export function useRolePermissions() {
       hasPermission(UserPermission.BACKOFFICE_SURGERIES_DELETE),
 
     canCreateBackofficeLabs: () =>
-      hasPermission(UserPermission.BACKOFFICE_LABS_CREATE),
+      hasPermission(UserPermission.MANAGE_LAB_ORDERS),
     canReadBackofficeLabs: () =>
-      hasPermission(UserPermission.BACKOFFICE_LABS_READ),
+      hasPermission(UserPermission.MANAGE_LAB_ORDERS),
     canUpdateBackofficeLabs: () =>
-      hasPermission(UserPermission.BACKOFFICE_LABS_UPDATE),
+      hasPermission(UserPermission.MANAGE_LAB_ORDERS),
     canDeleteBackofficeLabs: () =>
-      hasPermission(UserPermission.BACKOFFICE_LABS_DELETE),
+      hasPermission(UserPermission.MANAGE_LAB_ORDERS),
 
     canManageLabOrders: () =>
       hasPermission(UserPermission.MANAGE_LAB_ORDERS),
     canViewLabOrders: () =>
-      hasPermission(UserPermission.VIEW_LAB_ORDERS),
+      hasPermission(UserPermission.MANAGE_LAB_ORDERS),
 
     canCreateBackofficeLabItemCategories: () => hasPermission(UserPermission.MANAGE_LAB_ORDERS),
 
@@ -289,7 +289,7 @@ export function useRolePermissions() {
       hasPermission(UserPermission.MANAGE_LAB_ORDERS),
 
     canReadBackofficeLabItems: () =>
-      hasPermission(UserPermission.VIEW_LAB_ORDERS),
+      hasPermission(UserPermission.MANAGE_LAB_ORDERS),
 
     canUpdateBackofficeLabItems: () =>
       hasPermission(UserPermission.MANAGE_LAB_ORDERS),
@@ -342,11 +342,12 @@ export function useRolePermissions() {
       hasPermission(UserPermission.MANAGE_TREATMENT_PLANS),
 
     // Module access functions - returns true if user has any permission for the module
-    canAccessUserManagement: () =>
-      hasPermission(UserPermission.USER_CREATE) ||
-      hasPermission(UserPermission.USER_READ) ||
-      hasPermission(UserPermission.USER_UPDATE) ||
-      hasPermission(UserPermission.USER_DELETE),
+    canAccessUserManagement: () => {
+      console.log('canAccessUserManagement')
+      console.log(UserPermission.USER_CREATE, UserPermission.USER_READ, UserPermission.USER_UPDATE, UserPermission.USER_DELETE)
+      console.log(hasPermission(UserPermission.USER_CREATE), hasPermission(UserPermission.USER_READ), hasPermission(UserPermission.USER_UPDATE), hasPermission(UserPermission.USER_DELETE))
+      return hasPermission(UserPermission.USER_CREATE) || hasPermission(UserPermission.USER_READ) || hasPermission(UserPermission.USER_UPDATE) ||hasPermission(UserPermission.USER_DELETE)
+    },
 
     canAccessRoleManagement: () =>
       hasPermission(UserPermission.ROLE_MANAGE) ||

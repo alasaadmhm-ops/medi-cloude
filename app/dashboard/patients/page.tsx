@@ -1,16 +1,20 @@
 'use client'
 
-import React from 'react'
+import React, { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import CRUD from '@/components/widgets/crud'
+import CRUD, { CrudFieldProps } from '@/components/widgets/crud'
 import DoctorPatientsList from '@/components/widgets/doctorPatients'
 import { useAuthStore } from '@/providers/AuthProvider'
 import { usePageHeader } from '@/hooks/use-page-header'
-import { Users } from 'lucide-react'
+import { Users, Sparkles } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import * as yup from 'yup'
 import { ColumnDef } from '@tanstack/react-table'
 import { UserRole } from '@/types'
+import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
+import { patientsRepository } from '@/lib/repositories/patients.repository'
+import { toast } from 'sonner'
 
 // Define the validation schema for patient data
 const patientSchema = yup.object({
@@ -66,15 +70,51 @@ const patientSchema = yup.object({
   ).default([]),
 })
 
+
 // Define the field configurations for the form
-const patientFieldConfigs = [
+const patientFieldConfigs: CrudFieldProps[] = [
   {
     name: 'file_number',
     label: 'File Number',
-    type: 'text' as const,
-    placeholder: 'Enter file number',
+    type: 'custom' as const,
     required: true,
-    onlyNumbers: true
+    component: ({ value, onChange }: any) => {
+      const [isGenerating, setIsGenerating] = useState(false)
+      
+      const handleGenerate = async () => {
+        try {
+          setIsGenerating(true)
+          const fileNumber = await patientsRepository.generateFileNumber()
+          onChange(fileNumber)
+          toast.success('File number generated successfully')
+        } catch (error) {
+          toast.error('Failed to generate file number')
+          console.error('Error generating file number:', error)
+        } finally {
+          setIsGenerating(false)
+        }
+      }
+      
+      return (
+        <div className="flex gap-2">
+          <Input
+            value={value?.toString() || ''}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder={`MC${new Date().getFullYear()}-000000`}
+            className="flex-1"
+          />
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={handleGenerate}
+            disabled={isGenerating}
+          >
+            <Sparkles className="h-4 w-4" />
+          </Button>
+        </div>
+      )
+    },
   },
   // Personal Information
   {
@@ -82,24 +122,21 @@ const patientFieldConfigs = [
     label: 'First Name',
     type: 'text' as const,
     placeholder: 'Enter first name',
-    required: true,
-    onlyLetters: true
+    required: true
   },
   {
     name: 'last_name',
     label: 'Last Name',
     type: 'text' as const,
     placeholder: 'Enter last name',
-    required: true,
-    onlyLetters: true
+    required: true
   },
   {
     name: 'phone_number',
     label: 'Phone Number',
     type: 'text' as const,
     placeholder: 'Enter phone number',
-    required: true,
-    onlyNumbers: true
+    required: true
   },
   {
     name: 'birthdate',
@@ -217,7 +254,7 @@ const patientFieldConfigs = [
   },
   {
     name: 'sensitivities',
-    label: 'Sensitivities',
+    label: 'Allergies',
     type: 'sensitivities' as const,
   },
   {

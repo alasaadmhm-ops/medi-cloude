@@ -2,6 +2,7 @@
 export { TextCrudField } from './TextCrudField'
 export { ServerErrorDisplay } from './ServerErrorDisplay'
 export { NumberCrudField } from './NumberCrudField'
+export { MoneyCrudField } from './MoneyCrudField'
 export { BooleanCrudField } from './BooleanCrudField'
 export { TextareaCrudField } from './TextareaCrudField'
 export { SelectCrudField } from './SelectCrudField'

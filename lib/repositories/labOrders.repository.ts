@@ -59,6 +59,25 @@ export interface LabOrderFilters {
   is_lab_paid?: boolean;
 }
 
+export interface LabOrderDocument {
+  id: number;
+  file_name: string;
+  file_type: string;
+  file_size: number | null;
+  formatted_file_size: string;
+  notes: string | null;
+  is_image: boolean;
+  is_pdf: boolean;
+  is_3d_file: boolean;
+  download_url: string;
+  uploaded_by: {
+    id: number;
+    name: string;
+  };
+  created_at: string;
+  updated_at: string;
+}
+
 export class LabOrdersRepository {
   private baseUrl = "lab-orders/orders";
 
@@ -98,13 +117,13 @@ export class LabOrdersRepository {
   }
 
   // Document management
-  async getDocuments(orderId: number): Promise<any[]> {
-    const response = await apiClient.get<any[]>(`${this.baseUrl}/${orderId}/documents`);
+  async getDocuments(orderId: number): Promise<LabOrderDocument[]> {
+    const response = await apiClient.get<LabOrderDocument[]>(`${this.baseUrl}/${orderId}/documents`);
     return response.data;
   }
 
-  async uploadDocument(orderId: number, formData: FormData): Promise<any> {
-    const response = await apiClient.post<any>(`${this.baseUrl}/${orderId}/documents`, formData);
+  async uploadDocument(orderId: number, formData: FormData): Promise<LabOrderDocument> {
+    const response = await apiClient.post<LabOrderDocument>(`${this.baseUrl}/${orderId}/documents`, formData);
     return response.data;
   }
 

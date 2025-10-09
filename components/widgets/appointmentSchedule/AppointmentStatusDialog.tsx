@@ -81,6 +81,9 @@ export default function AppointmentStatusDialog({
         case 'no_show':
           updateData = { status: 'no_show' as const };
           break;
+        case 'no_answer':
+          updateData = { status: 'no_answer' as const };
+          break;
         default:
           throw new Error('Invalid status');
       }
@@ -131,7 +134,7 @@ export default function AppointmentStatusDialog({
 
   return (
     <Dialog open={open} onOpenChange={(open) => !open && handleClose()}>
-      <DialogContent className="sm:max-w-3xl">
+      <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>
             Appointment Actions
@@ -160,7 +163,7 @@ export default function AppointmentStatusDialog({
               onValueChange={setSelectedStatus}
               disabled={isUpdating}
             >
-              <SelectTrigger id="status">
+              <SelectTrigger className='w-full' id="status">
                 <SelectValue placeholder="Select Status..." />
               </SelectTrigger>
               <SelectContent>
@@ -168,7 +171,7 @@ export default function AppointmentStatusDialog({
                 <SelectItem value="confirmed">Confirmed</SelectItem>
                 <SelectItem value="completed">Completed</SelectItem>
                 <SelectItem value="cancelled">Cancelled</SelectItem>
-                <SelectItem value="no_show">No-Show</SelectItem>
+                <SelectItem value="no_answer">No Answer</SelectItem>
               </SelectContent>
             </Select>
           </div>

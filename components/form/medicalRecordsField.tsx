@@ -32,7 +32,7 @@ const SelectComponents = {
 const SelectLabels = {
   surgeries: 'Surgery',
   medicines: 'Medicine',
-  sensitivities: 'Sensitivity',
+  sensitivities: 'Allergy',
   diseases: 'Disease',
 }
 

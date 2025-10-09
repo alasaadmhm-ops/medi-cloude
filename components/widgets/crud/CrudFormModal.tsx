@@ -12,6 +12,7 @@ import { CrudFormField, CrudFieldProps, FieldType } from './CrudFormFields'
 import { Entity } from '@/types'
 import { CrudRepository } from '@/lib/repositories/crud.repository'
 import useCrudForm from './use-crud-create-form'
+import { Loader2 } from 'lucide-react'
 
 interface CrudFormModalProps {
   open: boolean
@@ -21,6 +22,7 @@ interface CrudFormModalProps {
   fieldConfigs: CrudFieldProps[]
   editItem?: Entity<any>
   onSuccess?: (apiRes: any) => void
+  mapItemData?: (item: Entity<any>) => Entity<any>
 }
 
 function CrudFormModal({
@@ -30,7 +32,8 @@ function CrudFormModal({
   schema,
   fieldConfigs,
   editItem,
-  onSuccess
+  onSuccess,
+  mapItemData
 }: CrudFormModalProps) {
   const t = useTranslations()
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -60,16 +63,18 @@ function CrudFormModal({
     onSuccess: handleSuccess
   })
 
+  const preparedEditItem = useMemo(() => (mapItemData && editItem) ? mapItemData?.(editItem) : editItem, [editItem, mapItemData])
+
   const form = useForm({
     resolver: yupResolver(schema as any),
-    defaultValues: getInitialValues(editItem),
+    defaultValues: getInitialValues(preparedEditItem),
   })
 
   useEffect(() => {
     if (open) {
-      form.reset(getInitialValues(editItem))
+      form.reset(getInitialValues(preparedEditItem))
     }
-  }, [open, editItem, getInitialValues])
+  }, [open, preparedEditItem, getInitialValues])
 
   const onSubmit = async (data: Record<string, any>) => {
     setIsSubmitting(true)
@@ -100,7 +105,7 @@ function CrudFormModal({
       <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
-            {editItem ? t('crud.edit_item') || 'Edit Item' : t('crud.create_item') || 'Create Item'}
+            {preparedEditItem ? t('crud.edit_item') || 'Edit Item' : t('crud.create_item') || 'Create Item'}
           </DialogTitle>
         </DialogHeader>
 
@@ -132,11 +137,11 @@ function CrudFormModal({
               >
                 {(isSubmitting || loading) ? (
                   <>
-                    <span className="mr-2">⏳</span>
+                    <Loader2 className="w-4 h-4 ms-2 animate-spin" />
                     {t('common.saving') || 'Saving...'}
                   </>
                 ) : (
-                  editItem ? (t('common.update') || 'Update') : (t('common.create') || 'Create')
+                  preparedEditItem ? (t('common.update') || 'Update') : (t('common.create') || 'Create')
                 )}
               </Button>
             </DialogFooter>

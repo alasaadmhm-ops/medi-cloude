@@ -83,7 +83,7 @@ export const createAuthStore = (initState: AuthState = defaultAuthState) => {
         if (response.token) {
           const roles = new Set<UserRole>(response.roles?.map(role => role.name as unknown as UserRole) || []);
           const permissions = new Set<UserPermission>(response.permissions?.map(permission => permission.name as unknown as UserPermission) || []);
-          
+          console.log(permissions)
           set({
             user: response.user,
             token: response.token,
@@ -188,6 +188,9 @@ export const createAuthStore = (initState: AuthState = defaultAuthState) => {
     hasPermission: (permission?: UserPermission) => {
       if (!permission) return true;
       const { permissions } = get();
+      if (permission?.startsWith('users.')) {
+        console.log(permissions)
+      }
       return permissions.has(permission);
     },
   }));

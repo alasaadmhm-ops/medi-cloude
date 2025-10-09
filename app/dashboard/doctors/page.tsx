@@ -307,6 +307,11 @@ export default function Doctors() {
       useRepo={() => new DoctorsRepository()}
       hasSearch={false}
       searchPlaceholder="Search doctors by name, email, or license number..."
+      mapItemData={(item) => ({
+        ...item,
+        clinic_ids: item.clinics.map((clinic: any) => clinic.id),
+        medical_specialty_ids: item.medical_specialties.map((specialty: any) => specialty.id),
+      })}
     />
   )
 }

@@ -76,18 +76,6 @@ const viewFieldConfigs: CrudFieldProps[] = [
     type: 'text' as const,
   },
   {
-    name: 'patient',
-    label: 'Patient',
-    type: 'custom' as const,
-    component: (p) =><p>{JSON.stringify(p)}</p>,
-  },
-  {
-    name: 'clinic',
-    label: 'Clinic',
-    type: 'custom' as const,
-    component: (p) =><p>{JSON.stringify(p)}</p>,
-  },
-  {
     name: 'payment_type',
     label: 'Payment Type',
     type: 'text' as const,
@@ -153,7 +141,7 @@ const columns: ColumnDef<Invoice>[] = [
     }
   },
   {
-    accessorKey: 'total_amount',
+    accessorKey: 'amounts.final_amount',
     header: 'Total Amount',
     cell: ({ getValue }) => {
       const value = getValue() as any
@@ -161,7 +149,7 @@ const columns: ColumnDef<Invoice>[] = [
     }
   },
   {
-    accessorKey: 'paid_amount',
+    accessorKey: 'amounts.paid_amount',
     header: 'Paid Amount',
     cell: ({ getValue }) => {
       const value = getValue() as any
@@ -169,7 +157,7 @@ const columns: ColumnDef<Invoice>[] = [
     }
   },
   {
-    accessorKey: 'remaining_amount',
+    accessorKey: 'amounts.outstanding_balance',
     header: 'Remaining',
     cell: ({ getValue }) => {
       const value = getValue() as any
@@ -193,6 +181,7 @@ const columns: ColumnDef<Invoice>[] = [
     }
   }
 ]
+
 
 export default function InvoicesPage() {
   const t = useTranslations('pages')
@@ -267,8 +256,6 @@ export default function InvoicesPage() {
       description="Manage patient invoices, payments, and billing records"
       createButtonText="Create Invoice"
       hasPagination={true}
-      hasSearch={true}
-      searchPlaceholder="Search by invoice number, patient name, or clinic..."
       useRepo={() => invoicesRepository}
       createPermission={UserPermission.BILLING_INVOICES_CREATE}
       updatePermission={UserPermission.BILLING_INVOICES_UPDATE}

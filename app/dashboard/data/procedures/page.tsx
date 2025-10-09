@@ -3,10 +3,11 @@
 import React from 'react'
 import CRUD from '@/components/widgets/crud'
 import { usePageHeader } from '@/hooks/use-page-header'
-import { Stethoscope } from 'lucide-react'
+import { Check, Stethoscope, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import * as yup from 'yup'
 import { UserPermission } from '@/types'
+import { ColumnDef } from '@tanstack/react-table'
 
 const procedureSchema = yup.object({
   name: yup.string().required('Name is required'),
@@ -68,6 +69,37 @@ const procedureFieldConfigs = [
   },
 ]
 
+const columnConfigs: ColumnDef<any, any>[] = [
+  {
+    accessorKey: 'name',
+    header: 'Procedure Name',
+  },
+  {
+    accessorKey: 'status',
+    header: 'Status',
+    cell: ({ getValue }) => {
+      const value = getValue()
+      return value === 'active' ? <Check className='size-4' /> : <X className='size-4' />
+    },
+  },
+  {
+    accessorKey: 'code',
+    header: 'Procedure Code',
+  },
+  {
+    accessorKey: 'est_cost',
+    header: 'Estimated Cost',
+  },
+  {
+    accessorKey: 'est_sessions_num',
+    header: 'Estimated Sessions Number',
+  },
+  {
+    accessorKey: 'procedure_type_id',
+    header: 'Procedure Type',
+  }
+]
+
 export default function ProceduresPage() {
   const t = useTranslations('pages')
   
@@ -77,6 +109,7 @@ export default function ProceduresPage() {
   return (
     <CRUD
       resourceEndpoint="backoffice/procedures"
+      tableColumns={columnConfigs}
       schema={procedureSchema}
       fieldConfigs={procedureFieldConfigs}
       title="Procedures Management"

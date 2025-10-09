@@ -69,7 +69,7 @@ function DataNav() {
       canAccess: canAccessBackofficeSensitivities(),
     },
     {
-      label: 'Sensitivities',
+      label: 'Allergies',
       href: '/dashboard/data/sensitivities',
       icon: Heart,
       canAccess: canAccessBackofficeSensitivities(),
@@ -111,7 +111,7 @@ function DataNav() {
         const Icon = item.icon
 
         return (
-          <Link key={item.href} href={item.href}>
+          <Link key={item.href} href={item.href} prefetch>
             <Button
               variant={isActive ? 'default' : 'ghost'}
               className={clsx(

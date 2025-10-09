@@ -24,7 +24,7 @@ export default function SensitivitySelect({
             className={className}
             onAdd={onAddSensitivity}
             addButtonText="Add"
-            emptyText="No sensitivities found"
+            emptyText="No allergies found"
         />
     )
 }

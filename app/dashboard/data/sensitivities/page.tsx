@@ -42,7 +42,7 @@ export default function SensitivitiesPage() {
       resourceEndpoint="backoffice/sensitivities"
       schema={sensitivitySchema}
       fieldConfigs={sensitivityFieldConfigs}
-      title="Sensitivities Management"
+      title="Allergies Management"
       createButtonText="Add New Sensitivity"
       hasPagination={true}
       createPermission={UserPermission.BACKOFFICE_SENSITIVITIES_CREATE}

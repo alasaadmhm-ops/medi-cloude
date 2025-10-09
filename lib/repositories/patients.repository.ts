@@ -109,6 +109,19 @@ export class PatientsRepository extends CrudRepository<Patient> {
       );
     }
   }
+
+  async generateFileNumber(): Promise<string> {
+    try {
+      const response = await apiClient.get<{file_number: string}>('/patients/generate-file-number');
+      return response.data.file_number;
+    } catch (error) {
+      throw new Error(
+        `Failed to generate file number: ${
+          error instanceof Error ? error.message : "Unknown error"
+        }`
+      );
+    }
+  }
 }
 
 export const patientsRepository = new PatientsRepository();

@@ -174,11 +174,11 @@ export const PatientTab = memo(({ visit }: PatientTabProps) => {
 
       {/* Allergies & Sensitivities */}
       <MedicalRecordCard
-        title="Allergies & Sensitivities"
-        description="Allergies and sensitivities"
+        title="Allergies"
+        description="Allergies"
         icon={<AlertTriangle className="h-5 w-5 mr-2" />}
         items={patient.sensitivities}
-        emptyMessage="No allergies or sensitivities recorded for this patient."
+        emptyMessage="No allergies recorded for this patient."
         emptyIcon={<AlertTriangle className="h-12 w-12 mx-auto text-muted-foreground mb-4" />}
       >
         {(sensitivity, index) => <SensitivityCard sensitivity={sensitivity} index={index} />}

@@ -52,10 +52,9 @@ const paymentFieldConfigs: CrudFieldProps[] = [
   {
     name: 'clinic_id',
     label: 'Clinic',
-    type: 'select' as const,
+    type: 'clinic-select' as const,
     placeholder: 'Select clinic',
-    required: true,
-    options: []
+    required: true
   },
   {
     name: 'notes',

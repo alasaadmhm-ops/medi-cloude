@@ -5,6 +5,7 @@ import { Control } from 'react-hook-form'
 import {
   TextCrudField,
   NumberCrudField,
+  MoneyCrudField,
   BooleanCrudField,
   TextareaCrudField,
   SelectCrudField,
@@ -36,10 +37,12 @@ import InsuranceRecordsField from '@/components/form/insuranceRecordsField'
 import MedicalRecordsField from '@/components/form/medicalRecordsField'
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { SensitivityTypeSelectCrudField } from './fields/SensitivityTypeSelectCrudField'
+import { UnitSelectCrudField } from './fields/UnitSelectCrudField'
 
 type FieldType =
   | 'text'
   | 'number'
+  | 'money'
   | 'boolean'
   | 'textarea'
   | 'select'
@@ -75,6 +78,7 @@ type FieldType =
   | 'items-category-select'
   | 'items-select'
   | 'procedure-select'
+  | 'unit-select'
   | 'custom'
 
 // Configuration types (used for fieldConfigs array)
@@ -96,6 +100,11 @@ interface NumberFieldConfig extends BaseFieldConfig {
   placeholder?: string
   min?: number
   max?: number
+}
+
+interface MoneyFieldConfig extends BaseFieldConfig {
+  type: 'money'
+  placeholder?: string
 }
 
 interface BooleanFieldConfig extends BaseFieldConfig {
@@ -274,6 +283,11 @@ interface ProcedureSelectFieldConfig extends BaseFieldConfig {
   placeholder?: string
 }
 
+interface UnitSelectFieldConfig extends BaseFieldConfig {
+  type: 'unit-select'
+  placeholder?: string
+}
+
 
 
 interface CustomFieldComponentProps extends BaseFieldComponentProps {
@@ -284,6 +298,7 @@ interface CustomFieldComponentProps extends BaseFieldComponentProps {
 type CrudFieldProps =
   | TextFieldConfig
   | NumberFieldConfig
+  | MoneyFieldConfig
   | BooleanFieldConfig
   | TextareaFieldConfig
   | SelectFieldConfig
@@ -318,6 +333,7 @@ type CrudFieldProps =
   | CustomFieldConfig
   | TreatmentPlanDoctorsFieldConfig
   | TreatmentPlanProceduresFieldConfig
+  | UnitSelectFieldConfig
 
 // Internal component types (with control prop)
 interface BaseFieldComponentProps extends BaseFieldConfig {
@@ -337,6 +353,11 @@ interface NumberFieldComponentProps extends BaseFieldComponentProps {
   placeholder?: string
   min?: number
   max?: number
+}
+
+interface MoneyFieldComponentProps extends BaseFieldComponentProps {
+  type: 'money'
+  placeholder?: string
 }
 
 interface BooleanFieldComponentProps extends BaseFieldComponentProps {
@@ -488,9 +509,15 @@ interface ProcedureSelectFieldComponentProps extends BaseFieldComponentProps {
   placeholder?: string
 }
 
+interface UnitSelectFieldComponentProps extends BaseFieldComponentProps {
+  type: 'unit-select'
+  placeholder?: string
+}
+
 type CrudFieldComponentProps =
   | TextFieldComponentProps
   | NumberFieldComponentProps
+  | MoneyFieldComponentProps
   | BooleanFieldComponentProps
   | TextareaFieldComponentProps
   | SelectFieldComponentProps
@@ -524,6 +551,7 @@ type CrudFieldComponentProps =
   | ItemsSelectFieldComponentProps
   | ProcedureSelectFieldComponentProps
   | CustomFieldComponentProps
+  | UnitSelectFieldComponentProps
 
 export function CrudFormField(props: CrudFieldComponentProps) {
   const { name, label, control, required, type, serverError } = props
@@ -552,6 +580,18 @@ export function CrudFormField(props: CrudFieldComponentProps) {
           placeholder={props.placeholder}
           min={props.min}
           max={props.max}
+          required={required}
+          serverError={serverError}
+        />
+      )
+
+    case 'money':
+      return (
+        <MoneyCrudField
+          control={control}
+          name={name}
+          label={label}
+          placeholder={props.placeholder}
           required={required}
           serverError={serverError}
         />
@@ -784,7 +824,7 @@ export function CrudFormField(props: CrudFieldComponentProps) {
           label={label}
           placeholder={props.placeholder}
           required={required}
-          type="password"
+          type="text"
           serverError={serverError}
         />
       )
@@ -838,6 +878,18 @@ export function CrudFormField(props: CrudFieldComponentProps) {
     case 'lab-item-select':
       return (
         <LabItemSelectCrudField
+          control={control}
+          name={name}
+          label={label}
+          placeholder={props.placeholder}
+          required={required}
+          serverError={serverError}
+        />
+      )
+
+    case 'unit-select':
+      return (
+        <UnitSelectCrudField
           control={control}
           name={name}
           label={label}

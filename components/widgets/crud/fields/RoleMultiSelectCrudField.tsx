@@ -12,7 +12,7 @@ interface RoleMultiSelectCrudFieldProps {
   serverError?: string
 }
 
-export function RoleMultiSelectCrudField({ control, name, label, placeholder, required , serverError}: RoleMultiSelectCrudFieldProps) {
+export function RoleMultiSelectCrudField({ control, name, label, placeholder, required, serverError }: RoleMultiSelectCrudFieldProps) {
   return (
     <FormField
       control={control}

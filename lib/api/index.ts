@@ -98,7 +98,7 @@ class ApiClient {
           toast.error(errorMessage)
         }
       },
-      timeout: 1000 * 30,
+      timeout: 1000 * 120,
     })
   }
 
@@ -106,7 +106,7 @@ class ApiClient {
     return this.client(url, { method: 'GET', ...options })
   }
 
-  async post<T>(url: string, data?: any, options?: any): Promise<ApiResponse<T>> {
+  async post<T>(url: string, data?: Record<string, any> | FormData, options?: any): Promise<ApiResponse<T>> {
     const config: any = { method: 'POST', body: data, ...options }
     return this.client(url, config)
   }

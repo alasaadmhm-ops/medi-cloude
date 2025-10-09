@@ -117,8 +117,8 @@
         "data_procedures": "Procedures",
         "data_procedure_types": "Procedure Types",
         "data_referrals": "Referrals",
-        "data_sensitivities": "Sensitivities",
-        "data_sensitivity_types": "Sensitivity Types",
+        "data_sensitivities": "Allergies",
+        "data_sensitivity_types": "Allergy Types",
         "data_surgeries": "Surgeries",
         "offers": "Offers"
     },

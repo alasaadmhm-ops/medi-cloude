@@ -129,6 +129,7 @@ export default function AddDocumentsToOrder({
                         type="button"
                         variant="ghost"
                         size="sm"
+                        disabled={loading}
                         onClick={() => handleRemoveDocument(document.id)}
                         className="h-6 w-6 p-0"
                       >
@@ -142,6 +143,7 @@ export default function AddDocumentsToOrder({
                       <Textarea
                         id={`notes-${document.id}`}
                         value={document.notes}
+                        disabled={loading}
                         onChange={(e) => handleNotesChange(document.id, e.target.value)}
                         placeholder="Add notes for this document..."
                         className="mt-1"
@@ -162,7 +164,6 @@ export default function AddDocumentsToOrder({
           <Button
             onClick={handleSubmit}
             disabled={documents.length === 0 || loading}
-            className="bg-blue-600 hover:bg-blue-700"
           >
             {loading ? 'Uploading...' : `Upload ${documents.length} Document${documents.length !== 1 ? 's' : ''}`}
           </Button>

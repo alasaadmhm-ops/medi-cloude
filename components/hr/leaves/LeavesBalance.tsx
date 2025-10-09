@@ -44,12 +44,16 @@ export default function LeaveBalance() {
                                         {leaveBalance.annual_leave_balance} days
                                     </span>
                                 </div>
-                                {leaveBalance.annual_leave_balance > 0 && (
-                                    <Progress
-                                        value={Math.min((leaveBalance.annual_leave_balance / 30) * 100, 100)}
-                                        className="mt-2"
-                                    />
-                                )}
+                                <div className="flex justify-between text-sm text-muted-foreground">
+                                    <span>{t('used')}:</span>
+                                    <span>
+                                        {leaveBalance.used_annual_leave || 0} days
+                                    </span>
+                                </div>
+                                <Progress
+                                    value={Math.min((Math.max(leaveBalance.annual_leave_balance - leaveBalance.used_annual_leave, 0) / leaveBalance.annual_leave_balance) * 100, 100)}
+                                    className="mt-2"
+                                />
                             </div>
                         </CardContent>
                     </Card>
@@ -72,12 +76,16 @@ export default function LeaveBalance() {
                                         {leaveBalance.sick_leave_balance} days
                                     </span>
                                 </div>
-                                {leaveBalance.sick_leave_balance > 0 && (
-                                    <Progress
-                                        value={Math.min((leaveBalance.sick_leave_balance / 15) * 100, 100)}
-                                        className="mt-2"
-                                    />
-                                )}
+                                <div className="flex justify-between text-sm text-muted-foreground">
+                                    <span>{t('used')}:</span>
+                                    <span>
+                                        {leaveBalance.used_sick_leave || 0} days
+                                    </span>
+                                </div>
+                                <Progress
+                                    value={Math.min((Math.max(leaveBalance.sick_leave_balance - leaveBalance.used_sick_leave, 0) / leaveBalance.sick_leave_balance) * 100, 100)}
+                                    className="mt-2"
+                                />
                             </div>
                         </CardContent>
                     </Card>
@@ -100,12 +108,16 @@ export default function LeaveBalance() {
                                         {leaveBalance.personal_leave_balance} days
                                     </span>
                                 </div>
-                                {leaveBalance.personal_leave_balance > 0 && (
-                                    <Progress
-                                        value={Math.min((leaveBalance.personal_leave_balance / 10) * 100, 100)}
-                                        className="mt-2"
-                                    />
-                                )}
+                                <div className="flex justify-between text-sm text-muted-foreground">
+                                    <span>{t('used')}:</span>
+                                    <span>
+                                        {leaveBalance.used_personal_leave || 0} days
+                                    </span>
+                                </div>
+                                <Progress
+                                    value={Math.min((Math.max(leaveBalance.personal_leave_balance - leaveBalance.used_personal_leave, 0) / leaveBalance.personal_leave_balance) * 100, 100)}
+                                    className="mt-2"
+                                />
                             </div>
                         </CardContent>
                     </Card>

@@ -1,9 +1,9 @@
 export enum UserPermission {
     // User Management
-    USER_CREATE = 'user.create',
-    USER_READ = 'user.read',
-    USER_UPDATE = 'user.update',
-    USER_DELETE = 'user.delete',
+    USER_CREATE = 'users.create',
+    USER_READ = 'users.read',
+    USER_UPDATE = 'users.update',
+    USER_DELETE = 'users.delete',
     
     // Role Management
     ROLE_MANAGE = 'role.manage',

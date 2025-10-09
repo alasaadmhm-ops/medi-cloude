@@ -126,8 +126,6 @@ export default function MyLeavesPage() {
         description={t('description')}
         createButtonText={t('request_leave')}
         hasPagination={true}
-        hasSearch={true}
-        searchPlaceholder={t('search_placeholder')}
         useRepo={() => staffLeavesRepository}
         disableUpdate={true}
         disableDelete={true}

@@ -17,7 +17,6 @@ import CrudSearchInput from './CrudSearchInput'
 import DocumentUploadModal from './DocumentUploadModal'
 import PatientDocumentsDialog from '../PatientDocumentsDialog'
 import { CrudFieldProps, FieldType } from './CrudFormFields'
-import useTraceUpdate from '@/hooks/useTraceUpdate'
 import { useRolePermissions } from '@/hooks/use-role-permissions'
 
 export interface CRUDRef {
@@ -52,6 +51,7 @@ interface CRUDProps {
   updatePermission?: UserPermission
   createPermission?: UserPermission
   onCreated?: (item: Entity<any>) => void
+  mapItemData?: (item: Entity<any>) => Entity<any>
 }
 
 const CRUD = forwardRef<CRUDRef, CRUDProps>(({
@@ -82,6 +82,7 @@ const CRUD = forwardRef<CRUDRef, CRUDProps>(({
   updatePermission,
   createPermission,
   onCreated,
+  mapItemData,
 }, ref) => {
   const { hasPermission } = useRolePermissions()
   const t = useTranslations()
@@ -282,6 +283,7 @@ const CRUD = forwardRef<CRUDRef, CRUDProps>(({
         schema={schema}
         fieldConfigs={fieldConfigs}
         onSuccess={handleFormSuccess}
+        mapItemData={mapItemData}
       />
 
       {/* View Modal */}
@@ -302,6 +304,7 @@ const CRUD = forwardRef<CRUDRef, CRUDProps>(({
         fieldConfigs={fieldConfigs}
         editItem={editingItem}
         onSuccess={handleFormSuccess}
+        mapItemData={mapItemData}
       />
 
       {/* Document Upload Modal */}

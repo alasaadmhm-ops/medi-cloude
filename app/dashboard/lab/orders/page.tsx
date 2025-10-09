@@ -3,7 +3,7 @@
 import React, { useState, useRef } from 'react'
 import CRUD, { CrudFieldProps } from '@/components/widgets/crud'
 import { usePageHeader } from '@/hooks/use-page-header'
-import { FlaskConical } from 'lucide-react'
+import { FileLineChart, FlaskConical } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import * as yup from 'yup'
 import { UserPermission } from '@/types'
@@ -11,8 +11,9 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { labOrdersRepository } from '@/lib/repositories'
 import { ColumnDef } from '@tanstack/react-table'
-import { Truck, FileText } from 'lucide-react'
+import { Truck, FileText, Eye } from 'lucide-react'
 import AddDocumentsToOrder from '@/components/lab/AddDocumentsToOrder'
+import ViewOrderDocuments from '@/components/lab/ViewOrderDocuments'
 import { CRUDRef } from '@/components/widgets/crud'
 
 const labOrderSchema = yup.object({
@@ -65,7 +66,7 @@ const labOrderFieldConfigs = [
   {
     name: 'cost',
     label: 'Cost',
-    type: 'number' as const,
+    type: 'money' as const,
     placeholder: 'Enter cost',
     required: true,
   },
@@ -222,6 +223,7 @@ export default function LabOrdersPage() {
   
   const [loading, setLoading] = useState(false)
   const [documentsDialogOpen, setDocumentsDialogOpen] = useState(false)
+  const [viewDocumentsDialogOpen, setViewDocumentsDialogOpen] = useState(false)
   const [selectedOrderId, setSelectedOrderId] = useState<number | null>(null)
   const [selectedOrderNumber, setSelectedOrderNumber] = useState<string>('')
 
@@ -275,6 +277,12 @@ export default function LabOrdersPage() {
     setDocumentsDialogOpen(true)
   }
 
+  const handleShowDocuments = (order: any) => {
+    setSelectedOrderId(order.id)
+    setSelectedOrderNumber(order.order_number)
+    setViewDocumentsDialogOpen(true)
+  }
+
   const crudRef = useRef<CRUDRef>(null)
 
   return (
@@ -292,7 +300,7 @@ export default function LabOrdersPage() {
         createPermission={UserPermission.MANAGE_LAB_ORDERS}
         updatePermission={UserPermission.MANAGE_LAB_ORDERS}
         deletePermission={UserPermission.MANAGE_LAB_ORDERS}
-        viewPermission={UserPermission.VIEW_LAB_ORDERS}
+        viewPermission={UserPermission.MANAGE_LAB_ORDERS}
         customActions={(item) => (
           <div className="flex gap-2 items-center">
             <div className="flex gap-1">
@@ -322,9 +330,18 @@ export default function LabOrdersPage() {
               <Button
                 variant="ghost"
                 size="sm"
+                onClick={() => handleShowDocuments(item)}
+                className="h-8 w-8 p-0"
+                title="Show documents"
+              >
+                <FileLineChart className="h-4 w-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
                 onClick={() => handleAddDocumentsToExistingOrder(item)}
                 className="h-8 w-8 p-0"
-                title="View details"
+                title="Add documents"
               >
                 <FileText className="h-4 w-4" />
               </Button>
@@ -335,13 +352,21 @@ export default function LabOrdersPage() {
       />
 
       {selectedOrderId && (
-        <AddDocumentsToOrder
-          open={documentsDialogOpen}
-          onClose={() => setDocumentsDialogOpen(false)}
-          orderId={selectedOrderId}
-          orderNumber={selectedOrderNumber}
-          onDocumentsAdded={handleDocumentsAdded}
-        />
+        <>
+          <AddDocumentsToOrder
+            open={documentsDialogOpen}
+            onClose={() => setDocumentsDialogOpen(false)}
+            orderId={selectedOrderId}
+            orderNumber={selectedOrderNumber}
+            onDocumentsAdded={handleDocumentsAdded}
+          />
+          <ViewOrderDocuments
+            open={viewDocumentsDialogOpen}
+            onClose={() => setViewDocumentsDialogOpen(false)}
+            orderId={selectedOrderId}
+            orderNumber={selectedOrderNumber}
+          />
+        </>
       )}
     </>
   )
