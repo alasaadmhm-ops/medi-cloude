@@ -80,6 +80,7 @@
     },
     "appointments": {
         "status": {
+            "scheduled": "Scheduled",
             "confirmed": "Confirmed",
             "pending": "Pending",
             "cancelled": "Cancelled",
