@@ -11,12 +11,12 @@ import { paymentsRepository } from '@/lib/repositories'
 import { Payment } from '@/types/billing'
 import { ColumnDef } from '@tanstack/react-table'
 import { useCurrency } from '@/hooks/use-currency'
+import PaymentMethodSelector from '@/components/billing/PaymentMethodSelector'
 
 const paymentSchema = yup.object({
   invoice_id: yup.number().required('Invoice is required'),
   amount: yup.number().positive('Amount must be positive').required('Amount is required'),
-  payment_method: yup.string().oneOf(['cash', 'card', 'bank_transfer']).required('Payment method is required'),
-  clinic_id: yup.number().required('Clinic is required'),
+  payment_method: yup.string().oneOf(['cash', 'online', 'tabby', 'card']).required('Payment method is required'),
   notes: yup.string(),
 })
 
@@ -24,37 +24,23 @@ const paymentFieldConfigs: CrudFieldProps[] = [
   {
     name: 'invoice_id',
     label: 'Invoice',
-    type: 'select' as const,
+    type: 'invoice-select' as const,
     placeholder: 'Select invoice',
-    required: true,
-    options: []
+    required: true
   },
   {
     name: 'amount',
     label: 'Amount',
-    type: 'number' as const,
+    type: 'money' as const,
     placeholder: 'Enter payment amount',
-    required: true,
-    min: 0.01
+    required: true
   },
   {
     name: 'payment_method',
     label: 'Payment Method',
-    type: 'select' as const,
-    placeholder: 'Select payment method',
+    type: 'custom' as const,
     required: true,
-    options: [
-      { value: 'cash', label: 'Cash' },
-      { value: 'card', label: 'Card' },
-      { value: 'bank_transfer', label: 'Bank Transfer' }
-    ]
-  },
-  {
-    name: 'clinic_id',
-    label: 'Clinic',
-    type: 'clinic-select' as const,
-    placeholder: 'Select clinic',
-    required: true
+    component: PaymentMethodSelector
   },
   {
     name: 'notes',
@@ -128,8 +114,9 @@ export default function PaymentsPage() {
         const value = getValue() as any
         const methods = {
           'cash': 'Cash',
-          'card': 'Card',
-          'bank_transfer': 'Bank Transfer'
+          'online': 'Online',
+          'tabby': 'Tabby',
+          'card': 'Card'
         }
         return methods[value as keyof typeof methods] || value || '-'
       }

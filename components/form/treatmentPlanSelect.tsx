@@ -83,7 +83,7 @@ export default function TreatmentPlanSelect({
               {treatmentPlans.map((plan) => (
                 <CommandItem
                   key={plan.id}
-                  value={`${plan.patient?.first_name} ${plan.patient?.last_name} ${plan.description}`}
+                  value={`${plan.patient?.first_name} ${plan.patient?.last_name || ''} ${plan.description}`}
                   onSelect={() => {
                     onValueChange(plan.id === value ? undefined : plan.id)
                     setOpen(false)
@@ -96,7 +96,7 @@ export default function TreatmentPlanSelect({
                     )}
                   />
                   <div className="flex flex-col">
-                    <span>{`${plan.patient?.first_name} ${plan.patient?.last_name}`}</span>
+                    <span>{`${plan.patient?.first_name} ${plan.patient?.last_name || ''}`}</span>
                     <span className="text-sm text-muted-foreground">{plan.description}</span>
                     <span className="text-xs text-muted-foreground">
                       Status: {plan.status} | {plan.procedures?.length || 0} procedures

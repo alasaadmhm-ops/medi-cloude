@@ -1,15 +1,14 @@
+import { Visit } from "./visits";
+
 export interface CreateAppointmentData {
   patient_id: number;
   doctor_id: number;
-  clinic_id: number;
+  clinic_id?: number;
   appointment_date: string;
   start_time: string;
   end_time: string;
   appointment_type: 'consultation' | 'follow_up' | 'emergency' | 'routine_checkup';
-  reason: string;
   notes?: string;
-  fee: number;
-  procedure_id?: number | null;
 }
 
 export interface AppointmentApiResponse {
@@ -78,9 +77,7 @@ export interface AppointmentApiResponse {
     created_at: string;
     updated_at: string;
   };
-  visit?: {
-    id: number
-  }
+  visit?: Visit
 }
 
 export interface UpdateAppointmentData extends Partial<CreateAppointmentData> {

@@ -210,7 +210,7 @@ export default function TreatmentPlansPage() {
         const patient = row.original.patient
         return patient ? (
           <div className="flex flex-col">
-            <span className="font-medium">{`${patient.first_name} ${patient.last_name}`}</span>
+            <span className="font-medium">{`${patient.first_name} ${patient.last_name || ''}`}</span>
             <span className="text-sm text-muted-foreground">{patient.file_number}</span>
           </div>
         ) : '-'
@@ -223,7 +223,7 @@ export default function TreatmentPlansPage() {
         const doctor = row.original.main_doctor
         return doctor ? (
           <div className="flex flex-col">
-            <span className="font-medium">{`Dr. ${doctor.first_name} ${doctor.last_name}`}</span>
+            <span className="font-medium">{`Dr. ${doctor.first_name} ${doctor.last_name || ''}`}</span>
             {doctor.specialty && (
               <span className="text-sm text-muted-foreground">{doctor.specialty.name}</span>
             )}

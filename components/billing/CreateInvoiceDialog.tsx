@@ -5,21 +5,23 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import ProcedureSelect from '@/components/form/procedureSelect';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { AlertTriangle, Plus, Trash2, Calendar } from 'lucide-react';
-import { AppointmentApiResponse } from '@/types/appointments';
+import { AlertTriangle, Plus, Trash2, Calendar, Receipt } from 'lucide-react';
 import { CreateInvoiceData, InvoiceDetail, InstallmentPlan } from '@/types/billing';
+import { Visit } from '@/types/visits';
 import { invoicesRepository } from '@/lib/repositories';
 import { money } from '@/lib/utils';
 import { toast } from 'sonner';
-import { DatePicker } from '../ui/date-picker';
-import { FormDatePicker } from '../ui/form-date-picker';
+import { useTranslations } from 'next-intl';
+import { MoneyInput } from '../ui/money-input';
+import PaymentMethodSelector from './PaymentMethodSelector';
 
 interface CreateInvoiceDialogProps {
-  appointment: AppointmentApiResponse | null;
+  visit: Visit | null;
   open: boolean;
   onClose: () => void;
   onSuccess: (invoice: any) => void;
@@ -32,33 +34,41 @@ interface Procedure {
 }
 
 export default function CreateInvoiceDialog({
-  appointment,
+  visit,
   open,
   onClose,
   onSuccess
 }: CreateInvoiceDialogProps) {
-  const [paymentType, setPaymentType] = useState<'cash' | 'installment'>('cash');
+  const t = useTranslations();
+  const [paymentType, setPaymentType] = useState<'direct' | 'installment'>('direct');
+  const [paymentMethod, setPaymentMethod] = useState<'cash' | 'online' | 'tabby' | 'card'>('cash');
   const [details, setDetails] = useState<InvoiceDetail[]>([
     {
       procedure_id: undefined,
       description: '',
       unit_price: 0,
       quantity: 1,
-      appointment_id: appointment?.id
     }
   ]);
-  const [installmentPlan, setInstallmentPlan] = useState<InstallmentPlan>({
-    num_installments: 3,
-    start_date: new Date().toISOString().split('T')[0],
-    frequency: 'monthly'
+  const [installmentPlan, setInstallmentPlan] = useState<InstallmentPlan & { payment_method?: string }>({
+    num_installments: 2,
+    start_date: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().split('T')[0], // Tomorrow
+    frequency: 'monthly',
+    payment_method: undefined,
   });
+  const [downPayment, setDownPayment] = useState<number>(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
 
   const totalAmount = useMemo(() => {
     return details.reduce((total, detail) => {
       const subtotal = detail.unit_price * detail.quantity;
-      const discountAmount = detail.discount_amount || 0;
+      let discountAmount = 0;
+      if (detail.discount_percentage) {
+        discountAmount = subtotal * (detail.discount_percentage / 100);
+      } else if (detail.discount_amount) {
+        discountAmount = detail.discount_amount;
+      }
       const insuranceCover = detail.insurance_cover_amount || 0;
       return total + subtotal - discountAmount - insuranceCover;
     }, 0);
@@ -70,9 +80,8 @@ export default function CreateInvoiceDialog({
       description: '',
       unit_price: 0,
       quantity: 1,
-      appointment_id: appointment?.id
     }]);
-  }, [appointment?.id]);
+  }, []);
 
   const removeDetail = useCallback((index: number) => {
     setDetails(prev => prev.filter((_, i) => i !== index));
@@ -84,25 +93,63 @@ export default function CreateInvoiceDialog({
 
       const updatedDetail = { ...detail, [field]: value };
 
-      // Handle procedure selection - update unit price from procedure fee
-      if (field === 'procedure_id' && value) {
+      // If procedure is selected, populate unit_price and description
+      if (field === 'procedure_id' && value && typeof value === 'object') {
         const procedure = value as Procedure;
+        updatedDetail.procedure_id = procedure.id;
         updatedDetail.unit_price = parseFloat(procedure.est_cost) || 0;
-        // Clear discount fields when procedure changes
-        updatedDetail.discount_amount = undefined;
-        updatedDetail.discount_percentage = undefined;
+        if (!updatedDetail.description) {
+          updatedDetail.description = procedure.name;
+        }
       }
 
-      // Handle discount amount - don't auto-calculate percentage
-      if (field === 'discount_amount') {
-        // Clear percentage when amount is set
-        updatedDetail.discount_percentage = undefined;
+      // If discount is cleared, clear discount_reason
+      if ((field === 'discount_amount' || field === 'discount_percentage') && !value) {
+        updatedDetail.discount_reason = '';
       }
 
-      // Handle discount percentage - don't auto-calculate amount
-      if (field === 'discount_percentage') {
-        // Clear amount when percentage is set
-        updatedDetail.discount_amount = undefined;
+      // Validate that discount + insurance doesn't exceed subtotal
+      const subtotal = updatedDetail.unit_price * updatedDetail.quantity;
+      if (subtotal > 0 && (field === 'discount_amount' || field === 'discount_percentage' || field === 'insurance_cover_amount')) {
+        let discountAmount = 0;
+        let insuranceAmount = updatedDetail.insurance_cover_amount || 0;
+
+        // Calculate discount amount based on type
+        if (field === 'discount_percentage') {
+          discountAmount = subtotal * ((value || 0) / 100);
+        } else if (field === 'discount_amount') {
+          discountAmount = value || 0;
+        } else {
+          // Calculate existing discount
+          if (updatedDetail.discount_percentage) {
+            discountAmount = subtotal * (updatedDetail.discount_percentage / 100);
+          } else if (updatedDetail.discount_amount) {
+            discountAmount = updatedDetail.discount_amount;
+          }
+        }
+
+        // Update insurance if that's what changed
+        if (field === 'insurance_cover_amount') {
+          insuranceAmount = value || 0;
+        }
+
+        // Check if total exceeds subtotal
+        const totalDeduction = discountAmount + insuranceAmount;
+        if (totalDeduction > subtotal) {
+          // Cap the value to not exceed subtotal
+          const maxAllowed = subtotal - (field === 'insurance_cover_amount' ? discountAmount : insuranceAmount);
+
+          if (field === 'discount_percentage') {
+            updatedDetail.discount_percentage = Math.min(value || 0, (maxAllowed / subtotal) * 100);
+            toast.error('Discount + Insurance cannot exceed 100% of subtotal');
+          } else if (field === 'discount_amount') {
+            updatedDetail.discount_amount = Math.min(value || 0, maxAllowed);
+            toast.error('Discount + Insurance cannot exceed 100% of subtotal');
+          } else if (field === 'insurance_cover_amount') {
+            updatedDetail.insurance_cover_amount = Math.min(value || 0, maxAllowed);
+            toast.error('Discount + Insurance cannot exceed 100% of subtotal');
+          }
+        }
       }
 
       return updatedDetail;
@@ -110,7 +157,7 @@ export default function CreateInvoiceDialog({
   }, []);
 
   const handleSubmit = useCallback(async () => {
-    if (!appointment) return;
+    if (!visit) return;
 
     const hasValidDetails = details.some(detail =>
       detail.procedure_id && detail.unit_price > 0
@@ -121,31 +168,72 @@ export default function CreateInvoiceDialog({
       return;
     }
 
+    // Validate discount reasons
+    const invalidDetails = details.filter(detail =>
+      (detail.discount_amount || detail.discount_percentage) && !detail.discount_reason
+    );
+    if (invalidDetails.length > 0) {
+      setError('Please provide a discount reason for all discounted items');
+      return;
+    }
+
+    // Validate down payment
+    if (paymentType === 'installment' && downPayment >= totalAmount) {
+      setError('Down payment must be less than total amount');
+      return;
+    }
+
+    // Validate payment method for down payment
+    if (paymentType === 'installment' && downPayment > 0 && !installmentPlan.payment_method) {
+      setError('Please select a payment method for the down payment');
+      return;
+    }
+
     setIsSubmitting(true);
     setError('');
 
     try {
+      const clinicId = visit.appointment?.clinic_id;
+
+      if (!clinicId) {
+        throw new Error('Clinic ID is required - appointment data is missing');
+      }
+
       const invoiceData: CreateInvoiceData = {
-        patient_id: appointment.patient.id,
-        clinic_id: appointment.clinic_id,
+        patient_id: visit.patient.id,
+        visit_id: visit.id,
+        clinic_id: clinicId,
         payment_type: paymentType,
         details: details.map(detail => {
-          const { discount_amount, discount_percentage, procedure_id, ...detailWithoutDiscount } = detail;
-          const discountData = discount_amount ? { discount_amount } : 
-                              discount_percentage ? { discount_percentage } : {};
-          
-          const item = {
-            ...detailWithoutDiscount,
-            procedure_id: procedure_id ? (procedure_id as any).id : null,
-            ...discountData
+          const { procedure_id, ...detailWithoutProcedure } = detail;
+          const discountData: any = {};
+
+          if (detail.discount_amount) {
+            discountData.discount_amount = detail.discount_amount;
+          } else if (detail.discount_percentage) {
+            discountData.discount_percentage = detail.discount_percentage;
+          }
+
+          return {
+            ...detailWithoutProcedure,
+            procedure_id: procedure_id ? (procedure_id as any).id || procedure_id : null,
+            ...discountData,
+            discount_reason: detail.discount_reason || undefined,
           };
-
-          delete item.description;
-
-          return item;
         }).filter(detail => detail.procedure_id && detail.unit_price > 0),
-        ...(paymentType === 'installment' && { installment_plan: installmentPlan })
       };
+
+      if (paymentType === 'direct') {
+        invoiceData.payment_method = paymentMethod;
+      } else {
+        invoiceData.down_payment = downPayment;
+        invoiceData.installment_plan = {
+          num_installments: installmentPlan.num_installments,
+          start_date: installmentPlan.start_date,
+          frequency: installmentPlan.frequency,
+          payment_method: downPayment > 0 ? (installmentPlan.payment_method as 'cash' | 'online' | 'tabby' | 'card' | undefined) : undefined,
+        };
+      }
 
       const invoice = await invoicesRepository.createInvoice(invoiceData);
       toast.success('Invoice created successfully');
@@ -157,299 +245,343 @@ export default function CreateInvoiceDialog({
     } finally {
       setIsSubmitting(false);
     }
-  }, [appointment, paymentType, details, installmentPlan, onSuccess]);
+  }, [visit, paymentType, paymentMethod, details, installmentPlan, downPayment, totalAmount, onSuccess]);
 
   const handleClose = useCallback(() => {
-    setPaymentType('cash');
+    setPaymentType('direct');
+    setPaymentMethod('cash');
     setDetails([{
       procedure_id: undefined,
       description: '',
       unit_price: 0,
       quantity: 1,
-      appointment_id: appointment?.id
     }]);
     setInstallmentPlan({
-      num_installments: 3,
-      start_date: new Date().toISOString().split('T')[0],
-      frequency: 'monthly'
+      num_installments: 2,
+      start_date: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+      frequency: 'monthly',
+      payment_method: undefined,
     });
+    setDownPayment(0);
     setError('');
     onClose();
-  }, [appointment?.id, onClose]);
+  }, [onClose]);
 
-  if (!appointment) return null;
-
-  const patientName = `${appointment.patient.first_name} ${appointment.patient.last_name}`;
+  if (!visit) return null;
 
   return (
     <Dialog open={open} onOpenChange={(open) => !open && handleClose()}>
-      <DialogContent className="sm:max-w-4xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-5xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Create Invoice</DialogTitle>
           <DialogDescription>
-            Create an invoice for {patientName} - {appointment.reason}
+            Create an invoice for {visit.patient.first_name} {visit.patient.last_name}
           </DialogDescription>
         </DialogHeader>
 
-        {error && (
-          <div className="flex items-center gap-2 p-3 bg-destructive/10 text-destructive rounded-md text-sm">
-            <AlertTriangle className="h-4 w-4 flex-shrink-0" />
-            {error}
-          </div>
-        )}
-
         <div className="space-y-6">
-          {/* Payment Type Selection */}
-          <Tabs value={paymentType} onValueChange={(value) => setPaymentType(value as 'cash' | 'installment')}>
-            <TabsList>
-              <TabsTrigger value="cash" className="flex items-center gap-2">
-                Cash Payment
-              </TabsTrigger>
-              <TabsTrigger value="installment" className="flex items-center gap-2">
-                <Calendar className="h-4 w-4" />
-                Installment Plan
-              </TabsTrigger>
+          {error && (
+            <div className="bg-destructive/15 text-destructive px-4 py-3 rounded-md flex items-start gap-2">
+              <AlertTriangle className="w-5 h-5 mt-0.5 flex-shrink-0" />
+              <p className="text-sm">{error}</p>
+            </div>
+          )}
+
+          <Tabs value={paymentType} onValueChange={(value) => setPaymentType(value as 'direct' | 'installment')}>
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="direct">Direct Payment</TabsTrigger>
+              <TabsTrigger value="installment">Installment Plan</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="installment" className="mt-4">
+            <TabsContent value="direct" className="space-y-4">
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg">Installment Plan Configuration</CardTitle>
+                  <CardTitle className="text-lg">Payment Method</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <PaymentMethodSelector
+                    value={paymentMethod}
+                    onChange={setPaymentMethod}
+                  />
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="installment" className="space-y-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">Installment Plan</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div className="space-y-2 w-full">
-                      <Label htmlFor="numInstallments">Number of Installments</Label>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="num-installments">Number of Installments</Label>
                       <Input
-                        id="numInstallments"
+                        id="num-installments"
                         type="number"
-                        className='w-full'
                         min="2"
                         max="24"
                         value={installmentPlan.num_installments}
                         onChange={(e) => setInstallmentPlan(prev => ({
                           ...prev,
-                          num_installments: parseInt(e.target.value) || 3
+                          num_installments: parseInt(e.target.value) || 2
                         }))}
                       />
                     </div>
-                    <div className="space-y-2 w-full">
-                      <Label htmlFor="startDate">Start Date</Label>
-                      <FormDatePicker
-                        value={installmentPlan.start_date ? new Date(installmentPlan.start_date) : undefined}
-                        onChange={(date) => setInstallmentPlan(prev => ({
-                          ...prev,
-                          start_date: date?.toISOString().split('T')[0] || ''
-                        }))}
-                        placeholder="Select expiry date"
-                      />
-                    </div>
-                    <div className="space-y-2 w-full">
+
+                    <div className="space-y-2">
                       <Label htmlFor="frequency">Frequency</Label>
                       <Select
                         value={installmentPlan.frequency}
-                        onValueChange={(value: 'weekly' | 'monthly' | 'quarterly' | 'yearly') =>
-                          setInstallmentPlan(prev => ({ ...prev, frequency: value }))
-                        }
+                        onValueChange={(value: any) => setInstallmentPlan(prev => ({ ...prev, frequency: value }))}
                       >
-                        <SelectTrigger className='w-full'>
+                        <SelectTrigger id="frequency">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="weekly">Weekly</SelectItem>
                           <SelectItem value="monthly">Monthly</SelectItem>
-                          <SelectItem value="quarterly">Quarterly</SelectItem>
-                          <SelectItem value="yearly">Yearly</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                   </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="start-date">Start Date</Label>
+                    <Input
+                      id="start-date"
+                      type="date"
+                      min={new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().split('T')[0]}
+                      value={installmentPlan.start_date}
+                      onChange={(e) => setInstallmentPlan(prev => ({ ...prev, start_date: e.target.value }))}
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="down-payment">Down Payment (Optional)</Label>
+                    <Input
+                      id="down-payment"
+                      type="number"
+                      min="0"
+                      max={totalAmount}
+                      step="0.01"
+                      value={downPayment}
+                      onChange={(e) => setDownPayment(parseFloat(e.target.value) || 0)}
+                      placeholder="0.00"
+                    />
+                    {downPayment > 0 && totalAmount > 0 && (
+                      <p className="text-sm text-muted-foreground">
+                        Remaining to installment: {money(totalAmount - downPayment)}
+                      </p>
+                    )}
+                  </div>
+
+                  {downPayment > 0 && (
+                    <div className="space-y-2">
+                      <PaymentMethodSelector
+                        value={installmentPlan.payment_method as any || 'cash'}
+                        onChange={(value) => setInstallmentPlan(prev => ({ ...prev, payment_method: value }))}
+                        label="Down Payment Method"
+                      />
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             </TabsContent>
           </Tabs>
 
-          {/* Invoice Details */}
+          {/* Invoice Details Section */}
           <Card>
-            <CardHeader>
-              <CardTitle className="text-lg flex items-center justify-between">
-                Invoice Details
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={addDetail}
-                  className="flex items-center gap-2"
-                >
-                  <Plus className="h-4 w-4" />
-                  Add Detail
-                </Button>
-              </CardTitle>
+            <CardHeader className="flex flex-row items-center justify-between">
+              <CardTitle className="text-lg">Invoice Details</CardTitle>
+              <Button type="button" variant="outline" size="sm" onClick={addDetail}>
+                <Plus className="w-4 h-4 mr-2" />
+                Add Item
+              </Button>
             </CardHeader>
             <CardContent className="space-y-4">
               {details.map((detail, index) => (
-                <div key={index} className="p-4 border rounded-lg space-y-4">
-                  <div className="flex items-center justify-between">
-                    <h4 className="font-medium">Detail #{index + 1}</h4>
+                <div key={index} className="border rounded-lg p-4 space-y-4">
+                  <div className="flex justify-between items-start">
+                    <h4 className="font-medium">Item {index + 1}</h4>
                     {details.length > 1 && (
                       <Button
                         type="button"
-                        variant="outline"
+                        variant="ghost"
                         size="sm"
                         onClick={() => removeDetail(index)}
-                        className="text-destructive hover:text-destructive"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="w-4 h-4 text-destructive" />
                       </Button>
                     )}
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor={`procedure-${index}`}>Procedure</Label>
+                      <Label>Procedure</Label>
                       <ProcedureSelect
-                        value={detail.procedure_id || null}
-                        onChange={(procedure) => updateDetail(index, 'procedure_id', procedure)}
-                        placeholder="Select procedure"
-                        allowNone={false}
+                        value={detail.procedure_id as any}
+                        onChange={(value) => updateDetail(index, 'procedure_id', value)}
                       />
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor={`unitPrice-${index}`}>Unit Price</Label>
-                      <div className="relative">
-                        <Input
-                          id={`unitPrice-${index}`}
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          placeholder="0.00"
-                          value={detail.unit_price}
-                          disabled={true}
-                          className="pr-16 bg-muted"
-                        />
-                        <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm text-muted-foreground">
-                          KWD
-                        </div>
-                      </div>
-                    </div>
-                  </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor={`quantity-${index}`}>Quantity</Label>
+                      <Label>Unit Price</Label>
+                      <MoneyInput disabled value={detail.unit_price} onChange={(value) => updateDetail(index, 'unit_price', value)} />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label>Quantity</Label>
                       <Input
-                        id={`quantity-${index}`}
                         type="number"
                         min="1"
                         value={detail.quantity}
                         onChange={(e) => updateDetail(index, 'quantity', parseInt(e.target.value) || 1)}
                       />
                     </div>
+
                     <div className="space-y-2">
-                      <Label htmlFor={`discountAmount-${index}`}>Discount Amount</Label>
-                      <div className="relative">
-                        <Input
-                          id={`discountAmount-${index}`}
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          placeholder="0.00"
-                          value={detail.discount_amount || ''}
-                          onChange={(e) => updateDetail(index, 'discount_amount', parseFloat(e.target.value) || 0)}
-                          className="pr-16"
-                          disabled={!!detail.discount_percentage}
-                        />
-                        <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm text-muted-foreground">
-                          KWD
-                        </div>
-                      </div>
+                      <Label>Discount Amount</Label>
+                      <MoneyInput
+                        value={detail.discount_amount || 0}
+                        onChange={(value) => updateDetail(index, 'discount_amount', value)}
+                        disabled={!!detail.discount_percentage}
+                      />
                     </div>
+
                     <div className="space-y-2">
-                      <Label htmlFor={`discountPercentage-${index}`}>Discount %</Label>
+                      <Label>Discount %</Label>
                       <Input
-                        id={`discountPercentage-${index}`}
                         type="number"
-                        step="0.1"
                         min="0"
                         max="100"
-                        placeholder="0.0"
+                        step="0.01"
                         value={detail.discount_percentage || ''}
-                        onChange={(e) => updateDetail(index, 'discount_percentage', parseFloat(e.target.value) || 0)}
-                        className="pr-8"
+                        onChange={(e) => updateDetail(index, 'discount_percentage', parseFloat(e.target.value) || undefined)}
                         disabled={!!detail.discount_amount}
                       />
                     </div>
+
                     <div className="space-y-2">
-                      <Label htmlFor={`insuranceCover-${index}`}>Insurance Cover</Label>
-                      <div className="relative">
-                        <Input
-                          id={`insuranceCover-${index}`}
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          placeholder="0.00"
-                          value={detail.insurance_cover_amount || ''}
-                          onChange={(e) => updateDetail(index, 'insurance_cover_amount', parseFloat(e.target.value) || 0)}
-                          className="pr-16"
-                        />
-                        <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm text-muted-foreground">
-                          KWD
+                      <Label>Insurance Cover</Label>
+                      <MoneyInput
+                        value={detail.insurance_cover_amount || 0}
+                        onChange={(value) => updateDetail(index, 'insurance_cover_amount', value)}
+                      />
+                    </div>
+                  </div>
+
+                  {(detail.discount_amount || detail.discount_percentage) && (
+                    <div className="space-y-2">
+                      <Label>Discount Reason *</Label>
+                      <Textarea
+                        value={detail.discount_reason || ''}
+                        onChange={(e) => updateDetail(index, 'discount_reason', e.target.value)}
+                        placeholder="Please provide a reason for the discount"
+                        rows={2}
+                        className={!detail.discount_reason ? 'border-destructive' : ''}
+                      />
+                    </div>
+                  )}
+
+
+                  {/* Show allocation breakdown if discount or insurance is applied */}
+                  {((detail.discount_amount || detail.discount_percentage || detail.insurance_cover_amount) && detail.unit_price > 0) && (
+                    <div className="text-xs text-muted-foreground bg-muted/50 p-2 rounded">
+                      <div className="flex justify-between">
+                        <span>Original Price:</span>
+                        <span>{money(detail.unit_price * detail.quantity)}</span>
+                      </div>
+                      {(detail.discount_amount || detail.discount_percentage) && (
+                        <div className="flex justify-between">
+                          <span>Discount {detail.discount_percentage ? `(${detail.discount_percentage}%)` : ''}:</span>
+                          <span>-{money(detail.discount_percentage
+                            ? (detail.unit_price * detail.quantity) * (detail.discount_percentage / 100)
+                            : detail.discount_amount || 0
+                          )}</span>
                         </div>
+                      )}
+                      {detail.insurance_cover_amount && (
+                        <div className="flex justify-between">
+                          <span>Insurance Cover:</span>
+                          <span>-{money(detail.insurance_cover_amount)}</span>
+                        </div>
+                      )}
+                      <div className="flex justify-between font-medium border-t border-border pt-1 mt-1">
+                        <span>Remaining:</span>
+                        <span>{money((() => {
+                          const subtotal = detail.unit_price * detail.quantity;
+                          const discount = detail.discount_percentage
+                            ? subtotal * (detail.discount_percentage / 100)
+                            : (detail.discount_amount || 0);
+                          const insurance = detail.insurance_cover_amount || 0;
+                          return Math.max(0, subtotal - discount - insurance);
+                        })())}</span>
                       </div>
                     </div>
-                  </div>
+                  )}
 
-                  {/* Subtotal for this detail */}
-                  <div className="flex justify-between items-center pt-2 border-t">
-                    <span className="text-sm font-medium">Subtotal:</span>
-                    <span className="text-sm font-medium">
-                      {money((detail.unit_price * detail.quantity) - (detail.discount_amount || 0) - (detail.insurance_cover_amount || 0))}
-                    </span>
+
+                  <div className="text-sm font-medium text-right">
+                    Subtotal: {money((() => {
+                      const subtotal = detail.unit_price * detail.quantity;
+                      let discountAmount = 0;
+                      if (detail.discount_percentage) {
+                        discountAmount = subtotal * (detail.discount_percentage / 100);
+                      } else if (detail.discount_amount) {
+                        discountAmount = detail.discount_amount;
+                      }
+                      return subtotal - discountAmount - (detail.insurance_cover_amount || 0);
+                    })())}
                   </div>
-                  {detail.discount_amount && detail.discount_amount > 0 && (
-                    <div className="text-xs text-muted-foreground">
-                      Discount: {money(detail.discount_amount)}
-                    </div>
-                  )}
-                  {detail.discount_percentage && detail.discount_percentage > 0 && (
-                    <div className="text-xs text-muted-foreground">
-                      Discount: {detail.discount_percentage.toFixed(1)}%
-                    </div>
-                  )}
                 </div>
               ))}
+
+              {/* Total Amount Display */}
+              <div className="mt-6 rounded-lg border-2 border-primary/20 bg-primary/5 p-5">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-medium text-muted-foreground">Total Amount</span>
+                  </div>
+                  <span className="text-xs text-muted-foreground">
+                    {details.length} {details.length === 1 ? 'Item' : 'Items'}
+                  </span>
+                </div>
+                
+                <div className="mt-3 text-3xl font-bold text-foreground">
+                  {money(totalAmount)}
+                </div>
+
+                {paymentType === 'installment' && downPayment > 0 && (
+                  <div className="mt-4 space-y-2 border-t pt-4">
+                    <div className="flex justify-between text-sm">
+                      <span className="text-muted-foreground">Down Payment</span>
+                      <span className="font-medium">{money(downPayment)}</span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <span className="text-muted-foreground">To be Financed</span>
+                      <span className="font-medium">{money(totalAmount - downPayment)}</span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <span className="text-muted-foreground">
+                        Per Installment ({installmentPlan.num_installments}x)
+                      </span>
+                      <span className="font-semibold text-primary">
+                        {money((totalAmount - downPayment) / installmentPlan.num_installments)}
+                      </span>
+                    </div>
+                  </div>
+                )}
+              </div>
             </CardContent>
           </Card>
-
-          {/* Total Amount - Integrated Display */}
-          <div className="bg-muted/50 rounded-lg p-6">
-            <div className="flex justify-between items-center text-xl font-semibold">
-              <span>Total Amount:</span>
-              <span className="text-primary">{money(totalAmount)}</span>
-            </div>
-            {paymentType === 'installment' && (
-              <div className="flex justify-between items-center text-sm text-muted-foreground mt-2">
-                <span>Per Installment ({installmentPlan.num_installments} installments):</span>
-                <span>{money(totalAmount / installmentPlan.num_installments)}</span>
-              </div>
-            )}
-          </div>
         </div>
 
         <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleClose}
-            disabled={isSubmitting}
-          >
+          <Button type="button" variant="outline" onClick={handleClose} disabled={isSubmitting}>
             Cancel
           </Button>
-          <Button
-            onClick={handleSubmit}
-            disabled={isSubmitting}
-            className="flex items-center gap-2"
-          >
+          <Button type="button" onClick={handleSubmit} disabled={isSubmitting}>
             {isSubmitting ? 'Creating...' : 'Create Invoice'}
           </Button>
         </DialogFooter>

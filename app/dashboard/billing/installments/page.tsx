@@ -11,90 +11,54 @@ import { installmentsRepository } from '@/lib/repositories'
 import { Installment } from '@/types/billing'
 import { ColumnDef } from '@tanstack/react-table'
 import { useCurrency } from '@/hooks/use-currency'
+import { Badge } from '@/components/ui/badge'
 
-const installmentSchema = yup.object({
-  installment_plan_id: yup.number().required('Installment plan is required'),
-  installment_number: yup.number().positive('Installment number must be positive').required('Installment number is required'),
-  amount: yup.number().positive('Amount must be positive').required('Amount is required'),
-  due_date: yup.date().required('Due date is required'),
-  status: yup.string().oneOf(['pending', 'paid', 'overdue']).required('Status is required'),
-})
+// Empty schema since we don't allow create/update
+const installmentSchema = yup.object({})
 
-const installmentFieldConfigs: CrudFieldProps[] = [
+// Empty field configs since we don't allow create/update
+const installmentFieldConfigs: CrudFieldProps[] = []
+
+const viewFieldConfigs: CrudFieldProps[] = [
   {
-    name: 'installment_plan_id',
-    label: 'Installment Plan',
-    type: 'select' as const,
-    placeholder: 'Select installment plan',
-    required: true,
-    options: [],
+    name: 'id',
+    label: 'Installment ID',
+    type: 'number' as const,
   },
   {
-    name: 'installment_number',
-    label: 'Installment Number',
-    type: 'number' as const,
-    placeholder: 'Enter installment number',
-    required: true,
-    min: 1
-  },
-  {
-    name: 'amount',
-    label: 'Amount',
-    type: 'number' as const,
-    placeholder: 'Enter installment amount',
-    required: true
+    name: 'installment_plan.invoice_number',
+    label: 'Invoice',
+    type: 'text' as const,
   },
   {
     name: 'due_date',
     label: 'Due Date',
     type: 'date' as const,
-    placeholder: 'Select due date',
-    required: true
   },
   {
-    name: 'status',
-    label: 'Status',
-    type: 'select' as const,
-    placeholder: 'Select status',
-    required: true,
-    options: [
-      { value: 'pending', label: 'Pending' },
-      { value: 'paid', label: 'Paid' },
-      { value: 'overdue', label: 'Overdue' }
-    ]
-  }
-]
-
-const viewFieldConfigs = [
-  {
-    name: 'installment_number',
-    label: 'Installment Number',
+    name: 'amount_due',
+    label: 'Amount Due',
     type: 'number' as const,
   },
   {
-    name: 'installment_plan',
-    label: 'Installment Plan',
-    type: 'text' as const,
-  },
-  {
-    name: 'amount',
-    label: 'Amount',
+    name: 'penalty_amount',
+    label: 'Penalty Amount',
     type: 'number' as const,
   },
   {
-    name: 'paid_amount',
-    label: 'Paid Amount',
+    name: 'total_amount_due',
+    label: 'Total Due (inc. Penalty)',
+    type: 'number' as const,
+  },
+  {
+    name: 'amount_paid',
+    label: 'Amount Paid',
     type: 'number' as const,
   },
   {
     name: 'remaining_amount',
-    label: 'Remaining Amount',
+    label: 'Remaining',
     type: 'number' as const,
-  },
-  {
-    name: 'due_date',
-    label: 'Due Date',
-    type: 'date' as const,
   },
   {
     name: 'status',
@@ -102,8 +66,8 @@ const viewFieldConfigs = [
     type: 'text' as const,
   },
   {
-    name: 'created_at',
-    label: 'Created Date',
+    name: 'paid_at',
+    label: 'Paid At',
     type: 'date' as const,
   }
 ]
@@ -114,45 +78,31 @@ export default function InstallmentsPage() {
   
   usePageHeader(Calendar, 'Installments Management')
 
+  const getStatusBadge = (status: string, isOverdue: boolean) => {
+    if (status === 'done') {
+      return <Badge variant="default" className="bg-green-500">Done</Badge>
+    }
+    if (status === 'delayed' || isOverdue) {
+      return <Badge variant="destructive">Overdue</Badge>
+    }
+    return <Badge variant="secondary">Pending</Badge>
+  }
+
   const columns: ColumnDef<Installment>[] = useMemo(() => [
     {
-      accessorKey: 'installment_number',
-      header: 'Installment #',
+      accessorKey: 'id',
+      header: 'ID',
       cell: ({ getValue }) => {
         const value = getValue()
-        return value ? `#${value}` : '-'
+        return `#${value}`
       }
     },
     {
       accessorKey: 'installment_plan',
-      header: 'Plan',
+      header: 'Invoice',
       cell: ({ getValue }) => {
         const plan = getValue() as any
-        return plan?.plan_name || '-'
-      }
-    },
-    {
-      accessorKey: 'amount',
-      header: 'Amount',
-      cell: ({ getValue }) => {
-        const value = getValue() as any
-        return value ? formatCurrency(value) : '-'
-      }
-    },
-    {
-      accessorKey: 'paid_amount',
-      header: 'Paid',
-      cell: ({ getValue }) => {
-        const value = getValue() as any
-        return value ? formatCurrency(value) : formatCurrency(0)
-      }
-    },
-    {
-      accessorKey: 'remaining_amount',
-      header: 'Remaining',
-      cell: ({ getValue }) => {
-        const value = getValue() as any
-        return value ? formatCurrency(value) : '-'
+        return plan?.invoice_number ? `${plan.invoice_number}` : '-'
       }
     },
     {
@@ -164,19 +114,60 @@ export default function InstallmentsPage() {
       }
     },
     {
-      accessorKey: 'status',
-      header: 'Status',
+      accessorKey: 'amount_due',
+      header: 'Amount Due',
       cell: ({ getValue }) => {
         const value = getValue() as any
-        return value ? value.charAt(0).toUpperCase() + value.slice(1) : '-'
+        return formatCurrency(value || 0)
       }
     },
     {
-      accessorKey: 'created_at',
-      header: 'Created Date',
+      accessorKey: 'penalty_amount',
+      header: 'Penalty',
       cell: ({ getValue }) => {
         const value = getValue() as any
-        return value ? new Date(value).toLocaleDateString() : '-'
+        return value > 0 ? (
+          <span className="text-red-600 font-medium">{formatCurrency(value)}</span>
+        ) : (
+          <span className="text-muted-foreground">-</span>
+        )
+      }
+    },
+    {
+      accessorKey: 'total_amount_due',
+      header: 'Total Due',
+      cell: ({ getValue }) => {
+        const value = getValue() as any
+        return <span className="font-medium">{formatCurrency(value || 0)}</span>
+      }
+    },
+    {
+      accessorKey: 'amount_paid',
+      header: 'Paid',
+      cell: ({ getValue }) => {
+        const value = getValue() as any
+        return formatCurrency(value || 0)
+      }
+    },
+    {
+      accessorKey: 'remaining_amount',
+      header: 'Remaining',
+      cell: ({ getValue }) => {
+        const value = getValue() as any
+        return value > 0 ? (
+          <span className="text-orange-600 font-medium">{formatCurrency(value)}</span>
+        ) : (
+          <span className="text-green-600">Paid</span>
+        )
+      }
+    },
+    {
+      accessorKey: 'status',
+      header: 'Status',
+      cell: ({ row }) => {
+        const status = row.getValue('status') as string
+        const isOverdue = (row.original as any).is_overdue
+        return getStatusBadge(status, isOverdue)
       }
     }
   ], [formatCurrency])
@@ -189,16 +180,16 @@ export default function InstallmentsPage() {
       viewFieldConfigs={viewFieldConfigs}
       tableColumns={columns}
       title="Installments"
-      description="Manage installment payments and schedules"
-      createButtonText="Create Installment"
+      description="View and track installment payment schedules. Installments are automatically created with invoice installment plans."
       hasPagination={true}
       hasSearch={true}
-      searchPlaceholder="Search by installment number, plan name, or status..."
+      searchPlaceholder="Search by invoice number or status..."
       useRepo={() => installmentsRepository}
-      // createPermission={UserPermission.BILLING_INSTALLMENTS_CREATE}
-      // updatePermission={UserPermission.BILLING_INSTALLMENTS_UPDATE}
-      // deletePermission={UserPermission.BILLING_INSTALLMENTS_DELETE}
       viewPermission={UserPermission.BILLING_INSTALLMENTS_READ}
+      // Installments are created automatically, so no create/edit/delete
+      disableCreate={true}
+      disableUpdate={true}
+      disableDelete={true}
     />
   )
 }

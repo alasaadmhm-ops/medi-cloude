@@ -24,7 +24,7 @@ export function MoneyInput({
   const { currencySymbol } = useCurrency()
 
   const formatDisplay = (val: number | string | undefined) => {
-    if (val === undefined || val === null || val === '') return ''
+    if (val === undefined || val === null || val === '') return '0.000'
     const num = typeof val === 'string' ? parseFloat(val) : val
     if (isNaN(num)) return ''
     return num.toLocaleString('en-US', {
@@ -35,6 +35,11 @@ export function MoneyInput({
 
   const [inputValue, setInputValue] = useState(formatDisplay(value))
 
+  useEffect(() => {
+    if (disabled) {
+      setInputValue(formatDisplay(value))
+    }
+  }, [value, disabled])
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const raw = e.target.value
@@ -51,7 +56,7 @@ export function MoneyInput({
     if (!isNaN(num)) {
       onChange?.(num)
     } else if (safe === '' || safe === '.') {
-      onChange?.(undefined)
+      onChange?.(0)
     }
   }
 
@@ -59,6 +64,12 @@ export function MoneyInput({
     // When leaving input: format nicely
     setInputValue(formatDisplay(value))
     onBlur?.()
+  }
+
+  const handleFocus = () => {
+    if (inputValue === '0.000') {
+      setInputValue('')
+    }
   }
 
   return (
@@ -70,6 +81,7 @@ export function MoneyInput({
         onChange={handleChange}
         onBlur={handleBlur}
         className={className}
+        onFocus={handleFocus}
         disabled={disabled}
       />
       <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">

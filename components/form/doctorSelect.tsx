@@ -30,7 +30,7 @@ export default function DoctorSelect({
             className={className}
             onAdd={onAddDoctor}
             addButtonText="Add"
-            labelKey={(option) => dontFetch ? option.title : `${option.first_name} ${option.last_name}`}
+            labelKey={(option) => dontFetch ? option.title : `${option.first_name} ${option.last_name || ''}`}
             valueKey="id"
             emptyText="No doctors found"
             disabled={disabled}

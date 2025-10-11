@@ -56,45 +56,32 @@ export default function useCrudView({
         const currentPerPage = perPage ?? paginationRef.current.perPage;
         const currentQuery = query !== undefined ? query : searchQueryRef.current;
 
-        // Use search endpoint if search is enabled and query exists
+        // Build filters, including search if present
+        const allFilters = { ...filtersRef.current };
         if (hasSearchRef.current && currentQuery) {
-          const params = {
-            pagination: hasPaginationRef.current
-              ? { page: currentPage, perPage: currentPerPage }
-              : null,
-            filters: filtersRef.current,
-            sort: {},
-          };
+          allFilters.search = currentQuery;
+        }
 
-          const result = await repositoryRef.current.search(currentQuery, params);
+        // Use findMany with search as a filter parameter
+        const params = {
+          filters: allFilters,
+          sort: {},
+          pagination: hasPaginationRef.current
+            ? { page: currentPage, perPage: currentPerPage }
+            : null,
+        };
+
+        const result = await repositoryRef.current.findMany(params);
+
+        if (Array.isArray(result)) {
+          setData(result);
+        } else {
           setData(result.data);
           setPaginationState({
             page: currentPage,
             perPage: currentPerPage,
             total: result.total,
           });
-        } else {
-          // Use regular findMany for non-search or empty query
-          const params = {
-            filters: filtersRef.current,
-            sort: {},
-            pagination: hasPaginationRef.current
-              ? { page: currentPage, perPage: currentPerPage }
-              : null,
-          };
-
-          const result = await repositoryRef.current.findMany(params);
-
-          if (Array.isArray(result)) {
-            setData(result);
-          } else {
-            setData(result.data);
-            setPaginationState({
-              page: currentPage,
-              perPage: currentPerPage,
-              total: result.total,
-            });
-          }
         }
       } catch (error) {
         console.error("Error fetching data:", error);
@@ -144,10 +131,29 @@ export default function useCrudView({
     fetchData(1, paginationRef.current.perPage, '');
   }, [fetchData]);
 
-  
+  // Initial load
   useEffect(() => {
     fetchData();
-  }, []); 
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Refetch when filters change
+  const isInitialMount = useRef(true);
+  const prevFiltersRef = useRef<string>(JSON.stringify(filters));
+
+  useEffect(() => {
+    const currentFilters = JSON.stringify(filters);
+
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      prevFiltersRef.current = currentFilters;
+      return;
+    }
+
+    if (prevFiltersRef.current !== currentFilters) {
+      prevFiltersRef.current = currentFilters;
+      fetchData(1);
+    }
+  }, [filters]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return {
     data,

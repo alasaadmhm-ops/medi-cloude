@@ -46,6 +46,7 @@ interface CRUDProps {
   preventDefaultOnView?: boolean
   customActions?: (item: Entity<any>) => React.ReactNode
   filters?: Record<string, string>
+  filtersComponent?: React.ReactNode
   viewPermission?: UserPermission
   deletePermission?: UserPermission
   updatePermission?: UserPermission
@@ -77,6 +78,7 @@ const CRUD = forwardRef<CRUDRef, CRUDProps>(({
   preventDefaultOnView = false,
   customActions,
   filters,
+  filtersComponent,
   viewPermission,
   deletePermission,
   updatePermission,
@@ -232,18 +234,27 @@ const CRUD = forwardRef<CRUDRef, CRUDProps>(({
         )}
       </div>
 
-      {/* Search */}
-      {hasSearch && (
-        <div className="flex justify-between items-center">
-          <CrudSearchInput
-            value={searchQuery}
-            onSearch={handleSearch}
-            onClear={handleClearSearch}
-            placeholder={searchPlaceholder}
-            className="max-w-sm"
-          />
+      {/* Search and Filters */}
+      {(hasSearch || filtersComponent) && (
+        <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
+          <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center flex-1 w-full sm:w-auto">
+            {hasSearch && (
+              <CrudSearchInput
+                value={searchQuery}
+                onSearch={handleSearch}
+                onClear={handleClearSearch}
+                placeholder={searchPlaceholder}
+                className="w-full sm:max-w-sm"
+              />
+            )}
+            {filtersComponent && (
+              <div className="flex gap-2 items-center flex-wrap w-full sm:w-auto">
+                {filtersComponent}
+              </div>
+            )}
+          </div>
           {searchQuery && (
-            <div className="text-sm text-muted-foreground">
+            <div className="text-sm text-muted-foreground whitespace-nowrap">
               {data.length} result{data.length !== 1 ? 's' : ''} for "{searchQuery}"
             </div>
           )}
@@ -313,7 +324,7 @@ const CRUD = forwardRef<CRUDRef, CRUDProps>(({
           open={!!uploadingDocumentForItem}
           onOpenChange={handleDocumentUploadModalClose}
           patientId={uploadingDocumentForItem.id}
-          patientName={`${uploadingDocumentForItem.first_name} ${uploadingDocumentForItem.last_name}`}
+          patientName={`${uploadingDocumentForItem.first_name} ${uploadingDocumentForItem.last_name || ''}`}
           onSuccess={handleDocumentUploadSuccess}
         />
       )}

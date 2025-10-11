@@ -39,6 +39,26 @@
         "create_a_new_appointment": "إنشاء موعد جديد",
         "add": "إضافة"
     },
+    "billing": {
+        "direct_payment": "دفع مباشر",
+        "installment_plan": "خطة تقسيط",
+        "payment_method": "طريقة الدفع",
+        "down_payment": "دفعة مقدمة",
+        "discount_reason": "سبب الخصم",
+        "number_of_installments": "عدد الأقساط",
+        "start_date": "تاريخ البدء",
+        "frequency": "التكرار",
+        "payment_methods": {
+            "cash": "نقدي",
+            "online": "أونلاين",
+            "tabby": "تابي",
+            "card": "بطاقة"
+        },
+        "frequencies": {
+            "weekly": "أسبوعي",
+            "monthly": "شهري"
+        }
+    },
     "common": {
         "close": "إغلاق",
         "cancel": "إلغاء",

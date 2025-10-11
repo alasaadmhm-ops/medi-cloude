@@ -83,7 +83,7 @@ export function CrudViewField({ fieldConfig, data }: CrudViewFieldProps) {
           label={label}
           value={value}
           endpoint="patients"
-          nameFn={(entity) => `${entity.first_name} ${entity.last_name}`}
+          nameFn={(entity) => `${entity.first_name} ${entity.last_name || ''}`}
         />
       )
 
@@ -93,7 +93,7 @@ export function CrudViewField({ fieldConfig, data }: CrudViewFieldProps) {
           label={label}
           value={value}
           endpoint="doctors"
-          nameFn={(entity) => `${entity.first_name} ${entity.last_name}`}
+          nameFn={(entity) => `${entity.first_name} ${entity.last_name || ''}`}
         />
       )
 

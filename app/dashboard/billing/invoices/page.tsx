@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useMemo } from 'react'
 import CRUD, { CrudFieldProps } from '@/components/widgets/crud'
 import { usePageHeader } from '@/hooks/use-page-header'
 import { Receipt, FileText, FileCode } from 'lucide-react'
@@ -14,6 +14,13 @@ import { money } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 import Cookies from 'js-cookie'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 
 const invoiceSchema = yup.object({
   patient_id: yup.number().required('Patient is required'),
@@ -83,17 +90,26 @@ const viewFieldConfigs: CrudFieldProps[] = [
   {
     name: 'total_amount',
     label: 'Total Amount',
-    type: 'number' as const,
+    type: 'custom' as const,
+    component: ({ value }) => {
+      return <div className='text-right'>{money(value.amounts.final_amount)}</div>
+    },
   },
   {
     name: 'paid_amount',
     label: 'Paid Amount',
-    type: 'number' as const,
+    type: 'custom' as const,
+    component: ({ value }) => {
+      return <div className='text-right'>{money(value.amounts.paid_amount)}</div>
+    },
   },
   {
     name: 'remaining_amount',
     label: 'Remaining Amount',
-    type: 'number' as const,
+    type: 'custom' as const,
+    component: ({ value }) => {
+      return <div className='text-right'>{money(value.amounts.outstanding_balance)}</div>
+    },
   },
   {
     name: 'status',
@@ -186,8 +202,79 @@ const columns: ColumnDef<Invoice>[] = [
 export default function InvoicesPage() {
   const t = useTranslations('pages')
   const [isDownloading, setIsDownloading] = useState(false)
+  const [paymentTypeFilter, setPaymentTypeFilter] = useState<string>('')
+  const [statusFilter, setStatusFilter] = useState<string>('')
   
   usePageHeader(Receipt, 'Invoices Management')
+
+  // Compute filters object based on selected filters
+  const filters = useMemo(() => {
+    const filterObj: Record<string, string> = {}
+    if (paymentTypeFilter) filterObj.payment_type = paymentTypeFilter
+    if (statusFilter) filterObj.status = statusFilter
+    return filterObj
+  }, [paymentTypeFilter, statusFilter])
+
+  // Check if any filters are active
+  const hasActiveFilters = useMemo(() => {
+    return paymentTypeFilter || statusFilter
+  }, [paymentTypeFilter, statusFilter])
+
+  // Clear all filters
+  const clearAllFilters = () => {
+    setPaymentTypeFilter('')
+    setStatusFilter('')
+  }
+
+  // Filters component to render next to search
+  const filtersComponent = useMemo(() => (
+    <>
+      <div className="sm:w-48">
+        <Select
+          value={paymentTypeFilter || 'all'}
+          onValueChange={(value) => setPaymentTypeFilter(value === 'all' ? '' : value)}
+        >
+          <SelectTrigger className='w-full'>
+            <SelectValue placeholder="Payment Type" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Types</SelectItem>
+            <SelectItem value="direct">Direct</SelectItem>
+            <SelectItem value="installment">Installment</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="sm:w-48">
+        <Select
+          value={statusFilter || 'all'}
+          onValueChange={(value) => setStatusFilter(value === 'all' ? '' : value)}
+        >
+          <SelectTrigger className='w-full'>
+            <SelectValue placeholder="Status" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Statuses</SelectItem>
+            <SelectItem value="open">Open</SelectItem>
+            <SelectItem value="paid">Paid</SelectItem>
+            <SelectItem value="overdue">Overdue</SelectItem>
+            <SelectItem value="cancelled">Cancelled</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      {hasActiveFilters && (
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={clearAllFilters}
+          className="whitespace-nowrap"
+        >
+          Clear Filters
+        </Button>
+      )}
+    </>
+  ), [paymentTypeFilter, statusFilter, hasActiveFilters])
 
   const handleDownload = async (invoiceId: number, format: 'pdf' | 'html') => {
     setIsDownloading(true)
@@ -256,6 +343,10 @@ export default function InvoicesPage() {
       description="Manage patient invoices, payments, and billing records"
       createButtonText="Create Invoice"
       hasPagination={true}
+      hasSearch={true}
+      searchPlaceholder="Search by Invoice ID or patient name..."
+      filters={filters}
+      filtersComponent={filtersComponent}
       useRepo={() => invoicesRepository}
       createPermission={UserPermission.BILLING_INVOICES_CREATE}
       updatePermission={UserPermission.BILLING_INVOICES_UPDATE}

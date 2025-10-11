@@ -112,11 +112,11 @@ export default function LeavesPage() {
 
   const columns: ColumnDef<Leave>[] = useMemo(() => [
     {
-      accessorFn: (row) => `${row.staff?.first_name} ${row.staff?.last_name}`,
+      accessorFn: (row) => `${row.staff?.first_name} ${row.staff?.last_name || ''}`,
       header: 'Staff Member',
       cell: ({ row }) => (
         <div className="font-medium">
-          {row.original.staff?.first_name} {row.original.staff?.last_name}
+          {row.original.staff?.first_name} {row.original.staff?.last_name || ''}
         </div>
       ),
     },

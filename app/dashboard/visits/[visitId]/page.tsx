@@ -130,7 +130,7 @@ export default function VisitDetailsPage() {
         open={documentUploadOpen}
         onOpenChange={setDocumentUploadOpen}
         patientId={visit.patient_id}
-        patientName={`${visit.patient.first_name} ${visit.patient.last_name}`}
+        patientName={`${visit.patient.first_name} ${visit.patient.last_name || ''}`}
         onSuccess={() => {
           // Optional: Add any refresh logic here if needed
         }}

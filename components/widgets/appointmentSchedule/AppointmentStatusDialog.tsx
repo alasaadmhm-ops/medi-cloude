@@ -10,6 +10,7 @@ import { AlertTriangle, Settings, Receipt, MessageCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { AppointmentApiResponse } from '@/types/appointments';
 import { appointmentsRepository } from '@/lib/repositories';
+import { Appointment } from './types';
 
 interface AppointmentStatusDialogProps {
   appointment: AppointmentApiResponse | null;
@@ -17,7 +18,8 @@ interface AppointmentStatusDialogProps {
   onClose: () => void;
   onStatusUpdated: (updatedAppointment: AppointmentApiResponse) => void;
   onMoreOptions: () => void;
-  onInvoice: () => void;
+  onInvoice: (appointment: AppointmentApiResponse) => void;
+  loadingVisit: boolean;
 }
 
 export default function AppointmentStatusDialog({
@@ -26,7 +28,8 @@ export default function AppointmentStatusDialog({
   onClose,
   onStatusUpdated,
   onMoreOptions,
-  onInvoice
+  onInvoice,
+  loadingVisit
 }: AppointmentStatusDialogProps) {
   const [selectedStatus, setSelectedStatus] = useState<string | null>(null);
   const [cancellationReason, setCancellationReason] = useState('');
@@ -111,9 +114,12 @@ export default function AppointmentStatusDialog({
   }, [handleClose, onMoreOptions]);
 
   const handleInvoice = useCallback(() => {
-    handleClose();
-    onInvoice();
-  }, [handleClose, onInvoice]);
+    if (!appointment?.clinic_id) {
+      toast.error('Appointment must have a clinic');
+      return;
+    }
+    onInvoice(appointment);
+  }, [appointment, onInvoice]);
 
   const handleWhatsAppReminder = useCallback(() => {
     toast.info("WhatsApp is not configured yet.");
@@ -127,7 +133,11 @@ export default function AppointmentStatusDialog({
 
   const patientName = useMemo(() => {
     if (!appointment) return '';
-    return `${appointment.patient.first_name} ${appointment.patient.last_name}`;
+    return `${appointment.patient.first_name} ${appointment.patient.last_name || ''}`;
+  }, [appointment]);
+
+  const hasVisit = useMemo(() => {
+    return appointment?.visit !== undefined && appointment?.visit !== null;
   }, [appointment]);
 
   if (!appointment) return null;
@@ -161,7 +171,7 @@ export default function AppointmentStatusDialog({
             <Select
               value={selectedStatus || undefined}
               onValueChange={setSelectedStatus}
-              disabled={isUpdating}
+              disabled={isUpdating || loadingVisit}
             >
               <SelectTrigger className='w-full' id="status">
                 <SelectValue placeholder="Select Status..." />
@@ -184,7 +194,7 @@ export default function AppointmentStatusDialog({
                 placeholder="Enter reason for cancellation"
                 value={cancellationReason}
                 onChange={(e) => setCancellationReason(e.target.value)}
-                disabled={isUpdating}
+                disabled={isUpdating || loadingVisit}
                 required
               />
             </div>
@@ -192,7 +202,7 @@ export default function AppointmentStatusDialog({
 
           <Button
             onClick={handleUpdateStatus}
-            disabled={isUpdateDisabled}
+            disabled={isUpdateDisabled || loadingVisit}
             className="w-full"
           >
             {isUpdating ? 'Updating...' : 'Update Status'}
@@ -200,32 +210,34 @@ export default function AppointmentStatusDialog({
         </div>
 
         <DialogFooter className="flex justify-between">
-          <div className="grid grid-cols-2 gap-2 w-full">
+          <div className={`grid ${hasVisit ? 'grid-cols-2' : 'grid-cols-3'} gap-2 w-full`}>
             <Button
               type="button"
               variant="outline"
               onClick={handleWhatsAppReminder}
-              disabled={isUpdating}
+              disabled={isUpdating || loadingVisit}
               className="flex items-center gap-2"
             >
               <MessageCircle className="h-4 w-4" />
               Send Reminder
             </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handleInvoice}
-              disabled={isUpdating}
-              className="flex items-center gap-2"
-            >
-              <Receipt className="h-4 w-4" />
-              Invoice
-            </Button>
+            {hasVisit && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleInvoice}
+                disabled={isUpdating || loadingVisit}
+                className="flex items-center gap-2"
+              >
+                <Receipt className="h-4 w-4" />
+                Invoice
+              </Button>
+            )}
             <Button
               type="button"
               variant="outline"
               onClick={handleMoreOptions}
-              disabled={isUpdating}
+              disabled={isUpdating || loadingVisit}
               className="flex items-center gap-2"
             >
               <Settings className="h-4 w-4" />
@@ -235,7 +247,7 @@ export default function AppointmentStatusDialog({
               type="button"
               variant="outline"
               onClick={handleClose}
-              disabled={isUpdating}
+              disabled={isUpdating || loadingVisit}
             >
               Done
             </Button>

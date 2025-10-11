@@ -30,7 +30,7 @@ export default function StaffSelect({
             className={className}
             onAdd={onAddStaff}
             addButtonText="Add"
-            labelKey={(option) => dontFetch ? option.title : `${option.first_name} ${option.last_name}`}
+            labelKey={(option) => dontFetch ? option.title : `${option.first_name} ${option.last_name || ''}`}
             valueKey="id"
             searchable
             searchPlaceholder='Search staff'

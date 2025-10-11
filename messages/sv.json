@@ -41,6 +41,26 @@
         "admin": "Administratör",
         "super_admin": "Superadministratör"
     },
+    "billing": {
+        "direct_payment": "Direkt betalning",
+        "installment_plan": "Avbetalningsplan",
+        "payment_method": "Betalningsmetod",
+        "down_payment": "Handpenning",
+        "discount_reason": "Rabattorsak",
+        "number_of_installments": "Antal avbetalningar",
+        "start_date": "Startdatum",
+        "frequency": "Frekvens",
+        "payment_methods": {
+            "cash": "Kontant",
+            "online": "Online",
+            "tabby": "Tabby",
+            "card": "Kort"
+        },
+        "frequencies": {
+            "weekly": "Veckovis",
+            "monthly": "Månadsvis"
+        }
+    },
     "pages": {
         "dashboard": "Översikt",
         "doctors": "Läkare",

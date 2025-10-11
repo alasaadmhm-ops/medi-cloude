@@ -11,6 +11,7 @@ import {
   SelectCrudField,
   PatientSelectCrudField,
   DoctorSelectCrudField,
+  InvoiceSelectCrudField,
   DateCrudField,
   BirthdateCrudField,
   GenderSelectCrudField,
@@ -48,6 +49,7 @@ type FieldType =
   | 'select'
   | 'patient-select'
   | 'doctor-select'
+  | 'invoice-select'
   | 'date'
   | 'birthdate'
   | 'gender-select'
@@ -131,6 +133,11 @@ interface PatientSelectFieldConfig extends BaseFieldConfig {
 
 interface DoctorSelectFieldConfig extends BaseFieldConfig {
   type: 'doctor-select'
+  placeholder?: string
+}
+
+interface InvoiceSelectFieldConfig extends BaseFieldConfig {
+  type: 'invoice-select'
   placeholder?: string
 }
 
@@ -304,6 +311,7 @@ type CrudFieldProps =
   | SelectFieldConfig
   | PatientSelectFieldConfig
   | DoctorSelectFieldConfig
+  | InvoiceSelectFieldConfig
   | DateFieldConfig
   | BirthdateFieldConfig
   | GenderSelectFieldConfig
@@ -650,6 +658,18 @@ export function CrudFormField(props: CrudFieldComponentProps) {
     case 'doctor-select':
       return (
         <DoctorSelectCrudField
+          control={control}
+          name={name}
+          label={label}
+          placeholder={props.placeholder}
+          required={required}
+          serverError={serverError}
+        />
+      )
+
+    case 'invoice-select':
+      return (
+        <InvoiceSelectCrudField
           control={control}
           name={name}
           label={label}

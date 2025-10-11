@@ -105,7 +105,7 @@ export default function ReportsPage() {
             <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">$45,231.89</div>
+            <div className="text-2xl font-bold">{formatCurrency(45231.89)}</div>
             <p className="text-xs text-muted-foreground">
               +20.1% from last month
             </p>
@@ -129,7 +129,7 @@ export default function ReportsPage() {
             <AlertTriangle className="h-4 w-4 text-destructive" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">$12,234.00</div>
+            <div className="text-2xl font-bold">{formatCurrency(12234.00)}</div>
             <p className="text-xs text-muted-foreground">
               +180.1% from last month
             </p>

@@ -39,6 +39,26 @@
         "create_a_new_appointment": "Create a new appointment",
         "add": "Add"
     },
+    "billing": {
+        "direct_payment": "Direct Payment",
+        "installment_plan": "Installment Plan",
+        "payment_method": "Payment Method",
+        "down_payment": "Down Payment",
+        "discount_reason": "Discount Reason",
+        "number_of_installments": "Number of Installments",
+        "start_date": "Start Date",
+        "frequency": "Frequency",
+        "payment_methods": {
+            "cash": "Cash",
+            "online": "Online",
+            "tabby": "Tabby",
+            "card": "Card"
+        },
+        "frequencies": {
+            "weekly": "Weekly",
+            "monthly": "Monthly"
+        }
+    },
     "crud": {
         "title": "Data Management",
         "description": "Manage your data with create, read, update, and delete operations",

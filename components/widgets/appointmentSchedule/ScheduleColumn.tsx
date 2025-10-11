@@ -82,7 +82,7 @@ const AppointmentBlock = React.memo(function AppointmentBlock({
     return (
         <div
             className={cn(
-                'absolute z-10 left-1 right-1 rounded-lg px-3 py-2 flex flex-col justify-center transition-all duration-200 cursor-pointer',
+                'absolute z-10 left-1 right-1 rounded-lg px-2.5 py-1.5 flex flex-col justify-center transition-all duration-200 cursor-pointer',
                 statusColors,
                 isSelected && 'ring-2 ring-primary bg-primary/35',
                 disabled && 'opacity-50 cursor-not-allowed' // Add visual indication
@@ -99,11 +99,11 @@ const AppointmentBlock = React.memo(function AppointmentBlock({
                 </div>
             ) : (
                 <div className="text-xs text-left truncate">
-                    <div className="font-medium text-foreground mb-0.5 leading-tight">
+                    <div className="font-medium text-foreground leading-tight">
                         {appointment.title || 'Appointment'}
                     </div>
                     {appointment.patientName && (
-                        <div className="text-muted-foreground leading-tight">
+                        <div className="text-muted-foreground text-[0.65rem] leading-tight">
                             {appointment.patientName}
                         </div>
                     )}

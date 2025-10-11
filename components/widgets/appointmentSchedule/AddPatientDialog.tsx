@@ -100,7 +100,7 @@ export default function AddPatientDialog({ open, onClose, onPatientCreated }: Ad
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="last_name">Last Name *</Label>
+                  <Label htmlFor="last_name">Last Name</Label>
                   <Field
                     as={Input}
                     id="last_name"

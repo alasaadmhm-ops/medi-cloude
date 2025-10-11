@@ -1,12 +1,12 @@
 export interface InvoiceDetail {
   id?: number;
   procedure_id?: number;
-  appointment_id?: number;
   description?: string;
   unit_price: number;
   quantity: number;
   discount_amount?: number;
   discount_percentage?: number;
+  discount_reason?: string;
   insurance_cover_amount?: number;
 }
 
@@ -20,10 +20,12 @@ export interface Invoice {
   id: number;
   number: string;
   patient_id: number;
+  visit_id: number;
   clinic_id: number;
-  payment_type: 'cash' | 'installment';
+  payment_type: 'direct' | 'installment';
   status: 'open' | 'paid' | 'overdue' | 'cancelled';
   total_amount: number;
+  down_payment?: number;
   paid_amount: number;
   remaining_amount: number;
   created_at: string;
@@ -39,14 +41,25 @@ export interface Invoice {
     id: number;
     name: string;
   };
+  visit?: {
+    id: number;
+    status: string;
+    appointment_id?: number;
+    doctor_id: number;
+  };
 }
 
 export interface CreateInvoiceData {
   patient_id: number;
+  visit_id: number;
   clinic_id: number;
-  payment_type: 'cash' | 'installment';
+  payment_type: 'direct' | 'installment';
+  payment_method?: 'cash' | 'online' | 'tabby' | 'card';
+  down_payment?: number;
   details: Omit<InvoiceDetail, 'id'>[];
-  installment_plan?: InstallmentPlan;
+  installment_plan?: InstallmentPlan & {
+    payment_method?: 'cash' | 'online' | 'tabby' | 'card';
+  };
 }
 
 export interface UpdateInvoiceData {
@@ -58,7 +71,7 @@ export interface Payment {
   id: number;
   invoice_id: number;
   amount: number;
-  payment_method: 'cash' | 'card' | 'bank_transfer';
+  payment_method: 'cash' | 'online' | 'tabby' | 'card';
   notes?: string;
   created_at: string;
   created_by: number;
@@ -69,7 +82,7 @@ export interface Payment {
 export interface CreatePaymentData {
   invoice_id: number;
   amount: number;
-  payment_method: 'cash' | 'card' | 'bank_transfer';
+  payment_method: 'cash' | 'online' | 'tabby' | 'card';
   notes?: string;
   clinic_id: number;
 }
@@ -95,7 +108,7 @@ export interface CreateInstallmentPlanData {
 
 export interface PayInstallmentData {
   amount: number;
-  payment_method: 'cash' | 'card' | 'bank_transfer';
+  payment_method: 'cash' | 'online' | 'tabby' | 'card';
   notes?: string;
 }
 

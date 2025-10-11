@@ -1,3 +1,5 @@
+import { Visit } from "@/types";
+
 export interface Appointment {
     id: string;
     clinicId: number;
@@ -7,6 +9,7 @@ export interface Appointment {
     title?: string;
     patientName?: string;
     status: string;
+    visit?: Visit;
 }
 
 export interface SelectionState {
