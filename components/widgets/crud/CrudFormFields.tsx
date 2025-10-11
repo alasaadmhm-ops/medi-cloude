@@ -522,6 +522,11 @@ interface UnitSelectFieldComponentProps extends BaseFieldComponentProps {
   placeholder?: string
 }
 
+interface InvoiceSelectFieldComponentProps extends BaseFieldComponentProps {
+  type: 'invoice-select'
+  placeholder?: string
+}
+
 type CrudFieldComponentProps =
   | TextFieldComponentProps
   | NumberFieldComponentProps
@@ -560,6 +565,7 @@ type CrudFieldComponentProps =
   | ProcedureSelectFieldComponentProps
   | CustomFieldComponentProps
   | UnitSelectFieldComponentProps
+  | InvoiceSelectFieldComponentProps
 
 export function CrudFormField(props: CrudFieldComponentProps) {
   const { name, label, control, required, type, serverError } = props
