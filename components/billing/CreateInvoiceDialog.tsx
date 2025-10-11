@@ -116,7 +116,9 @@ export default function CreateInvoiceDialog({
 
         // Calculate discount amount based on type
         if (field === 'discount_percentage') {
+          console.log(value, subtotal)
           discountAmount = subtotal * ((value || 0) / 100);
+          console.log(discountAmount)
         } else if (field === 'discount_amount') {
           discountAmount = value || 0;
         } else {

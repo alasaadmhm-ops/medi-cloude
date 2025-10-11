@@ -8,7 +8,7 @@ export function cn(...inputs: ClassValue[]) {
 
 export function money(amount: number | string) {
   if (typeof amount === 'string') {
-    amount = Number(amount)
+    amount = parseFloat(amount)
   }
 
   if (!amount && typeof amount !== 'number') {
@@ -20,7 +20,7 @@ export function money(amount: number | string) {
   return new Intl.NumberFormat(locale, {
     style: 'currency',
     currency: 'KWD',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(Number(amount))
+    minimumFractionDigits: 3,
+    maximumFractionDigits: 3,
+  }).format(amount)
 }

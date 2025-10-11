@@ -289,10 +289,10 @@ export default function InvoicesPage() {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Accept': 'application/json',
-        },
+        }
       })
 
-      if (response.ok) {
+      if (response.ok) {        
         const blob = await response.blob()
         
         let filename = `invoice_${invoiceId}.${format}`

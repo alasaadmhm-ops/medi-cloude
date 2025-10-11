@@ -6,11 +6,15 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { AlertTriangle, Settings, Receipt, MessageCircle } from 'lucide-react';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { AlertTriangle, Settings, Receipt, MessageCircle, Download, Loader2, ChevronDown } from 'lucide-react';
 import { toast } from 'sonner';
 import { AppointmentApiResponse } from '@/types/appointments';
 import { appointmentsRepository } from '@/lib/repositories';
 import { Appointment } from './types';
+import { Invoice } from '@/types/billing';
+import { invoicesRepository } from '@/lib/repositories/billing.repository';
+import Cookies from 'js-cookie';
 
 interface AppointmentStatusDialogProps {
   appointment: AppointmentApiResponse | null;
@@ -35,6 +39,10 @@ export default function AppointmentStatusDialog({
   const [cancellationReason, setCancellationReason] = useState('');
   const [isUpdating, setIsUpdating] = useState(false);
   const [error, setError] = useState('');
+  const [invoices, setInvoices] = useState<Invoice[]>([]);
+  const [loadingInvoices, setLoadingInvoices] = useState(false);
+  const [downloadingInvoiceId, setDownloadingInvoiceId] = useState<number | null>(null);
+  const [invoicesOpen, setInvoicesOpen] = useState(false);
 
   useEffect(() => {
     if (appointment) {
@@ -44,8 +52,33 @@ export default function AppointmentStatusDialog({
       } else if (appointment.cancellation_reason) {
         setCancellationReason(appointment.cancellation_reason);
       }
+
+      // Load invoices if visit exists
+      if (appointment.visit?.id) {
+        loadInvoices(appointment.visit.id);
+      } else {
+        setInvoices([]);
+      }
     }
   }, [appointment]);
+
+  const loadInvoices = async (visitId: number) => {
+    setLoadingInvoices(true);
+    try {
+      // Fetch invoices filtered by visit_id directly from the API
+      const result = await invoicesRepository.getAllInvoices({
+        visit_id: visitId,
+        per_page: 100
+      });
+
+      setInvoices(result.data);
+    } catch (error) {
+      console.error('Failed to load invoices:', error);
+      // Silently fail - not critical
+    } finally {
+      setLoadingInvoices(false);
+    }
+  };
 
   const handleClose = useCallback(() => {
     setCancellationReason('');
@@ -67,7 +100,7 @@ export default function AppointmentStatusDialog({
 
     try {
       let updateData: any;
-      
+
       switch (selectedStatus) {
         case 'scheduled':
           updateData = { status: 'scheduled' as const };
@@ -95,7 +128,7 @@ export default function AppointmentStatusDialog({
         appointment.id,
         updateData
       );
-      
+
       onStatusUpdated(updatedAppointment);
       toast.success('Appointment status updated successfully.');
       handleClose();
@@ -123,6 +156,62 @@ export default function AppointmentStatusDialog({
   const handleWhatsAppReminder = useCallback(() => {
     toast.info("WhatsApp is not configured yet.");
   }, []);
+
+  const handleDownloadInvoice = async (invoiceId: number) => {
+    setDownloadingInvoiceId(invoiceId);
+
+    try {
+      const baseURL = process.env.NEXT_PUBLIC_API_URL || '/api';
+      const url = `${baseURL}/billing/invoices/${invoiceId}/download?format=pdf`;
+      const token = Cookies.get('auth_token');
+
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Accept': 'application/json',
+        }
+      });
+
+      if (response.ok) {
+        const blob = await response.blob();
+
+        let filename = `invoice_${invoiceId}.pdf`;
+        const contentDisposition = response.headers.get('Content-Disposition');
+        if (contentDisposition) {
+          const filenameMatch = contentDisposition.match(/filename="?(.+?)"?$/i);
+          if (filenameMatch && filenameMatch[1]) {
+            filename = filenameMatch[1];
+          }
+        }
+
+        const a = document.createElement('a');
+        const objectUrl = URL.createObjectURL(blob);
+        a.href = objectUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(objectUrl);
+
+        toast.success('Invoice downloaded successfully!');
+      } else {
+        let errorMessage = 'Failed to download invoice';
+        try {
+          const errorData = await response.json();
+          errorMessage = errorData.message || errorMessage;
+        } catch {
+          errorMessage = response.statusText || errorMessage;
+        }
+        toast.error(errorMessage);
+      }
+    } catch (error) {
+      console.error('Download error:', error);
+      toast.error('An unexpected error occurred during download');
+    } finally {
+      setDownloadingInvoiceId(null);
+    }
+  };
 
   const isUpdateDisabled = useMemo(() => {
     if (!selectedStatus || isUpdating) return true;
@@ -252,6 +341,66 @@ export default function AppointmentStatusDialog({
             </Button>
           </div>
         </DialogFooter>
+
+        {/* Invoices Section */}
+        {hasVisit && (
+          <Collapsible open={invoicesOpen} onOpenChange={setInvoicesOpen}>
+            <CollapsibleTrigger asChild>
+              <Button
+                variant="ghost"
+                className="flex items-center justify-between w-full p-2 hover:bg-accent"
+              >
+                <Label className="text-sm font-medium cursor-pointer">Visit Invoices</Label>
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform ${invoicesOpen ? 'transform rotate-180' : ''
+                    }`}
+                />
+              </Button>
+            </CollapsibleTrigger>
+
+            <CollapsibleContent className="space-y-2 pt-2">
+              {loadingInvoices ? (
+                <div className="flex items-center justify-center py-4">
+                  <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+                </div>
+              ) : invoices.length === 0 ? (
+                <p className="text-sm text-muted-foreground py-2">No invoices found for this visit.</p>
+              ) : (
+                <div className="space-y-2">
+                  {invoices.map((invoice) => (
+                    <div
+                      key={invoice.id}
+                      className="flex items-center justify-between p-3 border rounded-lg hover:bg-accent/50 transition-colors"
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="text-sm font-medium">{invoice.number}</span>
+                      </div>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleDownloadInvoice(invoice.id)}
+                        disabled={downloadingInvoiceId === invoice.id}
+                        className="flex items-center gap-2"
+                      >
+                        {downloadingInvoiceId === invoice.id ? (
+                          <>
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                            Downloading...
+                          </>
+                        ) : (
+                          <>
+                            <Download className="h-4 w-4" />
+                            Download PDF
+                          </>
+                        )}
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CollapsibleContent>
+          </Collapsible>
+        )}
       </DialogContent>
     </Dialog>
   );

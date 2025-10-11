@@ -20,6 +20,7 @@ export class InvoicesRepository extends CrudRepository<Invoice> {
 
   async getAllInvoices(params?: {
     patient_id?: number;
+    visit_id?: number;
     status?: string;
     date_from?: string;
     date_to?: string;
@@ -29,6 +30,7 @@ export class InvoicesRepository extends CrudRepository<Invoice> {
     const result = await this.findMany({
       filters: params ? {
         ...(params.patient_id && { patient_id: params.patient_id.toString() }),
+        ...(params.visit_id && { visit_id: params.visit_id.toString() }),
         ...(params.status && { status: params.status }),
         ...(params.date_from && { date_from: params.date_from }),
         ...(params.date_to && { date_to: params.date_to }),
