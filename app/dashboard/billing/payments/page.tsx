@@ -12,6 +12,7 @@ import { Payment } from '@/types/billing'
 import { ColumnDef } from '@tanstack/react-table'
 import { useCurrency } from '@/hooks/use-currency'
 import PaymentMethodSelector from '@/components/billing/PaymentMethodSelector'
+import moment from '@/lib/moment'
 
 const paymentSchema = yup.object({
   invoice_id: yup.number().required('Invoice is required'),
@@ -142,7 +143,7 @@ export default function PaymentsPage() {
       header: 'Payment Date',
       cell: ({ getValue }) => {
         const value = getValue() as any
-        return value ? new Date(value).toLocaleDateString() : '-'
+        return moment(value).isValid() ? moment(value).format('DD/MM/YYYY') : '-'
       }
     }
   ], [formatCurrency])

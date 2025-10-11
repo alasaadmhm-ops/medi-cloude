@@ -12,6 +12,7 @@ import { Installment } from '@/types/billing'
 import { ColumnDef } from '@tanstack/react-table'
 import { useCurrency } from '@/hooks/use-currency'
 import { Badge } from '@/components/ui/badge'
+import moment from '@/lib/moment'
 
 // Empty schema since we don't allow create/update
 const installmentSchema = yup.object({})
@@ -110,7 +111,7 @@ export default function InstallmentsPage() {
       header: 'Due Date',
       cell: ({ getValue }) => {
         const value = getValue() as any
-        return value ? new Date(value).toLocaleDateString() : '-'
+        return moment(value).isValid() ? moment(value).format('DD/MM/YYYY') : '-'
       }
     },
     {
