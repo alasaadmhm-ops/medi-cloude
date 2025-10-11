@@ -6,18 +6,20 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { usePageHeader } from '@/hooks/use-page-header'
-import { BarChart3, TrendingUp, Calendar, Users, AlertTriangle } from 'lucide-react'
+import { BarChart3, TrendingUp, Calendar, Users, AlertTriangle, Receipt } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { UserPermission } from '@/types/permissions.enum'
 import { billingReportsRepository } from '@/lib/repositories'
 import { useRolePermissions } from '@/hooks/use-role-permissions'
 import { useCurrency } from '@/hooks/use-currency'
+import { useRouter } from 'next/navigation'
 
 export default function ReportsPage() {
   const t = useTranslations('pages')
+  const router = useRouter()
   const { canViewBillingPatientReports, canViewBillingOutstandingReports } = useRolePermissions()
   const { formatCurrency } = useCurrency()
-  
+
   usePageHeader(BarChart3, 'Billing Reports')
 
   const [dateRange, setDateRange] = useState({
@@ -34,7 +36,7 @@ export default function ReportsPage() {
   const loadReports = async () => {
     try {
       setLoading(true)
-      
+
       const activity = await billingReportsRepository.getRecentActivity(10)
       setRecentActivity(activity)
     } catch (error) {
@@ -66,7 +68,7 @@ export default function ReportsPage() {
           </p>
         </div>
       </div>
-
+{/* 
       <Card>
         <CardHeader>
           <CardTitle>Report Filters</CardTitle>
@@ -97,7 +99,7 @@ export default function ReportsPage() {
             </Button>
           </div>
         </CardContent>
-      </Card>
+      </Card> */}
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card>
@@ -153,29 +155,29 @@ export default function ReportsPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <AlertTriangle className="h-5 w-5" />
-              Outstanding Invoices
+              <Receipt className="h-5 w-5" />
+              Payments Report
             </CardTitle>
             <CardDescription>
-              View invoices with outstanding balances
+              Detailed payment records with line items
             </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
               <div className="text-sm text-muted-foreground">
-                {canViewBillingOutstandingReports() ? 
-                  'Click to view detailed outstanding invoices report' :
-                  'You do not have permission to view this report'
-                }
+                View payment details including procedures and invoice information
               </div>
-              {canViewBillingOutstandingReports() && (
-                <Button className="w-full" variant="outline">
-                  View Outstanding Report
-                </Button>
-              )}
+              <Button
+                className="w-full"
+                variant="outline"
+                onClick={() => router.push('/dashboard/billing/reports/payments')}
+              >
+                View Payments Report
+              </Button>
             </div>
           </CardContent>
         </Card>
+
 
         <Card>
           <CardHeader>
@@ -234,7 +236,7 @@ export default function ReportsPage() {
           <CardContent>
             <div className="space-y-4">
               <div className="text-sm text-muted-foreground">
-                {canViewBillingPatientReports() ? 
+                {canViewBillingPatientReports() ?
                   'View individual patient billing summaries' :
                   'You do not have permission to view this report'
                 }

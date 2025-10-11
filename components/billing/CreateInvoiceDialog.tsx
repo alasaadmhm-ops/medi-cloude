@@ -193,11 +193,7 @@ export default function CreateInvoiceDialog({
     setError('');
 
     try {
-      const clinicId = visit.appointment?.clinic_id;
-
-      if (!clinicId) {
-        throw new Error('Clinic ID is required - appointment data is missing');
-      }
+      const clinicId = visit.appointment?.clinic_id || null;
 
       const invoiceData: CreateInvoiceData = {
         patient_id: visit.patient.id,

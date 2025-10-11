@@ -52,7 +52,7 @@ export interface Invoice {
 export interface CreateInvoiceData {
   patient_id: number;
   visit_id: number;
-  clinic_id: number;
+  clinic_id: number | null;
   payment_type: 'direct' | 'installment';
   payment_method?: 'cash' | 'online' | 'tabby' | 'card';
   down_payment?: number;

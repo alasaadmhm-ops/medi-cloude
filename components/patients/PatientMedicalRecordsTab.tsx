@@ -25,8 +25,8 @@ export default function PatientMedicalRecordsTab({
       <MedicalRecordsSummary patient={patient} />
 
       <MedicalRecordCard
-        title="Surgeries"
-        description="Surgical procedures and history"
+        title="Surgical History"
+        description="Surgical procedures history"
         icon={<Activity className="h-5 w-5 mr-2" />}
         items={patient.surgeries}
         emptyMessage="No surgical procedures recorded for this patient."

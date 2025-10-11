@@ -218,6 +218,42 @@ export class BillingReportsRepository {
     });
     return response.data as any || [];
   }
+
+  async getPaymentsReport(params?: {
+    date_from?: string;
+    date_to?: string;
+    clinic_id?: number;
+    payment_method?: string;
+    page?: number;
+    per_page?: number;
+  }): Promise<{
+    data: any[];
+    pagination: {
+      current_page: number;
+      last_page: number;
+      per_page: number;
+      total: number;
+      from: number | null;
+      to: number | null;
+    };
+  }> {
+    const response = await apiClient.get<any>('/billing/reports/payments', {
+      params
+    });
+    // The backend returns { success, data: [...], pagination: {...}, message }
+    // But apiClient wraps it in ApiResponse, so response itself is the backend response
+    return {
+      data: (response as any).data || [],
+      pagination: (response as any).pagination || {
+        current_page: 1,
+        last_page: 1,
+        per_page: 15,
+        total: 0,
+        from: null,
+        to: null,
+      }
+    };
+  }
 }
 
 export const invoicesRepository = new InvoicesRepository();

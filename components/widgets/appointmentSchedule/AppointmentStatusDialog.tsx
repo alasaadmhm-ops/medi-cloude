@@ -114,8 +114,7 @@ export default function AppointmentStatusDialog({
   }, [handleClose, onMoreOptions]);
 
   const handleInvoice = useCallback(() => {
-    if (!appointment?.clinic_id) {
-      toast.error('Appointment must have a clinic');
+    if (!appointment) {
       return;
     }
     onInvoice(appointment);
