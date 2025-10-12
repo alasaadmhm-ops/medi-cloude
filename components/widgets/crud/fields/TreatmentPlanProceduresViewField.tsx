@@ -1,5 +1,5 @@
 import { Badge } from '@/components/ui/badge'
-import { FileText, Calendar, Shield } from 'lucide-react'
+import { FileText, Calendar } from 'lucide-react'
 import { TreatmentPlanProcedure } from '@/types'
 
 interface TreatmentPlanProceduresViewFieldProps {
@@ -57,7 +57,7 @@ export default function TreatmentPlanProceduresViewField({
                   </Badge>
                 </div>
                 
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
                   <div className="flex items-center gap-2">
                     <Calendar className="h-4 w-4 text-muted-foreground" />
                     <div>
@@ -71,35 +71,15 @@ export default function TreatmentPlanProceduresViewField({
                       <span className="ml-1">${procedure.estimated_cost}</span>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Shield className="h-4 w-4 text-muted-foreground" />
-                    <div>
-                      <span className="font-medium">Insurance:</span>
-                      <span className="ml-1">{procedure.covered_by_insurance ? 'Covered' : 'Not Covered'}</span>
-                    </div>
-                  </div>
-                  {procedure.insurance_coverage_percentage && (
-                    <div>
-                      <span className="font-medium">Coverage:</span>
-                      <span className="ml-1">{procedure.insurance_coverage_percentage}%</span>
+                  {procedure.doctor && (
+                    <div className="flex items-center gap-2">
+                      <div>
+                        <span className="font-medium">Doctor:</span>
+                        <span className="ml-1">{procedure.doctor.name}</span>
+                      </div>
                     </div>
                   )}
                 </div>
-
-                {procedure.insurance_covered_amount && (
-                  <div className="mt-3 p-3 bg-green-50 border border-green-200 rounded text-sm">
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <span className="font-medium text-green-800">Insurance Covers:</span>
-                        <span className="ml-1 text-green-700">${procedure.insurance_covered_amount}</span>
-                      </div>
-                      <div>
-                        <span className="font-medium text-green-800">Patient Pays:</span>
-                        <span className="ml-1 text-green-700">${procedure.patient_expected_amount || 0}</span>
-                      </div>
-                    </div>
-                  </div>
-                )}
 
                 {/* Sessions Summary */}
                 {procedure.sessions && procedure.sessions.length > 0 && (

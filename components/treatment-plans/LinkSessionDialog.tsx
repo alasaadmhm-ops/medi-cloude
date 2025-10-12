@@ -1,14 +1,16 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Separator } from '@/components/ui/separator'
-import { Calendar, Link, CheckCircle, Clock, User } from 'lucide-react'
+import { Card, CardContent } from '@/components/ui/card'
+import { Textarea } from '@/components/ui/textarea'
+import { Label } from '@/components/ui/label'
+import { Check, X } from 'lucide-react'
 import { treatmentPlansRepository } from '@/lib/repositories'
-import { TreatmentPlanSession } from '@/types'
+import { TreatmentPlan, TreatmentPlanProcedure } from '@/types'
+import { toast } from 'sonner'
 
 interface LinkSessionDialogProps {
   open: boolean
@@ -18,17 +20,6 @@ interface LinkSessionDialogProps {
   onSuccess?: () => void
 }
 
-interface AvailableSession extends TreatmentPlanSession {
-  procedure?: {
-    id: number
-    procedure_name: string
-    treatment_plan: {
-      id: number
-      description: string
-    }
-  }
-}
-
 export default function LinkSessionDialog({
   open,
   onOpenChange,
@@ -36,190 +27,188 @@ export default function LinkSessionDialog({
   patientId,
   onSuccess
 }: LinkSessionDialogProps) {
-  const [availableSessions, setAvailableSessions] = useState<AvailableSession[]>([])
+  const [treatmentPlans, setTreatmentPlans] = useState<TreatmentPlan[]>([])
   const [loading, setLoading] = useState(false)
-  const [linking, setLinking] = useState<number | null>(null)
+  const [selectedSession, setSelectedSession] = useState<{
+    procedureId: number
+    sessionNumber: number
+  } | null>(null)
+  const [notes, setNotes] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
     if (open && patientId) {
-      fetchAvailableSessions()
+      fetchTreatmentPlans()
     }
   }, [open, patientId])
 
-  const fetchAvailableSessions = async () => {
+  const fetchTreatmentPlans = async () => {
     setLoading(true)
     try {
-      // Get treatment plans for patient
-      const treatmentPlans = await treatmentPlansRepository.getTreatmentPlansByPatient(patientId)
-      
-      // Extract unlinked sessions
-      const sessions: AvailableSession[] = []
-      treatmentPlans.forEach(plan => {
-        plan.procedures?.forEach(procedure => {
-          procedure.sessions?.forEach(session => {
-            // Only include sessions that are not already linked to a visit
-            if (!session.visit_id && (session.status === 'planned' || session.status === 'scheduled' || session.status === 'in_progress')) {
-              sessions.push({
-                ...session,
-                procedure: {
-                  id: procedure.id,
-                  procedure_name: procedure.procedure_name,
-                  treatment_plan: {
-                    id: plan.id,
-                    description: plan.description
-                  }
-                }
-              })
-            }
-          })
-        })
-      })
-      
-      setAvailableSessions(sessions)
+      const plans = await treatmentPlansRepository.getTreatmentPlansByPatient(patientId)
+      setTreatmentPlans(plans)
     } catch (error) {
-      console.error('Failed to fetch available sessions:', error)
+      console.error('Failed to fetch treatment plans:', error)
+      toast.error('Failed to load treatment plans')
     } finally {
       setLoading(false)
     }
   }
 
-  const linkSession = async (sessionId: number) => {
-    setLinking(sessionId)
+  const isSessionLinked = (procedure: TreatmentPlanProcedure, sessionNumber: number): boolean => {
+    return procedure.sessions?.some(s => s.session_number === sessionNumber && s.visit_id) || false
+  }
+
+  const handleSessionClick = (procedureId: number, sessionNumber: number, procedure: TreatmentPlanProcedure) => {
+    // Don't allow selecting already linked sessions
+    if (isSessionLinked(procedure, sessionNumber)) {
+      return
+    }
+    setSelectedSession({ procedureId, sessionNumber })
+    setNotes('')
+  }
+
+  const handleSubmit = async () => {
+    if (!selectedSession) return
+
+    setSubmitting(true)
     try {
-      await treatmentPlansRepository.linkSessionToVisit(sessionId, { visit_id: visitId })
+      await treatmentPlansRepository.linkSessionToVisit({
+        treatment_plan_procedure_id: selectedSession.procedureId,
+        session_number: selectedSession.sessionNumber,
+        visit_id: visitId,
+        notes: notes || undefined
+      })
+      toast.success('Session linked to visit successfully')
       onSuccess?.()
       onOpenChange(false)
     } catch (error) {
       console.error('Failed to link session:', error)
+      toast.error('Failed to link session to visit')
     } finally {
-      setLinking(null)
+      setSubmitting(false)
     }
   }
 
-  const formatDate = (dateString?: string) => {
-    if (!dateString) return 'Not scheduled'
-    return new Date(dateString).toLocaleDateString()
-  }
+  const hasAnyProcedures = treatmentPlans.some(plan => plan.procedures && plan.procedures.length > 0)
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+      <DialogContent className="max-w-4xl max-h-[85vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Link className="h-5 w-5" />
-            Link Treatment Session to Visit
-          </DialogTitle>
+          <DialogTitle>Link Treatment Session to Visit</DialogTitle>
+          <p className="text-sm text-muted-foreground mt-2">
+            Select a session box below to link it to this visit. Sessions already linked to other visits are marked with a checkmark.
+          </p>
         </DialogHeader>
 
-        <div className="space-y-4">
+        <div className="space-y-6">
           {loading ? (
-            <div className="space-y-3">
+            <div className="space-y-4">
               {[1, 2, 3].map((i) => (
                 <div key={i} className="animate-pulse">
-                  <div className="h-24 bg-gray-200 rounded"></div>
+                  <div className="h-32 bg-gray-200 rounded"></div>
                 </div>
               ))}
             </div>
-          ) : availableSessions.length === 0 ? (
-            <div className="text-center py-8">
-              <CheckCircle className="h-12 w-12 text-green-500 mx-auto mb-4" />
-              <p className="text-muted-foreground">No unlinked treatment sessions available for this patient</p>
-              <p className="text-sm text-muted-foreground mt-2">
-                All sessions are either completed or already linked to other visits
-              </p>
+          ) : !hasAnyProcedures ? (
+            <div className="text-center py-12">
+              <X className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+              <p className="text-muted-foreground">No treatment plans with procedures found for this patient</p>
             </div>
           ) : (
             <>
-              <p className="text-sm text-muted-foreground">
-                Select a treatment session to link to this visit. Only unlinked sessions are shown.
-              </p>
-              
-              <div className="space-y-3">
-                {availableSessions.map((session) => (
-                  <Card key={session.id} className="hover:shadow-md transition-shadow">
-                    <CardContent className="p-4">
-                      <div className="flex items-start justify-between">
-                        <div className="flex-1 space-y-2">
-                          <div>
-                            <h4 className="font-medium text-lg">
-                              {session.procedure?.procedure_name}
-                            </h4>
-                            <p className="text-sm text-muted-foreground">
-                              {session.procedure?.treatment_plan.description}
-                            </p>
-                          </div>
+              {treatmentPlans.map((plan) => (
+                plan.procedures && plan.procedures.length > 0 && (
+                  <div key={plan.id} className="space-y-3">
+                    <div className="flex justify-between items-center gap-2">
+                      <span className="text-sm font-medium">{plan.name}</span>
+                      <Badge variant="outline" className="font-medium">
+                        {plan.plan_number || `Plan #${plan.id}`}
+                      </Badge>
+                    </div>
 
-                          <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                            <div className="flex items-center gap-1">
-                              <User className="h-4 w-4" />
-                              <span>Session {session.session_number}</span>
+                    <div className="space-y-3">
+                      {plan.procedures.map((procedure) => (
+                        <Card key={procedure.id}>
+                          <CardContent className="px-4">
+                            <div className="space-y-3">
+                              <div>
+                                <h4 className="font-medium">{procedure.procedure_name}</h4>
+                                {procedure.tooth_site && (
+                                  <p className="text-sm text-muted-foreground">
+                                    Tooth: {procedure.tooth_site}
+                                  </p>
+                                )}
+                              </div>
+
+                              <div className="flex flex-wrap gap-2">
+                                {Array.from({ length: procedure.required_sessions }, (_, i) => i + 1).map((sessionNum) => {
+                                  const isLinked = isSessionLinked(procedure, sessionNum)
+                                  const isSelected = selectedSession?.procedureId === procedure.id && 
+                                                    selectedSession?.sessionNumber === sessionNum
+
+                                  return (
+                                    <button
+                                      key={sessionNum}
+                                      onClick={() => handleSessionClick(procedure.id, sessionNum, procedure)}
+                                      disabled={isLinked}
+                                      className={`
+                                        relative w-16 h-16 rounded-lg border-2 transition-all
+                                        flex items-center justify-center font-medium
+                                        ${isLinked 
+                                          ? 'border-green-500 bg-green-50 cursor-not-allowed opacity-75'
+                                          : isSelected 
+                                            ? 'border-primary bg-primary/10 shadow-md scale-105 cursor-pointer' 
+                                            : 'border-muted hover:border-primary/50 hover:bg-muted/50 cursor-pointer'
+                                        }
+                                      `}
+                                    >
+                                      {isLinked ? (
+                                        <Check className="h-6 w-6 text-green-600" />
+                                      ) : (
+                                        <span className="text-lg">{sessionNum}</span>
+                                      )}
+                                    </button>
+                                  )
+                                })}
+                              </div>
                             </div>
-                            
-                            <div className="flex items-center gap-1">
-                              <Calendar className="h-4 w-4" />
-                              <span>{formatDate(session.planned_date)}</span>
-                            </div>
-                            
-                            <div className="flex items-center gap-1">
-                              <Clock className="h-4 w-4" />
-                              <span>{session.duration || 60} minutes</span>
-                            </div>
-                          </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  </div>
+                )
+              ))}
 
-                          <div className="flex items-center gap-2">
-                            <Badge 
-                              variant={
-                                session.status === 'planned' ? 'default' : 
-                                session.status === 'scheduled' ? 'secondary' :
-                                session.status === 'in_progress' ? 'destructive' : 'outline'
-                              }
-                            >
-                              {session.status}
-                            </Badge>
-                            <Badge variant="outline">
-                              Plan #{session.procedure?.treatment_plan.id}
-                            </Badge>
-                          </div>
-
-                          {session.notes && (
-                            <p className="text-sm text-muted-foreground bg-muted/30 p-2 rounded">
-                              {session.notes}
-                            </p>
-                          )}
-                        </div>
-
-                        <div className="ml-4">
-                          <Button
-                            onClick={() => linkSession(session.id)}
-                            disabled={linking !== null}
-                            size="sm"
-                          >
-                            {linking === session.id ? (
-                              'Linking...'
-                            ) : (
-                              <>
-                                <Link className="h-4 w-4 mr-2" />
-                                Link to Visit
-                              </>
-                            )} 
-                          </Button>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
+              {selectedSession && (
+                <div className="space-y-2 pt-4 border-t">
+                  <Label htmlFor="notes">Notes (Optional)</Label>
+                  <Textarea
+                    id="notes"
+                    placeholder="Add any notes for this session..."
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    rows={3}
+                  />
+                </div>
+              )}
             </>
           )}
         </div>
 
-        <div className="border-t pt-4">
-          <div className="flex items-center justify-end">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={submitting}>
             Cancel
           </Button>
-          </div>
-        </div>
+          <Button 
+            onClick={handleSubmit} 
+            disabled={!selectedSession || submitting}
+          >
+            {submitting ? 'Linking...' : 'Link Session'}
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   )

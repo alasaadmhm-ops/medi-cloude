@@ -55,6 +55,19 @@ export class VisitsRepository {
       )
     }
   }
+
+  async updateVisitNotes(id: string | number, notes: string): Promise<Visit> {
+    try {
+      const response = await apiClient.put<Visit>(`${this.baseUrl}/${id}`, { notes })
+      return response.data
+    } catch (error) {
+      throw new Error(
+        `Failed to update visit notes: ${
+          error instanceof Error ? error.message : 'Unknown error'
+        }`
+      )
+    }
+  }
 }
 
 export const visitsRepository = new VisitsRepository()

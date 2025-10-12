@@ -17,7 +17,6 @@ import { PatientTab } from '@/components/visits/PatientTab'
 import { AppointmentTab } from '@/components/visits/AppointmentTab'
 import { ProceduresTab } from '@/components/visits/ProceduresTab'
 import { TreatmentPlansTab } from '@/components/visits/TreatmentPlansTab'
-import LinkedTreatmentSessions from '@/components/visits/LinkedTreatmentSessions'
 import PatientDocumentUploadModal from '@/components/widgets/crud/PatientDocumentUploadModal'
 
 export default function VisitDetailsPage() {
@@ -28,7 +27,7 @@ export default function VisitDetailsPage() {
   // Set page header
   usePageHeader(Calendar, t('visits'))
   
-  const { visit, loading, error, setVisit } = useVisitData(visitId)
+  const { visit, loading, error, setVisit, refreshVisit } = useVisitData(visitId)
   const [documentUploadOpen, setDocumentUploadOpen] = useState(false)
   
   const {
@@ -123,9 +122,6 @@ export default function VisitDetailsPage() {
     <div className="max-w-6xl mx-auto p-6 space-y-6">
       <VisitHeader visit={visit} onUploadPatientDocuments={() => setDocumentUploadOpen(true)} onStatusChange={handleStatusChange} />
 
-      {/* Linked Treatment Sessions */}
-      <LinkedTreatmentSessions visitId={parseInt(visitId)} patientId={visit.patient_id} />
-
       <PatientDocumentUploadModal
         open={documentUploadOpen}
         onOpenChange={setDocumentUploadOpen}
@@ -170,11 +166,15 @@ export default function VisitDetailsPage() {
         </TabsContent>
 
         <TabsContent value="treatment-plans">
-          <TreatmentPlansTab patientId={visit.patient_id} visitId={parseInt(visitId)} />
+          <TreatmentPlansTab 
+            patientId={visit.patient_id} 
+            visitId={parseInt(visitId)} 
+            onVisitUpdate={refreshVisit}
+          />
         </TabsContent>
 
         <TabsContent value="notes">
-          <VisitNotes visit={visit} />
+          <VisitNotes visit={visit} onUpdate={refreshVisit} />
         </TabsContent>
       </Tabs>
     </div>

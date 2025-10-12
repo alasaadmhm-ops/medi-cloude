@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useCallback, useMemo } from 'react';
+import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -50,6 +50,27 @@ export default function CreateInvoiceDialog({
       quantity: 1,
     }
   ]);
+
+  // Populate invoice details from visit procedures when dialog opens
+  useEffect(() => {
+    if (open && visit && visit.procedures && visit.procedures.length > 0) {
+      const procedureDetails: InvoiceDetail[] = visit.procedures.map(procedure => ({
+        procedure_id: procedure.id,
+        description: procedure.name,
+        unit_price: parseFloat(procedure.est_cost) || 0,
+        quantity: 1,
+      }));
+      setDetails(procedureDetails);
+    } else if (open && visit) {
+      // If no procedures, reset to empty form
+      setDetails([{
+        procedure_id: undefined,
+        description: '',
+        unit_price: 0,
+        quantity: 1,
+      }]);
+    }
+  }, [open, visit]);
   const [installmentPlan, setInstallmentPlan] = useState<InstallmentPlan & { payment_method?: string }>({
     num_installments: 2,
     start_date: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().split('T')[0], // Tomorrow

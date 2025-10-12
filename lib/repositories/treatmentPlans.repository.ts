@@ -4,9 +4,8 @@ import {
   TreatmentPlan,
   CreateTreatmentPlanData,
   UpdateTreatmentPlanData,
-  AttachDoctorsData,
   AddProcedureToTreatmentPlanData,
-  AddSessionData,
+  LinkSessionToVisitData,
   TreatmentPlanProcedure,
   TreatmentPlanSession
 } from "@/types";
@@ -41,12 +40,7 @@ export class TreatmentPlansRepository extends CrudRepository<TreatmentPlan> {
   }
 
   async createTreatmentPlan(data: CreateTreatmentPlanData): Promise<TreatmentPlan> {
-    const payload = data
-    payload.procedures = data.procedures?.map((procedure, index) => ({
-      ...procedure,
-      procedure_name: `Test ${index + 1}`
-    }))
-    return this.create(payload as any);
+    return this.create(data as any);
   }
 
   async updateTreatmentPlan(
@@ -58,20 +52,6 @@ export class TreatmentPlansRepository extends CrudRepository<TreatmentPlan> {
 
   async deleteTreatmentPlan(id: number): Promise<void> {
     await this.delete(id);
-  }
-
-  async attachDoctors(id: number, data: AttachDoctorsData): Promise<void> {
-    const response = await apiClient.post(`/treatment-plans/${id}/doctors`, data);
-    if (!response.success) {
-      throw new Error("Failed to attach doctors to treatment plan");
-    }
-  }
-
-  async updateStatus(id: number, status: string): Promise<void> {
-    const response = await apiClient.patch(`/treatment-plans/${id}/status`, { status });
-    if (!response.success) {
-      throw new Error("Failed to update treatment plan status");
-    }
   }
 
   async getCompletionPercentage(id: number): Promise<{ percentage: number }> {
@@ -96,32 +76,15 @@ export class TreatmentPlansRepository extends CrudRepository<TreatmentPlan> {
     return response.data;
   }
 
-  async addSession(data: AddSessionData): Promise<TreatmentPlanSession> {
-    const response = await apiClient.post<TreatmentPlanSession>("/treatment-plans/sessions", data);
-    if (!response.success) {
-      throw new Error("Failed to add session to procedure");
-    }
-    return response.data;
-  }
-
-  async linkSessionToVisit(sessionId: number, data: { visit_id: number }): Promise<void> {
-    const response = await apiClient.post(
-      `/treatment-plans/sessions/${sessionId}/link-visit`,
+  async linkSessionToVisit(data: LinkSessionToVisitData): Promise<TreatmentPlanSession> {
+    const response = await apiClient.post<TreatmentPlanSession>(
+      "/treatment-plans/sessions/link-visit",
       data
     );
     if (!response.success) {
       throw new Error("Failed to link session to visit");
     }
-  }
-
-  async linkSessionToAppointment(sessionId: number, data: { appointment_id: number }): Promise<void> {
-    const response = await apiClient.post(
-      `/treatment-plans/sessions/${sessionId}/link-appointment`,
-      data
-    );
-    if (!response.success) {
-      throw new Error("Failed to link session to appointment");
-    }
+    return response.data;
   }
 
   async searchTreatmentPlans(

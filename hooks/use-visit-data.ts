@@ -7,21 +7,26 @@ export const useVisitData = (visitId: string) => {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  const fetchVisit = useCallback(async () => {
+  const fetchVisit = useCallback(async (silent = false) => {
     try {
-      setLoading(true)
+      if (!silent) {
+        setLoading(true)
+      }
       const visitData = await visitsRepository.getVisitById(visitId)
       setVisit(visitData)
       setError(null)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to fetch visit')
     } finally {
-      setLoading(false)
+      if (!silent) {
+        setLoading(false)
+      }
     }
   }, [visitId])
 
   const refreshVisit = useCallback(() => {
-    fetchVisit()
+    // Silent refresh - fetch data without showing loader
+    fetchVisit(true)
   }, [fetchVisit])
 
   useEffect(() => {

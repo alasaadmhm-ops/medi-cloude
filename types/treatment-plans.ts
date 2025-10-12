@@ -1,11 +1,12 @@
 export interface TreatmentPlan {
   id: number
+  plan_number: string
   patient_id: number
   main_doctor_id: number
-  description: string
+  name: string
   start_date: string
   end_date: string
-  status: 'draft' | 'active' | 'completed' | 'cancelled' | 'closed'
+  status?: 'not_started' | 'in_progress' | 'completed'
   insurance_company?: string
   insurance_policy_number?: string
   created_at: string
@@ -27,49 +28,33 @@ export interface TreatmentPlan {
       name: string
     }
   }
-  doctors?: TreatmentPlanDoctor[]
   procedures?: TreatmentPlanProcedure[]
-  completeness: {
+  completeness?: {
     percentage: number
-  }
-}
-
-export interface TreatmentPlanDoctor {
-  id: number
-  treatment_plan_id: number
-  doctor_id: number
-  role: 'lead' | 'consultant' | 'assistant'
-  created_at: string
-  updated_at: string
-  
-  doctor?: {
-    id: number
-    first_name: string
-    last_name: string
-    specialty?: {
-      name: string
-    }
+    completed_sessions: number
+    total_sessions: number
   }
 }
 
 export interface TreatmentPlanProcedure {
   id: number
   treatment_plan_id: number
+  procedure_id?: number
   procedure_name: string
   tooth_site?: string
+  doctor_id?: number
   required_sessions: number
+  completed_sessions_count: number
+  is_complete: boolean
   estimated_cost: number
-  covered_by_insurance: boolean
-  requires_insurance_approval: boolean
-  insurance_approval_number?: string
-  insurance_coverage_percentage?: number
-  insurance_covered_amount?: number
-  patient_expected_amount?: number
-  status: 'not_started' | 'in_progress' | 'completed' | 'cancelled'
   notes?: string
   created_at: string
   updated_at: string
   
+  doctor?: {
+    id: number
+    name?: string
+  }
   sessions?: TreatmentPlanSession[]
 }
 
@@ -77,13 +62,9 @@ export interface TreatmentPlanSession {
   id: number
   treatment_plan_procedure_id: number
   session_number: number
-  status: 'planned' | 'scheduled' | 'in_progress' | 'completed' | 'cancelled'
-  planned_date?: string
-  completed_date?: string
-  duration?: number
-  notes?: string
   visit_id?: number
-  appointment_id?: number
+  performed_by?: number
+  notes?: string
   created_at: string
   updated_at: string
   
@@ -91,81 +72,49 @@ export interface TreatmentPlanSession {
     id: number
     status: string
   }
-  appointment?: {
-    id: number
-    status: string
-    appointment_date: string
-  }
 }
 
 export interface CreateTreatmentPlanData {
   patient_id: number
   main_doctor_id: number
-  description: string
+  name: string
   start_date: string
   end_date: string
-  status: 'draft' | 'active'
   insurance_company?: string
   insurance_policy_number?: string
-  doctors?: Array<{
-    doctor_id: number
-    role: 'lead' | 'consultant' | 'assistant'
-  }>
   procedures?: Array<{
     procedure_id?: number
     procedure_name?: string
     tooth_site?: string
+    doctor_id?: number
     required_sessions: number
-    estimated_cost: number
-    covered_by_insurance: boolean
-    requires_insurance_approval: boolean
-    insurance_approval_number?: string
-    insurance_coverage_percentage?: number
-    insurance_covered_amount?: number
-    patient_expected_amount?: number
-    status: 'not_started'
+    estimated_cost?: number
     notes?: string
   }>
 }
 
 export interface UpdateTreatmentPlanData {
-  description?: string
+  name?: string
   start_date?: string
   end_date?: string
-  status?: 'draft' | 'active' | 'completed' | 'cancelled' | 'closed'
   insurance_company?: string
   insurance_policy_number?: string
 }
 
-export interface AttachDoctorsData {
-  doctors: Array<{
-    doctor_id: number
-    role: 'lead' | 'consultant' | 'assistant'
-  }>
-}
-
 export interface AddProcedureToTreatmentPlanData {
   treatment_plan_id: number
-  procedure_name: string
+  procedure_id?: number
+  procedure_name?: string
   tooth_site?: string
+  doctor_id?: number
   required_sessions: number
   estimated_cost: number
-  covered_by_insurance: boolean
-  requires_insurance_approval: boolean
-  status: 'not_started'
   notes?: string
 }
 
-export interface AddSessionData {
+export interface LinkSessionToVisitData {
   treatment_plan_procedure_id: number
   session_number: number
-  status: 'planned' | 'scheduled' | 'in_progress' | 'completed' | 'cancelled'
-  planned_date?: string
-  duration?: number
+  visit_id: number
   notes?: string
-}
-
-export interface LinkSessionData {
-  visit_id?: number
-  appointment_id?: number
 }

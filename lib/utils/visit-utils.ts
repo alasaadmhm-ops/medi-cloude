@@ -1,7 +1,7 @@
 export const getAvailableStatusTransitions = (currentStatus: string): string[] => {
   switch (currentStatus) {
     case 'scheduled':
-      return ['in_progress', 'cancelled', 'no_answer']
+      return ['in_progress', 'cancelled']
     case 'in_progress':
       return ['completed', 'cancelled']
     case 'completed':

@@ -9,11 +9,11 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { FormDatePicker } from '@/components/ui/form-date-picker'
 // import { Separator } from '@/components/ui/separator'
-import { Plus, Trash2, Users, FileText } from 'lucide-react'
+import { Plus, Trash2, FileText } from 'lucide-react'
 import PatientSelect from '@/components/form/patientSelect'
 import DoctorSelect from '@/components/form/doctorSelect'
 import TreatmentPlanStatusSelect from '@/components/form/treatmentPlanStatusSelect'
-import DoctorRoleSelect from '@/components/form/doctorRoleSelect'
+import ProcedureSelect from '@/components/form/procedureSelect'
 import { treatmentPlansRepository } from '@/lib/repositories'
 import { CreateTreatmentPlanData } from '@/types'
 
@@ -26,21 +26,13 @@ type TreatmentPlanFormData = {
   status: 'draft' | 'active'
   insurance_company: string
   insurance_policy_number: string
-  doctors: Array<{
-    doctor_id: string
-    role: 'lead' | 'consultant' | 'assistant'
-  }>
   procedures: Array<{
+    procedure_id: string
     procedure_name: string
     tooth_site?: string
+    doctor_id: string
     required_sessions: number
     estimated_cost: number
-    covered_by_insurance: boolean
-    requires_insurance_approval: boolean
-    insurance_approval_number?: string
-    insurance_coverage_percentage?: number
-    insurance_covered_amount?: number
-    patient_expected_amount?: number
     status: 'not_started'
     notes?: string
   }>
@@ -70,14 +62,8 @@ export default function CreateTreatmentPlanModal({
       status: 'draft',
       insurance_company: '',
       insurance_policy_number: '',
-      doctors: [],
       procedures: []
     }
-  })
-
-  const { fields: doctorFields, append: appendDoctor, remove: removeDoctor } = useFieldArray({
-    control: form.control,
-    name: 'doctors'
   })
 
   const { fields: procedureFields, append: appendProcedure, remove: removeProcedure } = useFieldArray({
@@ -116,9 +102,15 @@ export default function CreateTreatmentPlanModal({
         main_doctor_id: Number(data.main_doctor_id),
         start_date: data.start_date ? data.start_date.toISOString().split('T')[0] : '',
         end_date: data.end_date ? data.end_date.toISOString().split('T')[0] : '',
-        doctors: data.doctors?.map((doctor: any) => ({
-          ...doctor,
-          doctor_id: Number(doctor.doctor_id)
+        procedures: data.procedures?.map((procedure) => ({
+          procedure_id: procedure.procedure_id ? Number(procedure.procedure_id) : undefined,
+          procedure_name: procedure.procedure_name,
+          tooth_site: procedure.tooth_site || undefined,
+          doctor_id: procedure.doctor_id ? Number(procedure.doctor_id) : undefined,
+          required_sessions: Number(procedure.required_sessions),
+          estimated_cost: Number(procedure.estimated_cost),
+          status: 'not_started' as const,
+          notes: procedure.notes || undefined
         })) || []
       }
       
@@ -133,18 +125,16 @@ export default function CreateTreatmentPlanModal({
     }
   }
 
-  const addDoctor = () => {
-    appendDoctor({ doctor_id: '', role: 'consultant' })
-  }
-
   const addProcedure = () => {
     appendProcedure({
+      procedure_id: '',
       procedure_name: '',
+      tooth_site: '',
+      doctor_id: '',
       required_sessions: 1,
       estimated_cost: 0,
-      covered_by_insurance: false,
-      requires_insurance_approval: false,
-      status: 'not_started'
+      status: 'not_started',
+      notes: ''
     })
   }
 
@@ -267,100 +257,6 @@ export default function CreateTreatmentPlanModal({
               />
             </div>
 
-            {/* Insurance Information */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="insurance_company"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Insurance Company</FormLabel>
-                    <FormControl>
-                      <Input {...field} placeholder="Insurance company name" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="insurance_policy_number"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Insurance Policy Number</FormLabel>
-                    <FormControl>
-                      <Input {...field} placeholder="Policy number" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            <div className="border-t pt-6 mt-6" />
-
-            {/* Additional Doctors */}
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Users className="h-5 w-5" />
-                  <h3 className="text-lg font-medium">Additional Doctors</h3>
-                </div>
-                <Button type="button" variant="outline" onClick={addDoctor}>
-                  <Plus className="h-4 w-4 mr-2" />
-                  Add Doctor
-                </Button>
-              </div>
-
-              {doctorFields.map((field, index) => (
-                <div key={field.id} className="flex items-end gap-4 p-4 border rounded-lg">
-                  <FormField
-                    control={form.control}
-                    name={`doctors.${index}.doctor_id`}
-                    render={({ field }) => (
-                      <FormItem className="flex-1">
-                        <FormLabel>Doctor</FormLabel>
-                        <FormControl>
-                        <DoctorSelect
-                          value={field.value}
-                          onChange={field.onChange}
-                        />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name={`doctors.${index}.role`}
-                    render={({ field }) => (
-                      <FormItem className="flex-1">
-                        <FormLabel>Role</FormLabel>
-                        <FormControl>
-                          <DoctorRoleSelect
-                            value={field.value}
-                            onValueChange={field.onChange}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => removeDoctor(index)}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
-              ))}
-            </div>
-
             <div className="border-t pt-6 mt-6" />
 
             {/* Procedures */}
@@ -393,12 +289,26 @@ export default function CreateTreatmentPlanModal({
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <FormField
                       control={form.control}
-                      name={`procedures.${index}.procedure_name`}
+                      name={`procedures.${index}.procedure_id`}
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Procedure Name *</FormLabel>
+                          <FormLabel>Procedure *</FormLabel>
                           <FormControl>
-                            <Input {...field} placeholder="e.g., Root Canal Therapy" />
+                            <ProcedureSelect
+                              value={field.value}
+                              onChange={(selectedProcedure) => {
+                                if (selectedProcedure && !Array.isArray(selectedProcedure)) {
+                                  field.onChange(selectedProcedure.id?.toString() || '')
+                                  // @ts-ignore - name exists on API response but not in type
+                                  form.setValue(`procedures.${index}.procedure_name`, selectedProcedure.name || '')
+                                  if (selectedProcedure.est_cost) {
+                                    form.setValue(`procedures.${index}.estimated_cost`, Number(selectedProcedure.est_cost))
+                                  }
+                                } else {
+                                  field.onChange('')
+                                }
+                              }}
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -412,7 +322,7 @@ export default function CreateTreatmentPlanModal({
                         <FormItem>
                           <FormLabel>Tooth Site</FormLabel>
                           <FormControl>
-                            <Input {...field} placeholder="e.g., 16, Upper Right" />
+                            <Input {...field} placeholder="e.g., 16, 21, 32" />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -420,7 +330,24 @@ export default function CreateTreatmentPlanModal({
                     />
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <FormField
+                      control={form.control}
+                      name={`procedures.${index}.doctor_id`}
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Doctor *</FormLabel>
+                          <FormControl>
+                            <DoctorSelect
+                              value={field.value}
+                              onChange={field.onChange}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
                     <FormField
                       control={form.control}
                       name={`procedures.${index}.required_sessions`}
@@ -452,6 +379,7 @@ export default function CreateTreatmentPlanModal({
                               type="number"
                               min="0"
                               step="0.01"
+                              readOnly
                               onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
                             />
                           </FormControl>

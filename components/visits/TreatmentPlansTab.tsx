@@ -6,62 +6,38 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
-import { ChevronDown, ChevronRight, Clock, Calendar, Users, FileText, Link, Plus } from 'lucide-react'
+import { ChevronDown, ChevronRight, Clock, Calendar, FileText, Link, Plus } from 'lucide-react'
 import { treatmentPlansRepository } from '@/lib/repositories'
 import { TreatmentPlan } from '@/types'
 import { format } from 'date-fns'
 import LinkSessionDialog from '@/components/treatment-plans/LinkSessionDialog'
 import CreateTreatmentPlanFromVisitModal from '@/components/treatment-plans/CreateTreatmentPlanFromVisitModal'
-import CreateSessionDialog from '@/components/treatment-plans/CreateSessionDialog'
 
 interface TreatmentPlansTabProps {
   patientId: number
   visitId?: number
+  onVisitUpdate?: () => void
 }
 
 const statusColors = {
-  draft: 'bg-gray-500',
-  active: 'bg-blue-500',
-  completed: 'bg-green-500',
-  cancelled: 'bg-red-500',
-  closed: 'bg-purple-500',
-}
-
-const statusLabels = {
-  draft: 'Draft',
-  active: 'Active',
-  completed: 'Completed',
-  cancelled: 'Cancelled',
-  closed: 'Closed',
-}
-
-const procedureStatusColors = {
   not_started: 'bg-gray-500',
   in_progress: 'bg-blue-500',
   completed: 'bg-green-500',
-  cancelled: 'bg-red-500',
 }
 
-const procedureStatusLabels = {
+const statusLabels = {
   not_started: 'Not Started',
   in_progress: 'In Progress',
   completed: 'Completed',
-  cancelled: 'Cancelled',
 }
 
-export function TreatmentPlansTab({ patientId, visitId }: TreatmentPlansTabProps) {
+export function TreatmentPlansTab({ patientId, visitId, onVisitUpdate }: TreatmentPlansTabProps) {
   const [treatmentPlans, setTreatmentPlans] = useState<TreatmentPlan[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [expandedPlans, setExpandedPlans] = useState<Set<number>>(new Set())
   const [linkSessionOpen, setLinkSessionOpen] = useState(false)
   const [createModalOpen, setCreateModalOpen] = useState(false)
-  const [createSessionOpen, setCreateSessionOpen] = useState(false)
-  const [selectedProcedure, setSelectedProcedure] = useState<{
-    id: number
-    requiredSessions: number
-    existingSessionNumbers: number[]
-  } | null>(null)
 
   useEffect(() => {
     const fetchTreatmentPlans = async () => {
@@ -108,16 +84,6 @@ export function TreatmentPlansTab({ patientId, visitId }: TreatmentPlansTabProps
     fetchTreatmentPlans()
   }
 
-  const handleCreateSession = (procedure: { id: number; required_sessions: number; sessions?: any[] }) => {
-    const existingSessionNumbers = procedure.sessions?.map(s => s.session_number) || []
-    setSelectedProcedure({
-      id: procedure.id,
-      requiredSessions: procedure.required_sessions,
-      existingSessionNumbers
-    })
-    setCreateSessionOpen(true)
-  }
-
   if (loading) {
     return (
       <div className="space-y-4">
@@ -153,14 +119,70 @@ export function TreatmentPlansTab({ patientId, visitId }: TreatmentPlansTabProps
 
   if (treatmentPlans.length === 0) {
     return (
-      <Card>
-        <CardContent className="pt-6">
-          <div className="text-center py-8">
-            <FileText className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-            <p className="text-muted-foreground">No treatment plans found for this patient</p>
+      <>
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-lg font-medium">Treatment Plans (0)</h3>
+          <div className="flex items-center gap-2">
+            <Button
+              onClick={() => setCreateModalOpen(true)}
+              className="flex items-center gap-2"
+            >
+              <Plus className="h-4 w-4" />
+              Create Treatment Plan
+            </Button>
+            {visitId && (
+              <Button
+                variant="outline"
+                onClick={() => setLinkSessionOpen(true)}
+                className="flex items-center gap-2"
+              >
+                <Link className="h-4 w-4" />
+                Link Session to Visit
+              </Button>
+            )}
           </div>
-        </CardContent>
-      </Card>
+        </div>
+
+        {/* Link Session Dialog */}
+        {visitId && (
+          <LinkSessionDialog
+            open={linkSessionOpen}
+            onOpenChange={setLinkSessionOpen}
+            visitId={visitId}
+            patientId={patientId}
+            onSuccess={() => {
+              const fetchTreatmentPlans = async () => {
+                try {
+                  const plans = await treatmentPlansRepository.getTreatmentPlansByPatient(patientId)
+                  setTreatmentPlans(plans)
+                } catch (err) {
+                  console.error('Failed to refresh treatment plans:', err)
+                }
+              }
+              fetchTreatmentPlans()
+              // Refresh visit data without full page reload
+              onVisitUpdate?.()
+            }}
+          />
+        )}
+
+        {/* Create Treatment Plan Modal */}
+        <CreateTreatmentPlanFromVisitModal
+          open={createModalOpen}
+          onOpenChange={setCreateModalOpen}
+          onSuccess={handleCreateSuccess}
+          patientId={patientId}
+        />
+
+        <Card>
+          <CardContent className="pt-6">
+            <div className="text-center py-8">
+              <FileText className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+              <p className="text-muted-foreground mb-4">No treatment plans found for this patient</p>
+            </div>
+          </CardContent>
+        </Card>
+      </>
     )
   }
 
@@ -207,6 +229,8 @@ export function TreatmentPlansTab({ patientId, visitId }: TreatmentPlansTabProps
               }
             }
             fetchTreatmentPlans()
+            // Refresh visit data without full page reload
+            onVisitUpdate?.()
           }}
         />
       )}
@@ -219,21 +243,10 @@ export function TreatmentPlansTab({ patientId, visitId }: TreatmentPlansTabProps
         patientId={patientId}
       />
 
-      {/* Create Session Dialog */}
-      {selectedProcedure && (
-        <CreateSessionDialog
-          open={createSessionOpen}
-          onOpenChange={setCreateSessionOpen}
-          onSuccess={handleCreateSuccess}
-          treatmentPlanProcedureId={selectedProcedure.id}
-          requiredSessions={3}
-          existingSessionNumbers={selectedProcedure.existingSessionNumbers}
-        />
-      )}
-
       {treatmentPlans.map((plan) => {
         const isExpanded = expandedPlans.has(plan.id)
-        const completionPercentage = plan.completeness.percentage || 0
+        const completionPercentage = plan.completeness?.percentage || 0
+        const planStatus = plan.status || 'not_started'
 
         return (
           <Card key={plan.id}>
@@ -251,10 +264,10 @@ export function TreatmentPlansTab({ patientId, visitId }: TreatmentPlansTabProps
                         <ChevronRight className="h-4 w-4" />
                       )}
                       <div className="text-left">
-                        <CardTitle className="text-base">{plan.description}</CardTitle>
+                        <CardTitle className="text-base">{plan.name}</CardTitle>
                         <div className="flex items-center gap-2 mt-1">
-                          <Badge className={`${statusColors[plan.status]} text-white text-xs`}>
-                            {statusLabels[plan.status]}
+                          <Badge className={`${statusColors[planStatus]} text-white text-xs`}>
+                            {statusLabels[planStatus]}
                           </Badge>
                           {plan.main_doctor && (
                             <span className="text-sm text-muted-foreground">
@@ -313,35 +326,6 @@ export function TreatmentPlansTab({ patientId, visitId }: TreatmentPlansTabProps
                       )}
                     </div>
 
-                    {/* Doctors */}
-                    {plan.doctors && plan.doctors.length > 0 && (
-                      <div>
-                        <h4 className="text-sm font-medium mb-3 flex items-center gap-2">
-                          <Users className="h-4 w-4" />
-                          Assigned Doctors
-                        </h4>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                          {plan.doctors.map((doctor) => (
-                            <div key={doctor.id} className="flex items-center justify-between p-3 border rounded-lg">
-                              <div>
-                                <div className="font-medium">
-                                  Dr. {doctor.doctor?.first_name} {doctor.doctor?.last_name}
-                                </div>
-                                {doctor.doctor?.specialty && (
-                                  <div className="text-sm text-muted-foreground">
-                                    {doctor.doctor.specialty.name}
-                                  </div>
-                                )}
-                              </div>
-                              <Badge variant="outline" className="capitalize">
-                                {doctor.role}
-                              </Badge>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
                     {/* Procedures */}
                     {plan.procedures && plan.procedures.length > 0 && (
                       <div>
@@ -363,65 +347,27 @@ export function TreatmentPlansTab({ patientId, visitId }: TreatmentPlansTabProps
                                     </p>
                                   )}
                                 </div>
-                                <Badge className={`${procedureStatusColors[procedure.status]} text-white`}>
-                                  {procedureStatusLabels[procedure.status]}
+                                <Badge variant={procedure.is_complete ? 'default' : 'secondary'}>
+                                  {procedure.is_complete ? 'Completed' : 'In Progress'}
                                 </Badge>
                               </div>
                               
-                              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                              <div className="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
                                 <div>
                                   <span className="font-medium">Sessions:</span>
-                                  <span className="ml-1">{procedure.required_sessions}</span>
+                                  <span className="ml-1">
+                                    {procedure.completed_sessions_count} of {procedure.required_sessions} completed
+                                  </span>
                                 </div>
                                 <div>
                                   <span className="font-medium">Cost:</span>
                                   <span className="ml-1">${procedure.estimated_cost}</span>
                                 </div>
-                                <div>
-                                  <span className="font-medium">Insurance:</span>
-                                  <span className="ml-1">{procedure.covered_by_insurance ? 'Yes' : 'No'}</span>
-                                </div>
-                                {procedure.insurance_coverage_percentage && (
+                                {procedure.doctor && (
                                   <div>
-                                    <span className="font-medium">Coverage:</span>
-                                    <span className="ml-1">{procedure.insurance_coverage_percentage}%</span>
+                                    <span className="font-medium">Doctor:</span>
+                                    <span className="ml-1">{procedure.doctor.name}</span>
                                   </div>
-                                )}
-                              </div>
-
-                              {/* Sessions */}
-                              <div className="mt-3 pt-3 border-t">
-                                <div className="flex items-center justify-between mb-2">
-                                  <h6 className="text-sm font-medium">
-                                    Sessions ({procedure.sessions?.length || 0}/{procedure.required_sessions})
-                                  </h6>
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => handleCreateSession(procedure)}
-                                    disabled={(procedure.sessions?.length || 0) >= procedure.required_sessions}
-                                    className="h-7 text-xs"
-                                  >
-                                    <Plus className="h-3 w-3 mr-1" />
-                                    Create Session
-                                  </Button>
-                                </div>
-                                
-                                {procedure.sessions && procedure.sessions.length > 0 ? (
-                                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
-                                    {procedure.sessions.map((session) => (
-                                      <div key={session.id} className="flex items-center justify-between p-2 bg-muted/30 rounded">
-                                        <span>Session {session.session_number}</span>
-                                        <Badge variant="outline" className="text-xs">
-                                          {session.status}
-                                        </Badge>
-                                      </div>
-                                    ))}
-                                  </div>
-                                ) : (
-                                  <p className="text-sm text-muted-foreground">
-                                    No sessions created yet. Click "Create Session" to add the first session.
-                                  </p>
                                 )}
                               </div>
                             </div>

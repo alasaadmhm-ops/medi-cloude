@@ -47,7 +47,7 @@ export const ProceduresTab = memo(({
           <Dialog open={addProcedureDialogOpen} onOpenChange={setAddProcedureDialogOpen}>
             <DialogTrigger asChild>
               <Button>
-                <PlusIcon className="h-4 w-4 mr-2" />
+                <PlusIcon className="h-4 w-4 me-2" />
                 Add Procedure
               </Button>
             </DialogTrigger>
@@ -91,7 +91,7 @@ export const ProceduresTab = memo(({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {visit.procedures.map((procedure) => (
             <Card key={procedure.id} className="border-2">
-              <CardContent className="pt-6">
+              <CardContent>
                 <div className="space-y-3">
                   <div className="flex items-start justify-between">
                     <div>
