@@ -67,7 +67,7 @@ export default function TreatmentPlanSelect({
           disabled={disabled}
         >
           {selectedPlan
-            ? `${selectedPlan.patient?.first_name} ${selectedPlan.patient?.last_name} - ${selectedPlan.description}`
+            ? `${selectedPlan.patient?.first_name} ${selectedPlan.patient?.last_name} - ${selectedPlan.name}`
             : placeholder}
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
@@ -83,7 +83,7 @@ export default function TreatmentPlanSelect({
               {treatmentPlans.map((plan) => (
                 <CommandItem
                   key={plan.id}
-                  value={`${plan.patient?.first_name} ${plan.patient?.last_name || ''} ${plan.description}`}
+                  value={`${plan.patient?.first_name} ${plan.patient?.last_name || ''} ${plan.name}`}
                   onSelect={() => {
                     onValueChange(plan.id === value ? undefined : plan.id)
                     setOpen(false)
@@ -97,7 +97,7 @@ export default function TreatmentPlanSelect({
                   />
                   <div className="flex flex-col">
                     <span>{`${plan.patient?.first_name} ${plan.patient?.last_name || ''}`}</span>
-                    <span className="text-sm text-muted-foreground">{plan.description}</span>
+                    <span className="text-sm text-muted-foreground">{plan.name}</span>
                     <span className="text-xs text-muted-foreground">
                       Status: {plan.status} | {plan.procedures?.length || 0} procedures
                     </span>

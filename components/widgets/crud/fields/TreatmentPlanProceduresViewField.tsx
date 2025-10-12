@@ -50,11 +50,6 @@ export default function TreatmentPlanProceduresViewField({
                       </p>
                     )}
                   </div>
-                  <Badge 
-                    className={`${procedureStatusColors[procedure.status]} text-white`}
-                  >
-                    {procedureStatusLabels[procedure.status]}
-                  </Badge>
                 </div>
                 
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
@@ -93,9 +88,6 @@ export default function TreatmentPlanProceduresViewField({
                         <div key={session.id} className="flex items-center justify-between p-2 bg-muted/40 rounded">
                           <span>Session {session.session_number}</span>
                           <div className="flex items-center gap-2">
-                            <Badge variant="outline" className="text-xs">
-                              {session.status}
-                            </Badge>
                             {session.visit_id && (
                               <span className="text-xs text-blue-600">Visit #{session.visit_id}</span>
                             )}

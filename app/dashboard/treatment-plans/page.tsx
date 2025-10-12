@@ -19,20 +19,18 @@ import { useRolePermissions } from '@/hooks/use-role-permissions'
 const treatmentPlanSchema = yup.object({
   patient_id: yup.number().required('Patient is required'),
   main_doctor_id: yup.number().required('Main doctor is required'),
-  description: yup.string().required('Description is required').min(10, 'Description must be at least 10 characters'),
+  name: yup.string().required('Name is required').min(10, 'Name must be at least 10 characters'),
   start_date: yup.date().required('Start date is required'),
   end_date: yup.date().required('End date is required').min(yup.ref('start_date'), 'End date must be after start date'),
-  status: yup.string().oneOf(['draft', 'active'], 'Invalid status').default('draft'),
+  status: yup.string().oneOf(['not_started', 'in_progress', 'completed'], 'Invalid status').default('not_started'),
   insurance_company: yup.string().optional(),
   insurance_policy_number: yup.string().optional(),
 })
 
-const statusColors = {
-  draft: 'bg-gray-500',
-  active: 'bg-blue-500',
+const statusColors: Record<'not_started' | 'in_progress' | 'completed', string> = {
+  not_started: 'bg-gray-500',
+  in_progress: 'bg-blue-500',
   completed: 'bg-green-500',
-  cancelled: 'bg-red-500',
-  closed: 'bg-purple-500',
 }
 
 export default function TreatmentPlansPage() {
@@ -60,11 +58,11 @@ export default function TreatmentPlansPage() {
       description: 'Select the primary doctor responsible for this treatment plan'
     },
     {
-      name: 'description',
-      label: 'Description',
+      name: 'name',
+      label: 'Name',
       type: 'textarea',
       required: true,
-      description: 'Describe the treatment plan in detail'
+      description: 'Enter the name of the treatment plan'
     },
     {
       name: 'start_date',
@@ -85,7 +83,7 @@ export default function TreatmentPlansPage() {
       label: 'Status',
       type: 'treatment-plan-status-select',
       required: true,
-      defaultValue: 'draft',
+      defaultValue: 'not_started',
       description: 'Current status of the treatment plan'
     },
     {
@@ -126,11 +124,11 @@ export default function TreatmentPlansPage() {
       description: 'Primary doctor responsible for this treatment plan'
     },
     {
-      name: 'description',
-      label: 'Description',
+      name: 'name',
+      label: 'Name',
       type: 'textarea',
       required: true,
-      description: 'Treatment plan description'
+      description: 'Treatment plan name'
     },
     {
       name: 'start_date',
@@ -232,11 +230,11 @@ export default function TreatmentPlansPage() {
       }
     },
     {
-      accessorKey: 'description',
-      header: 'Description',
+      accessorKey: 'name',
+      header: 'Name',
       cell: ({ row }) => (
         <div className="max-w-xs">
-          <span className="text-sm line-clamp-2">{row.original.description}</span>
+          <span className="text-sm line-clamp-2">{row.original.name}</span>
         </div>
       )
     },
@@ -246,7 +244,7 @@ export default function TreatmentPlansPage() {
       cell: ({ row }) => {
         const status = row.original.status
         return (
-          <Badge className={`${statusColors[status]} text-white capitalize`}>
+          <Badge className={`${statusColors[status as keyof typeof statusColors]} text-white capitalize`}>
             {status}
           </Badge>
         )
@@ -276,7 +274,7 @@ export default function TreatmentPlansPage() {
       accessorKey: 'completion_percentage',
       header: 'Progress',
       cell: ({ row }) => {
-        const percentage = row.original.completeness.percentage || 0
+        const percentage = row.original.completeness?.percentage || 0
         return (
           <div className="flex items-center gap-2">
             <div className="w-16 h-2 bg-gray-200 rounded-full overflow-hidden">

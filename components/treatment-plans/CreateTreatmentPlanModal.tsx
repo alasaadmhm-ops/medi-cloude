@@ -20,6 +20,7 @@ import { CreateTreatmentPlanData } from '@/types'
 type TreatmentPlanFormData = {
   patient_id: string
   main_doctor_id: string
+  name: string
   description: string
   start_date: Date | undefined
   end_date: Date | undefined
@@ -56,6 +57,7 @@ export default function CreateTreatmentPlanModal({
     defaultValues: {
       patient_id: '',
       main_doctor_id: '',
+      name: '',
       description: '',
       start_date: undefined,
       end_date: undefined,
@@ -81,6 +83,10 @@ export default function CreateTreatmentPlanModal({
       form.setError('main_doctor_id', { message: 'Main doctor is required' })
       return
     }
+    if (!data.name || data.name.length < 3) {
+      form.setError('name', { message: 'Name must be at least 3 characters' })
+      return
+    }
     if (!data.description || data.description.length < 10) {
       form.setError('description', { message: 'Description must be at least 10 characters' })
       return
@@ -97,11 +103,13 @@ export default function CreateTreatmentPlanModal({
     setLoading(true)
     try {
       const submitData: CreateTreatmentPlanData = {
-        ...data,
         patient_id: Number(data.patient_id),
         main_doctor_id: Number(data.main_doctor_id),
+        name: data.name,
         start_date: data.start_date ? data.start_date.toISOString().split('T')[0] : '',
         end_date: data.end_date ? data.end_date.toISOString().split('T')[0] : '',
+        insurance_company: data.insurance_company || undefined,
+        insurance_policy_number: data.insurance_policy_number || undefined,
         procedures: data.procedures?.map((procedure) => ({
           procedure_id: procedure.procedure_id ? Number(procedure.procedure_id) : undefined,
           procedure_name: procedure.procedure_name,
@@ -109,7 +117,6 @@ export default function CreateTreatmentPlanModal({
           doctor_id: procedure.doctor_id ? Number(procedure.doctor_id) : undefined,
           required_sessions: Number(procedure.required_sessions),
           estimated_cost: Number(procedure.estimated_cost),
-          status: 'not_started' as const,
           notes: procedure.notes || undefined
         })) || []
       }
@@ -183,6 +190,23 @@ export default function CreateTreatmentPlanModal({
                 )}
               />
             </div>
+
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Treatment Plan Name *</FormLabel>
+                  <FormControl>
+                    <Input
+                      {...field}
+                      placeholder="e.g., Root Canal Treatment - Tooth 16"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             <FormField
               control={form.control}

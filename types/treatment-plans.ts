@@ -74,6 +74,24 @@ export interface TreatmentPlanSession {
   }
 }
 
+export interface TreatmentPlanDoctor {
+  id: number
+  treatment_plan_id: number
+  doctor_id: number
+  role: 'lead' | 'consultant' | 'assistant'
+  created_at: string
+  updated_at: string
+  
+  doctor?: {
+    id: number
+    first_name: string
+    last_name: string
+    specialty?: {
+      name: string
+    }
+  }
+}
+
 export interface CreateTreatmentPlanData {
   patient_id: number
   main_doctor_id: number
