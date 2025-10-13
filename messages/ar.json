@@ -212,6 +212,13 @@
         "loading": "جاري التحميل...",
         "refresh": "تحديث"
     },
+    "pagination": {
+        "showing": "عرض",
+        "of": "من",
+        "results": "نتائج",
+        "previous": "السابق",
+        "next": "التالي"
+    },
     "roles": {
         "user": "مستخدم",
         "viewer": "مشاهد",
@@ -225,6 +232,7 @@
         "status": {
             "scheduled": "قيد الانتظار",
             "confirmed": "مؤكد",
+            "pending": "معلق",
             "in_progress": "قيد التنفيذ",
             "completed": "مكتمل",
             "cancelled": "ملغي",

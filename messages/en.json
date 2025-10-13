@@ -60,6 +60,7 @@
     },
     "appointmentSchedule": {
         "create_appointment": "Create a new appointment",
+        "create_appointment_on": "Create appointment on {date}",
         "create_a_new_appointment": "Create a new appointment",
         "add": "Add",
         "doctors": "Doctors",
@@ -200,13 +201,16 @@
         "update": "Update",
         "delete": "Delete",
         "edit": "Edit",
+        "view": "View",
         "save": "Save",
         "saving": "Saving...",
         "loading": "Loading...",
         "no_results": "No results found",
+        "search": "Search",
         "clear": "Clear",
         "logout": "Logout",
-        "refresh": "Refresh"
+        "refresh": "Refresh",
+        "add": "Add"
     },
     "pagination": {
         "showing": "Showing",
@@ -229,6 +233,7 @@
             "scheduled": "Scheduled",
             "confirmed": "Confirmed",
             "pending": "Pending",
+            "in_progress": "In Progress",
             "cancelled": "Cancelled",
             "completed": "Completed",
             "no_show": "No Show"
