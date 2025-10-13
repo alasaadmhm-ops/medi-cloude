@@ -224,20 +224,21 @@ export default function CreateInvoiceDialog({
         clinic_id: clinicId,
         payment_type: paymentType,
         details: details.map(detail => {
-          const { procedure_id, ...detailWithoutProcedure } = detail;
+          const { procedure_id, discount_reason, discount_amount, discount_percentage, ...detailWithoutProcedure } = detail;
           const discountData: any = {};
 
-          if (detail.discount_amount && detail.discount_amount > 0) {
-            discountData.discount_amount = detail.discount_amount;
-          } else if (detail.discount_percentage && detail.discount_percentage > 0) {
-            discountData.discount_percentage = detail.discount_percentage;
+          if (discount_amount && discount_amount > 0) {
+            discountData.discount_amount = discount_amount;
+            discountData.discount_reason = discount_reason;
+          } else if (discount_percentage && discount_percentage > 0) {
+            discountData.discount_percentage = discount_percentage;
+            discountData.discount_reason = discount_reason;
           }
 
           return {
             ...detailWithoutProcedure,
             procedure_id: procedure_id ? (procedure_id as any).id || procedure_id : null,
-            ...discountData,
-            discount_reason: detail.discount_reason || undefined,
+            ...discountData
           };
         }).filter(detail => detail.procedure_id && detail.unit_price > 0),
       };
