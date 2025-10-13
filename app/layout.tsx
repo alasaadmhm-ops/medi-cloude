@@ -12,11 +12,12 @@ import { DirectionProvider } from '@radix-ui/react-direction';
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
+  fallback: ["Vazirmatn"]
 });
 
 const vazirmatn = Vazirmatn({
   variable: "--font-vazirmatn",
-  subsets: ["arabic"],
+  subsets: ["arabic"]
 });
 
 export const metadata: Metadata = {
@@ -39,7 +40,7 @@ export default async function RootLayout({
   return (
     <html lang={locale} dir={dir} translate="no">
       <body
-        className={`${inter.variable} ${vazirmatn.variable} ${vazirmatn.className} ${inter.className} antialiased`}
+        className={`${inter.variable} ${vazirmatn.variable} antialiased`}
         suppressHydrationWarning
       >
         <NextIntlClientProvider>
