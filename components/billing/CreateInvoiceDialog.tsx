@@ -227,9 +227,9 @@ export default function CreateInvoiceDialog({
           const { procedure_id, ...detailWithoutProcedure } = detail;
           const discountData: any = {};
 
-          if (detail.discount_amount) {
+          if (detail.discount_amount && detail.discount_amount > 0) {
             discountData.discount_amount = detail.discount_amount;
-          } else if (detail.discount_percentage) {
+          } else if (detail.discount_percentage && detail.discount_percentage > 0) {
             discountData.discount_percentage = detail.discount_percentage;
           }
 
