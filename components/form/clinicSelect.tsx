@@ -1,4 +1,5 @@
 import DataSelect from './DataSelect'
+import { useTranslations } from 'next-intl'
 
 interface ClinicSelectProps {
     value?: string | string[]
@@ -23,18 +24,21 @@ export default function ClinicSelect({
     dontFetch = false,
     multiple = false
 }: ClinicSelectProps) {
+    const t = useTranslations('clinics')
+    const tCommon = useTranslations('common')
+    
     return (
         <DataSelect
             endpoint="backoffice/clinics"
             value={value}
             onChange={onChange}
-            placeholder={placeholder || 'Select clinic'}
+            placeholder={placeholder || t('select_clinic')}
             className={className}
             onAdd={onAddClinic}
-            addButtonText="Add"
+            addButtonText={tCommon('add')}
             labelKey="title"
             valueKey="id"
-            emptyText="No clinics found"
+            emptyText={t('no_clinics_found')}
             disabled={disabled}
             options={options}
             dontFetch={dontFetch}

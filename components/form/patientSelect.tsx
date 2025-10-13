@@ -2,6 +2,7 @@ import React, { useState, useCallback, useRef } from 'react'
 import DataSelect from './DataSelect'
 import AddPatientDialog from '@/components/widgets/appointmentSchedule/AddPatientDialog'
 import type { SelectOption } from './DataSelect'
+import { useTranslations } from 'next-intl'
 
 interface PatientSelectProps {
     value?: string
@@ -16,6 +17,8 @@ export default function PatientSelect({
     placeholder,
     className
 }: PatientSelectProps) {
+    const t = useTranslations('patients')
+    const tCommon = useTranslations('common')
     const [addPatientDialogOpen, setAddPatientDialogOpen] = useState(false)
     const selectRef = useRef<{ addOption: (option: SelectOption) => void }>(null)
     const handleAddPatient = useCallback(() => {
@@ -36,13 +39,13 @@ export default function PatientSelect({
                 endpoint="patients"
                 value={value}
                 onChange={onChange}
-                placeholder={placeholder || 'Select patient'}
+                placeholder={placeholder || t('select_patient')}
                 className={className}
                 onAdd={handleAddPatient}
-                addButtonText="Add"
+                addButtonText={tCommon('add')}
                 labelKey={(option) => `${option.first_name} ${option.last_name || ''}`.trim()}
                 valueKey="id"
-                emptyText="No patients found"
+                emptyText={t('no_patients_found')}
                 searchable={true}
                 selectRef={selectRef}
             />

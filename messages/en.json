@@ -50,6 +50,14 @@
         "billing": "Billing",
         "billing_description": "Manage invoices, payments, and billing"
     },
+    "doctors": {
+        "select_doctor": "Select doctor",
+        "no_doctors_found": "No doctors found"
+    },
+    "clinics": {
+        "select_clinic": "Select clinic",
+        "no_clinics_found": "No clinics found"
+    },
     "appointmentSchedule": {
         "create_appointment": "Create a new appointment",
         "create_a_new_appointment": "Create a new appointment",
@@ -315,6 +323,8 @@
         }
     },
     "patients": {
+        "select_patient": "Select patient",
+        "no_patients_found": "No patients found",
         "add_new_patient": "Add New Patient",
         "patient_not_found": "Patient Not Found",
         "patient_not_found_description": "The patient you're looking for doesn't exist.",

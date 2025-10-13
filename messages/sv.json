@@ -50,6 +50,14 @@
         "billing": "Fakturering",
         "billing_description": "Hantera fakturor, betalningar och fakturering"
     },
+    "doctors": {
+        "select_doctor": "Välj läkare",
+        "no_doctors_found": "Inga läkare hittades"
+    },
+    "clinics": {
+        "select_clinic": "Välj klinik",
+        "no_clinics_found": "Inga kliniker hittades"
+    },
     "appointmentSchedule": {
         "create_appointment": "Skapa ny bokning",
         "create_a_new_appointment": "Skapa ny bokning",
@@ -268,6 +276,8 @@
         }
     },
     "patients": {
+        "select_patient": "Välj patient",
+        "no_patients_found": "Inga patienter hittades",
         "add_new_patient": "Lägg till ny patient",
         "patient_not_found": "Patient hittades inte",
         "patient_not_found_description": "Patienten du letar efter finns inte.",

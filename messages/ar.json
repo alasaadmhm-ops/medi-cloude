@@ -50,6 +50,14 @@
         "billing": "الفواتير",
         "billing_description": "إدارة الفواتير والمدفوعات والفواتير"
     },
+    "doctors": {
+        "select_doctor": "اختر طبيب",
+        "no_doctors_found": "لا يوجد أطباء"
+    },
+    "clinics": {
+        "select_clinic": "اختر عيادة",
+        "no_clinics_found": "لا توجد عيادات"
+    },
     "appointmentSchedule": {
         "create_appointment": "إنشاء موعد جديد",
         "create_appointment_on": "إنشاء موعد في {date}",
@@ -312,6 +320,8 @@
         }
     },
     "patients": {
+        "select_patient": "اختر مريض",
+        "no_patients_found": "لا يوجد مرضى",
         "add_new_patient": "إضافة مريض جديد",
         "patient_not_found": "المريض غير موجود",
         "patient_not_found_description": "المريض الذي تبحث عنه غير موجود.",

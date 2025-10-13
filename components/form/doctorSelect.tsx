@@ -1,4 +1,5 @@
 import DataSelect from './DataSelect'
+import { useTranslations } from 'next-intl'
 
 interface DoctorSelectProps {
     value?: string
@@ -21,18 +22,21 @@ export default function DoctorSelect({
     disabled = false,
     dontFetch = false
 }: DoctorSelectProps) {
+    const t = useTranslations('doctors')
+    const tCommon = useTranslations('common')
+    
     return (
         <DataSelect
             endpoint="doctors"
             value={value}
             onChange={onChange}
-            placeholder={placeholder || 'Select doctor'}
+            placeholder={placeholder || t('select_doctor')}
             className={className}
             onAdd={onAddDoctor}
-            addButtonText="Add"
+            addButtonText={tCommon('add')}
             labelKey={(option) => dontFetch ? option.title : `${option.first_name} ${option.last_name || ''}`}
             valueKey="id"
-            emptyText="No doctors found"
+            emptyText={t('no_doctors_found')}
             disabled={disabled}
             options={options}
             dontFetch={dontFetch}
