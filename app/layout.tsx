@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { Inter } from "next/font/google";
+import { Inter, Vazirmatn } from "next/font/google";
 import { getLocale } from "next-intl/server";
 import { NextIntlClientProvider } from "next-intl";
 import { AuthProvider } from "@/providers/AuthProvider";
@@ -12,6 +12,11 @@ import { DirectionProvider } from '@radix-ui/react-direction';
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
+});
+
+const vazirmatn = Vazirmatn({
+  variable: "--font-vazirmatn",
+  subsets: ["arabic"],
 });
 
 export const metadata: Metadata = {
@@ -34,7 +39,7 @@ export default async function RootLayout({
   return (
     <html lang={locale} dir={dir} translate="no">
       <body
-        className={`${inter.variable} ${inter.className} antialiased`}
+        className={`${inter.variable} ${vazirmatn.variable} ${vazirmatn.className} ${inter.className} antialiased`}
         suppressHydrationWarning
       >
         <NextIntlClientProvider>

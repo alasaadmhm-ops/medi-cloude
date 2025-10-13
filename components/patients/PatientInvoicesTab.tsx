@@ -8,6 +8,7 @@ import { CreditCard, AlertCircle, CheckCircle, RefreshCw } from 'lucide-react'
 import moment from '@/lib/moment'
 import { PatientInvoicesSummary } from '@/types'
 import { useCurrency } from '@/hooks/use-currency'
+import { useTranslations } from 'next-intl'
 
 interface PatientInvoicesTabProps {
   patientId: number
@@ -23,17 +24,19 @@ export default function PatientInvoicesTab({
   onRefresh 
 }: PatientInvoicesTabProps) {
   const { formatCurrency } = useCurrency()
+  const t = useTranslations('patients.invoices_tab')
+  const tCommon = useTranslations('common')
   
   const getStatusBadge = (status: string) => {
     switch (status.toLowerCase()) {
       case 'paid':
-        return <Badge className="bg-green-100 text-green-800">Paid</Badge>
+        return <Badge className="bg-green-100 text-green-800">{t('status_paid')}</Badge>
       case 'overdue':
-        return <Badge className="bg-red-100 text-red-800">Overdue</Badge>
+        return <Badge className="bg-red-100 text-red-800">{t('status_overdue')}</Badge>
       case 'open':
-        return <Badge className="bg-yellow-100 text-yellow-800">Open</Badge>
+        return <Badge className="bg-yellow-100 text-yellow-800">{t('status_open')}</Badge>
       case 'cancelled':
-        return <Badge className="bg-gray-100 text-gray-800">Cancelled</Badge>
+        return <Badge className="bg-gray-100 text-gray-800">{t('status_cancelled')}</Badge>
       default:
         return <Badge className="bg-gray-100 text-gray-800">{status}</Badge>
     }
@@ -56,7 +59,7 @@ export default function PatientInvoicesTab({
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Invoices</CardTitle>
+            <CardTitle className="text-sm font-medium">{t('total_invoices')}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{summary.total}</div>
@@ -64,7 +67,7 @@ export default function PatientInvoicesTab({
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Amount</CardTitle>
+            <CardTitle className="text-sm font-medium">{t('total_amount')}</CardTitle>
             <CreditCard className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -73,7 +76,7 @@ export default function PatientInvoicesTab({
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Paid Amount</CardTitle>
+            <CardTitle className="text-sm font-medium">{t('paid_amount')}</CardTitle>
             <CheckCircle className="h-4 w-4 text-green-600" />
           </CardHeader>
           <CardContent>
@@ -82,7 +85,7 @@ export default function PatientInvoicesTab({
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Outstanding</CardTitle>
+            <CardTitle className="text-sm font-medium">{t('outstanding')}</CardTitle>
             <AlertCircle className="h-4 w-4 text-red-600" />
           </CardHeader>
           <CardContent>
@@ -95,16 +98,16 @@ export default function PatientInvoicesTab({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm font-medium">Payment Summary</CardTitle>
+            <CardTitle className="text-sm font-medium">{t('payment_summary')}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-2">
               <div className="flex justify-between">
-                <span className="text-sm text-muted-foreground">Paid Invoices:</span>
+                <span className="text-sm text-muted-foreground">{t('paid_invoices')}</span>
                 <span className="font-medium">{summary.paid_count}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-sm text-muted-foreground">Overdue Invoices:</span>
+                <span className="text-sm text-muted-foreground">{t('overdue_invoices')}</span>
                 <span className="font-medium text-red-600">{summary.overdue_count}</span>
               </div>
             </div>
@@ -112,12 +115,12 @@ export default function PatientInvoicesTab({
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm font-medium">Payment Progress</CardTitle>
+            <CardTitle className="text-sm font-medium">{t('payment_progress')}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-2">
               <div className="flex justify-between">
-                <span className="text-sm text-muted-foreground">Payment Rate:</span>
+                <span className="text-sm text-muted-foreground">{t('payment_rate')}</span>
                 <span className="font-medium">
                   {summary.total_amount > 0 
                     ? `${((summary.paid_amount / summary.total_amount) * 100).toFixed(1)}%`
@@ -148,20 +151,20 @@ export default function PatientInvoicesTab({
             <div>
               <CardTitle>Invoices</CardTitle>
               <CardDescription>
-                All invoices for this patient
+                {t('all_invoices')}
               </CardDescription>
             </div>
             <Button variant="outline" size="sm" onClick={onRefresh}>
-              <RefreshCw className="h-4 w-4 mr-2" />
-              Refresh
+              <RefreshCw className="h-4 w-4 me-2" />
+              {tCommon('refresh')}
             </Button>
           </div>
         </CardHeader>
         <CardContent>
           {invoices.length === 0 ? (
             <div className="text-center py-8">
-              <h3 className="text-lg font-medium">No Invoices</h3>
-              <p className="text-muted-foreground">This patient has no invoices yet.</p>
+              <h3 className="text-lg font-medium">{t('no_invoices')}</h3>
+              <p className="text-muted-foreground">{t('no_invoices_message')}</p>
             </div>
           ) : (
             <div className="space-y-4">
@@ -170,7 +173,7 @@ export default function PatientInvoicesTab({
                   <div className="flex items-start justify-between">
                     <div className="space-y-2">
                       <div className="flex items-center gap-2">
-                        <h4 className="font-medium">Invoice #{invoice.number}</h4>
+                        <h4 className="font-medium">{t('invoice_number')}{invoice.number}</h4>
                         {getStatusBadge(invoice.status)}
                         <Badge className={getPaymentTypeColor(invoice.payment_type)}>
                           {invoice.payment_type}
@@ -179,19 +182,19 @@ export default function PatientInvoicesTab({
                       
                       <div className="flex items-center gap-4 text-sm text-muted-foreground">
                         <div>
-                          <strong>Created:</strong> {moment(invoice.created_at).format('MMM DD, YYYY')}
+                          <strong>{t('created')}</strong> {moment(invoice.created_at).format('MMM DD, YYYY')}
                         </div>
                         {invoice.clinic && (
                           <div>
-                            <strong>Clinic:</strong> {invoice.clinic.name}
+                            <strong>{t('clinic')}</strong> {invoice.clinic.name}
                           </div>
                         )}
                       </div>
 
                       {invoice.details && invoice.details.length > 0 && (
                         <div className="text-sm">
-                          <strong>Items:</strong>
-                          <ul className="list-disc list-inside ml-4 mt-1">
+                          <strong>{t('items')}</strong>
+                          <ul className="list-disc list-inside ms-4 mt-1">
                             {invoice.details.map((detail: any, index: number) => (
                               <li key={index}>
                                 {detail.description} - {formatCurrency(detail.amount)}
@@ -203,20 +206,20 @@ export default function PatientInvoicesTab({
 
                       {invoice.installment_plan && (
                         <div className="text-sm text-blue-600">
-                          <strong>Installment Plan:</strong> {invoice.installment_plan.name}
+                          <strong>{t('installment_plan')}</strong> {invoice.installment_plan.name}
                         </div>
                       )}
                     </div>
 
-                    <div className="text-right space-y-1">
+                    <div className="text-end space-y-1">
                       <div className="text-lg font-bold">
                         {formatCurrency(invoice.total_amount)}
                       </div>
                       <div className="text-sm text-muted-foreground">
-                        Paid: {formatCurrency(invoice.paid_amount)}
+                        {t('status_paid')}: {formatCurrency(invoice.paid_amount)}
                       </div>
                       <div className="text-sm text-muted-foreground">
-                        Remaining: {formatCurrency(invoice.remaining_amount)}
+                        {t('remaining')} {formatCurrency(invoice.remaining_amount)}
                       </div>
                     </div>
                   </div>

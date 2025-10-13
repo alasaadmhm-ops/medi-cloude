@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Card, CardContent } from '@/components/ui/card'
-import { FileIcon, DownloadIcon, CalendarIcon } from 'lucide-react'
+import { FileIcon, DownloadIcon, CalendarIcon, Loader2 } from 'lucide-react'
 import { documentsRepository, Document } from '@/lib/repositories/documents.repository'
 import { Patient } from '@/types'
 import moment from '@/lib/moment'
@@ -31,6 +31,7 @@ export default function PatientDocumentsDialog({
   const [currentPage, setCurrentPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
   const [totalDocuments, setTotalDocuments] = useState(0)
+  const [downloadingDocumentId, setDownloadingDocumentId] = useState<number | null>(null)
 
   const loadDocuments = useCallback(
     async (page: number = 1) => {
@@ -74,6 +75,7 @@ export default function PatientDocumentsDialog({
   const handleDownloadDocument = async (documentToDownload: Document) => {
     if (!documentToDownload.file_exists) return
 
+    setDownloadingDocumentId(documentToDownload.id)
     try {
       const blob = await documentsRepository.downloadDocument(patient.id, documentToDownload.id)
       const url = window.URL.createObjectURL(blob)
@@ -86,6 +88,8 @@ export default function PatientDocumentsDialog({
       window.URL.revokeObjectURL(url)
     } catch (error) {
       console.error('Failed to download document:', error)
+    } finally {
+      setDownloadingDocumentId(null)
     }
   }
 
@@ -202,10 +206,20 @@ export default function PatientDocumentsDialog({
                                 size="sm"
                                 variant="outline"
                                 onClick={() => handleDownloadDocument(document)}
+                                disabled={downloadingDocumentId === document.id}
                                 className="text-xs"
                               >
-                                <DownloadIcon className="h-3 w-3 mr-1" />
-                                Download
+                                {downloadingDocumentId === document.id ? (
+                                  <>
+                                    <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                                    Downloading...
+                                  </>
+                                ) : (
+                                  <>
+                                    <DownloadIcon className="h-3 w-3 mr-1" />
+                                    Download
+                                  </>
+                                )}
                               </Button>
                             ) : (
                               <Badge variant="destructive" className="text-xs">

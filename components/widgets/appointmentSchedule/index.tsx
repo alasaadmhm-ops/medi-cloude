@@ -15,6 +15,7 @@ import { LoaderIcon } from 'lucide-react';
 import moment from '@/lib/moment'
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import { useTranslations } from 'next-intl';
 
 type AppointmentItem = {
     id: number;
@@ -66,6 +67,7 @@ function AppointmentSchedule({
     selectedDate: externalSelectedDate,
     onDateChange
 }: AppointmentScheduleWithDateProps = {}) {
+    const t = useTranslations('appointmentSchedule');
     const [dialogState, setDialogState] = useState<CreateAppointmentDialogState>({
         open: false
     });
@@ -242,7 +244,7 @@ function AppointmentSchedule({
         try {
             setIsLoadingVisit(true)
             if (!appointment.visit?.id) {
-                toast.error('No visit found for this appointment. Please create a visit first.');
+                toast.error(t('no_visit_found'));
                 return;
             }
 
@@ -254,11 +256,11 @@ function AppointmentSchedule({
             });
         } catch (error) {
             console.error('Failed to fetch visit:', error);
-            toast.error('Failed to fetch visit data');
+            toast.error(t('failed_to_fetch_visit'));
         } finally {
             setIsLoadingVisit(false)
         }
-    }, []);
+    }, [t]);
 
     const handleInvoiceSuccess = useCallback(() => {
         setInvoiceDialogState({ open: false, visit: null });
@@ -313,8 +315,8 @@ function AppointmentSchedule({
         <div className="w-full space-y-4">
             <Tabs defaultValue="doctors">
                 <TabsList className='translate-z-0'>
-                    <TabsTrigger value="doctors">Doctors</TabsTrigger>
-                    <TabsTrigger value="clinics">Clinics</TabsTrigger>
+                    <TabsTrigger value="doctors">{t('doctors')}</TabsTrigger>
+                    <TabsTrigger value="clinics">{t('clinics')}</TabsTrigger>
                 </TabsList>
                 <TabsContent value="doctors">
                     <GroupedAppointmentSchedule

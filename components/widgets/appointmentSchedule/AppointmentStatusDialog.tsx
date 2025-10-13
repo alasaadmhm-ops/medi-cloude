@@ -15,6 +15,7 @@ import { Appointment } from './types';
 import { Invoice } from '@/types/billing';
 import { invoicesRepository } from '@/lib/repositories/billing.repository';
 import Cookies from 'js-cookie';
+import { useTranslations } from 'next-intl';
 
 interface AppointmentStatusDialogProps {
   appointment: AppointmentApiResponse | null;
@@ -35,6 +36,7 @@ export default function AppointmentStatusDialog({
   onInvoice,
   loadingVisit
 }: AppointmentStatusDialogProps) {
+  const t = useTranslations('appointmentSchedule');
   const [selectedStatus, setSelectedStatus] = useState<string | null>(null);
   const [cancellationReason, setCancellationReason] = useState('');
   const [isUpdating, setIsUpdating] = useState(false);
@@ -91,7 +93,7 @@ export default function AppointmentStatusDialog({
     if (!appointment || !selectedStatus) return;
 
     if (selectedStatus === 'cancelled' && !cancellationReason.trim()) {
-      toast.error('Cancellation reason is required.');
+      toast.error(t('cancellation_reason_required'));
       return;
     }
 
@@ -130,7 +132,7 @@ export default function AppointmentStatusDialog({
       );
 
       onStatusUpdated(updatedAppointment);
-      toast.success('Appointment status updated successfully.');
+      toast.success(t('status_updated'));
       handleClose();
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Failed to update appointment status. Please try again.';
@@ -154,8 +156,8 @@ export default function AppointmentStatusDialog({
   }, [appointment, onInvoice]);
 
   const handleWhatsAppReminder = useCallback(() => {
-    toast.info("WhatsApp is not configured yet.");
-  }, []);
+    toast.info(t('whatsapp_not_configured'));
+  }, [t]);
 
   const handleDownloadInvoice = async (invoiceId: number) => {
     setDownloadingInvoiceId(invoiceId);
@@ -194,9 +196,9 @@ export default function AppointmentStatusDialog({
         document.body.removeChild(a);
         URL.revokeObjectURL(objectUrl);
 
-        toast.success('Invoice downloaded successfully!');
+        toast.success(t('invoice_downloaded'));
       } else {
-        let errorMessage = 'Failed to download invoice';
+        let errorMessage = t('invoice_download_failed');
         try {
           const errorData = await response.json();
           errorMessage = errorData.message || errorMessage;
@@ -207,7 +209,7 @@ export default function AppointmentStatusDialog({
       }
     } catch (error) {
       console.error('Download error:', error);
-      toast.error('An unexpected error occurred during download');
+      toast.error(t('download_error'));
     } finally {
       setDownloadingInvoiceId(null);
     }
@@ -235,13 +237,13 @@ export default function AppointmentStatusDialog({
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>
-            Appointment Actions
+            {t('appointment_actions')}
           </DialogTitle>
           <DialogDescription>
-            {patientName} - {appointment.reason}
+            {patientName}
             <br />
             <span className="text-xs text-muted-foreground">
-              Status: <span className="font-medium capitalize">{appointment.status}</span>
+              {t('status')}: <span className="font-medium capitalize">{appointment.status}</span>
             </span>
           </DialogDescription>
         </DialogHeader>
@@ -255,31 +257,31 @@ export default function AppointmentStatusDialog({
 
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="status">Status</Label>
+            <Label htmlFor="status">{t('status')}</Label>
             <Select
               value={selectedStatus || undefined}
               onValueChange={setSelectedStatus}
               disabled={isUpdating || loadingVisit}
             >
               <SelectTrigger className='w-full' id="status">
-                <SelectValue placeholder="Select Status..." />
+                <SelectValue placeholder={t('select_status')} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="scheduled">Scheduled</SelectItem>
-                <SelectItem value="confirmed">Confirmed</SelectItem>
-                <SelectItem value="completed">Completed</SelectItem>
-                <SelectItem value="cancelled">Cancelled</SelectItem>
-                <SelectItem value="no_answer">No Answer</SelectItem>
+                <SelectItem value="scheduled">{t('status_scheduled')}</SelectItem>
+                <SelectItem value="confirmed">{t('status_confirmed')}</SelectItem>
+                <SelectItem value="completed">{t('status_completed')}</SelectItem>
+                <SelectItem value="cancelled">{t('status_cancelled')}</SelectItem>
+                <SelectItem value="no_answer">{t('status_no_answer')}</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           {selectedStatus === 'cancelled' && (
             <div className="space-y-2">
-              <Label htmlFor="cancellationReason">Cancellation Reason</Label>
+              <Label htmlFor="cancellationReason">{t('cancellation_reason')}</Label>
               <Input
                 id="cancellationReason"
-                placeholder="Enter reason for cancellation"
+                placeholder={t('cancellation_reason_placeholder')}
                 value={cancellationReason}
                 onChange={(e) => setCancellationReason(e.target.value)}
                 disabled={isUpdating || loadingVisit}
@@ -293,7 +295,7 @@ export default function AppointmentStatusDialog({
             disabled={isUpdateDisabled || loadingVisit}
             className="w-full"
           >
-            {isUpdating ? 'Updating...' : 'Update Status'}
+            {isUpdating ? t('updating') : t('update_status')}
           </Button>
         </div>
 
@@ -307,7 +309,7 @@ export default function AppointmentStatusDialog({
               className="flex items-center gap-2"
             >
               <MessageCircle className="h-4 w-4" />
-              Send Reminder
+              {t('send_reminder')}
             </Button>
             {hasVisit && (
               <Button
@@ -318,7 +320,7 @@ export default function AppointmentStatusDialog({
                 className="flex items-center gap-2"
               >
                 <Receipt className="h-4 w-4" />
-                Invoice
+                {t('invoice')}
               </Button>
             )}
             <Button
@@ -329,7 +331,7 @@ export default function AppointmentStatusDialog({
               className="flex items-center gap-2"
             >
               <Settings className="h-4 w-4" />
-              More Options
+              {t('more_options')}
             </Button>
             <Button
               type="button"
@@ -337,7 +339,7 @@ export default function AppointmentStatusDialog({
               onClick={handleClose}
               disabled={isUpdating || loadingVisit}
             >
-              Done
+              {t('done')}
             </Button>
           </div>
         </DialogFooter>
@@ -350,7 +352,7 @@ export default function AppointmentStatusDialog({
                 variant="ghost"
                 className="flex items-center justify-between w-full p-2 hover:bg-accent"
               >
-                <Label className="text-sm font-medium cursor-pointer">Visit Invoices</Label>
+                <Label className="text-sm font-medium cursor-pointer">{t('visit_invoices')}</Label>
                 <ChevronDown
                   className={`h-4 w-4 transition-transform ${invoicesOpen ? 'transform rotate-180' : ''
                     }`}
@@ -364,7 +366,7 @@ export default function AppointmentStatusDialog({
                   <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
                 </div>
               ) : invoices.length === 0 ? (
-                <p className="text-sm text-muted-foreground py-2">No invoices found for this visit.</p>
+                <p className="text-sm text-muted-foreground py-2">{t('no_invoices')}</p>
               ) : (
                 <div className="space-y-2">
                   {invoices.map((invoice) => (
@@ -385,12 +387,12 @@ export default function AppointmentStatusDialog({
                         {downloadingInvoiceId === invoice.id ? (
                           <>
                             <Loader2 className="h-4 w-4 animate-spin" />
-                            Downloading...
+                            {t('downloading')}
                           </>
                         ) : (
                           <>
                             <Download className="h-4 w-4" />
-                            Download PDF
+                            {t('download_pdf')}
                           </>
                         )}
                       </Button>

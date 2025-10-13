@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Calendar, Clock, User, MapPin, RefreshCw } from 'lucide-react'
 import moment from '@/lib/moment'
 import { PatientAppointmentsSummary } from '@/types'
+import { useTranslations } from 'next-intl'
 
 interface PatientAppointmentsTabProps {
   patientId: number
@@ -21,15 +22,19 @@ export default function PatientAppointmentsTab({
   summary, 
   onRefresh 
 }: PatientAppointmentsTabProps) {
+  const t = useTranslations('patients.appointments_tab')
+  const tAppointments = useTranslations('appointmentSchedule')
+  const tCommon = useTranslations('common')
+  
   const getStatusBadge = (status: string) => {
     switch (status.toLowerCase()) {
       case 'completed':
-        return <Badge className="bg-green-100 text-green-800">Completed</Badge>
+        return <Badge className="bg-green-100 text-green-800">{t('completed')}</Badge>
       case 'cancelled':
-        return <Badge className="bg-red-100 text-red-800">Cancelled</Badge>
+        return <Badge className="bg-red-100 text-red-800">{t('cancelled')}</Badge>
       case 'upcoming':
       case 'scheduled':
-        return <Badge className="bg-blue-100 text-blue-800">Upcoming</Badge>
+        return <Badge className="bg-blue-100 text-blue-800">{t('upcoming')}</Badge>
       default:
         return <Badge className="bg-gray-100 text-gray-800">{status}</Badge>
     }
@@ -56,7 +61,7 @@ export default function PatientAppointmentsTab({
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Appointments</CardTitle>
+            <CardTitle className="text-sm font-medium">{t('total_appointments')}</CardTitle>
             <Calendar className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -65,7 +70,7 @@ export default function PatientAppointmentsTab({
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Completed</CardTitle>
+            <CardTitle className="text-sm font-medium">{t('completed')}</CardTitle>
             <div className="h-4 w-4 rounded-full bg-green-500" />
           </CardHeader>
           <CardContent>
@@ -74,7 +79,7 @@ export default function PatientAppointmentsTab({
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Upcoming</CardTitle>
+            <CardTitle className="text-sm font-medium">{t('upcoming')}</CardTitle>
             <div className="h-4 w-4 rounded-full bg-blue-500" />
           </CardHeader>
           <CardContent>
@@ -83,7 +88,7 @@ export default function PatientAppointmentsTab({
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Cancelled</CardTitle>
+            <CardTitle className="text-sm font-medium">{t('cancelled')}</CardTitle>
             <div className="h-4 w-4 rounded-full bg-red-500" />
           </CardHeader>
           <CardContent>
@@ -99,12 +104,12 @@ export default function PatientAppointmentsTab({
             <div>
               <CardTitle>Appointments</CardTitle>
               <CardDescription>
-                All appointments for this patient
+                {t('all_appointments')}
               </CardDescription>
             </div>
             <Button variant="outline" size="sm" onClick={onRefresh}>
-              <RefreshCw className="h-4 w-4 mr-2" />
-              Refresh
+              <RefreshCw className="h-4 w-4 me-2" />
+              {tCommon('refresh')}
             </Button>
           </div>
         </CardHeader>
@@ -112,8 +117,8 @@ export default function PatientAppointmentsTab({
           {appointments.length === 0 ? (
             <div className="text-center py-8">
               <Calendar className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-              <h3 className="text-lg font-medium">No Appointments</h3>
-              <p className="text-muted-foreground">This patient has no appointments yet.</p>
+              <h3 className="text-lg font-medium">{t('no_appointments')}</h3>
+              <p className="text-muted-foreground">{t('no_appointments_message')}</p>
             </div>
           ) : (
             <div className="space-y-4">
@@ -156,35 +161,35 @@ export default function PatientAppointmentsTab({
 
                       {appointment.reason && (
                         <p className="text-sm text-muted-foreground">
-                          <strong>Reason:</strong> {appointment.reason}
+                          <strong>{t('reason')}</strong> {appointment.reason}
                         </p>
                       )}
 
                       {appointment.notes && (
                         <p className="text-sm text-muted-foreground">
-                          <strong>Notes:</strong> {appointment.notes}
+                          <strong>{tAppointments('notes')}:</strong> {appointment.notes}
                         </p>
                       )}
 
                       {appointment.diagnosis && (
                         <p className="text-sm text-muted-foreground">
-                          <strong>Diagnosis:</strong> {appointment.diagnosis}
+                          <strong>{t('diagnosis')}</strong> {appointment.diagnosis}
                         </p>
                       )}
 
                       {appointment.cancellation_reason && (
                         <p className="text-sm text-red-600">
-                          <strong>Cancellation Reason:</strong> {appointment.cancellation_reason}
+                          <strong>{t('cancellation_reason')}</strong> {appointment.cancellation_reason}
                         </p>
                       )}
                     </div>
 
-                    <div className="text-right">
+                    <div className="text-end">
                       <p className="text-sm font-medium">
                         ${appointment.fee || 0}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        {appointment.is_paid ? 'Paid' : 'Unpaid'}
+                        {appointment.is_paid ? t('paid') : t('unpaid')}
                       </p>
                     </div>
                   </div>

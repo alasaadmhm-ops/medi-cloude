@@ -39,7 +39,8 @@ export default function CreateInvoiceDialog({
   onClose,
   onSuccess
 }: CreateInvoiceDialogProps) {
-  const t = useTranslations();
+  const t = useTranslations('billing');
+  const tCommon = useTranslations('common');
   const [paymentType, setPaymentType] = useState<'direct' | 'installment'>('direct');
   const [paymentMethod, setPaymentMethod] = useState<'cash' | 'online' | 'tabby' | 'card'>('cash');
   const [details, setDetails] = useState<InvoiceDetail[]>([
@@ -164,13 +165,13 @@ export default function CreateInvoiceDialog({
 
           if (field === 'discount_percentage') {
             updatedDetail.discount_percentage = Math.min(value || 0, (maxAllowed / subtotal) * 100);
-            toast.error('Discount + Insurance cannot exceed 100% of subtotal');
+            toast.error(t('errors.discount_insurance_exceed'));
           } else if (field === 'discount_amount') {
             updatedDetail.discount_amount = Math.min(value || 0, maxAllowed);
-            toast.error('Discount + Insurance cannot exceed 100% of subtotal');
+            toast.error(t('errors.discount_insurance_exceed'));
           } else if (field === 'insurance_cover_amount') {
             updatedDetail.insurance_cover_amount = Math.min(value || 0, maxAllowed);
-            toast.error('Discount + Insurance cannot exceed 100% of subtotal');
+            toast.error(t('errors.discount_insurance_exceed'));
           }
         }
       }
@@ -187,7 +188,7 @@ export default function CreateInvoiceDialog({
     );
 
     if (!hasValidDetails) {
-      setError('Please add at least one valid invoice detail');
+      setError(t('errors.add_valid_detail'));
       return;
     }
 
@@ -196,19 +197,19 @@ export default function CreateInvoiceDialog({
       (detail.discount_amount || detail.discount_percentage) && !detail.discount_reason
     );
     if (invalidDetails.length > 0) {
-      setError('Please provide a discount reason for all discounted items');
+      setError(t('errors.provide_discount_reason'));
       return;
     }
 
     // Validate down payment
     if (paymentType === 'installment' && downPayment >= totalAmount) {
-      setError('Down payment must be less than total amount');
+      setError(t('errors.down_payment_exceed'));
       return;
     }
 
     // Validate payment method for down payment
     if (paymentType === 'installment' && downPayment > 0 && !installmentPlan.payment_method) {
-      setError('Please select a payment method for the down payment');
+      setError(t('errors.select_payment_method'));
       return;
     }
 
@@ -256,12 +257,12 @@ export default function CreateInvoiceDialog({
       }
 
       const invoice = await invoicesRepository.createInvoice(invoiceData);
-      toast.success('Invoice created successfully');
+      toast.success(t('invoice_created'));
       onSuccess(invoice);
       handleClose();
     } catch (error) {
       console.error('Failed to create invoice:', error);
-      setError(error instanceof Error ? error.message : 'Failed to create invoice');
+      setError(error instanceof Error ? error.message : t('errors.create_failed'));
     } finally {
       setIsSubmitting(false);
     }
@@ -293,9 +294,9 @@ export default function CreateInvoiceDialog({
     <Dialog open={open} onOpenChange={(open) => !open && handleClose()}>
       <DialogContent className="sm:max-w-5xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Create Invoice</DialogTitle>
+          <DialogTitle>{t('create_invoice')}</DialogTitle>
           <DialogDescription>
-            Create an invoice for {visit.patient.first_name} {visit.patient.last_name}
+            {t('create_invoice_for')} {visit.patient.first_name} {visit.patient.last_name}
           </DialogDescription>
         </DialogHeader>
 
@@ -309,14 +310,14 @@ export default function CreateInvoiceDialog({
 
           <Tabs value={paymentType} onValueChange={(value) => setPaymentType(value as 'direct' | 'installment')}>
             <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="direct">Direct Payment</TabsTrigger>
-              <TabsTrigger value="installment">Installment Plan</TabsTrigger>
+              <TabsTrigger value="direct">{t('direct_payment')}</TabsTrigger>
+              <TabsTrigger value="installment">{t('installment_plan')}</TabsTrigger>
             </TabsList>
 
             <TabsContent value="direct" className="space-y-4">
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg">Payment Method</CardTitle>
+                  <CardTitle className="text-lg">{t('payment_method')}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <PaymentMethodSelector
@@ -330,12 +331,12 @@ export default function CreateInvoiceDialog({
             <TabsContent value="installment" className="space-y-4">
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg">Installment Plan</CardTitle>
+                  <CardTitle className="text-lg">{t('installment_plan')}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="num-installments">Number of Installments</Label>
+                      <Label htmlFor="num-installments">{t('number_of_installments')}</Label>
                       <Input
                         id="num-installments"
                         type="number"
@@ -350,7 +351,7 @@ export default function CreateInvoiceDialog({
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="frequency">Frequency</Label>
+                      <Label htmlFor="frequency">{t('frequency')}</Label>
                       <Select
                         value={installmentPlan.frequency}
                         onValueChange={(value: any) => setInstallmentPlan(prev => ({ ...prev, frequency: value }))}
@@ -359,15 +360,15 @@ export default function CreateInvoiceDialog({
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="weekly">Weekly</SelectItem>
-                          <SelectItem value="monthly">Monthly</SelectItem>
+                          <SelectItem value="weekly">{t('frequencies.weekly')}</SelectItem>
+                          <SelectItem value="monthly">{t('frequencies.monthly')}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="start-date">Start Date</Label>
+                    <Label htmlFor="start-date">{t('start_date')}</Label>
                     <Input
                       id="start-date"
                       type="date"
@@ -378,7 +379,7 @@ export default function CreateInvoiceDialog({
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="down-payment">Down Payment (Optional)</Label>
+                    <Label htmlFor="down-payment">{t('down_payment_optional')}</Label>
                     <Input
                       id="down-payment"
                       type="number"
@@ -391,7 +392,7 @@ export default function CreateInvoiceDialog({
                     />
                     {downPayment > 0 && totalAmount > 0 && (
                       <p className="text-sm text-muted-foreground">
-                        Remaining to installment: {money(totalAmount - downPayment)}
+                        {t('remaining_to_installment')} {money(totalAmount - downPayment)}
                       </p>
                     )}
                   </div>
@@ -401,7 +402,7 @@ export default function CreateInvoiceDialog({
                       <PaymentMethodSelector
                         value={installmentPlan.payment_method as any || 'cash'}
                         onChange={(value) => setInstallmentPlan(prev => ({ ...prev, payment_method: value }))}
-                        label="Down Payment Method"
+                        label={t('down_payment_method')}
                       />
                     </div>
                   )}
@@ -413,17 +414,17 @@ export default function CreateInvoiceDialog({
           {/* Invoice Details Section */}
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="text-lg">Invoice Details</CardTitle>
+              <CardTitle className="text-lg">{t('invoice_details')}</CardTitle>
               <Button type="button" variant="outline" size="sm" onClick={addDetail}>
                 <Plus className="w-4 h-4 mr-2" />
-                Add Item
+                {t('add_item')}
               </Button>
             </CardHeader>
             <CardContent className="space-y-4">
               {details.map((detail, index) => (
                 <div key={index} className="border rounded-lg p-4 space-y-4">
                   <div className="flex justify-between items-start">
-                    <h4 className="font-medium">Item {index + 1}</h4>
+                    <h4 className="font-medium">{t('item')} {index + 1}</h4>
                     {details.length > 1 && (
                       <Button
                         type="button"
@@ -438,7 +439,7 @@ export default function CreateInvoiceDialog({
 
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label>Procedure</Label>
+                      <Label>{t('procedure')}</Label>
                       <ProcedureSelect
                         value={detail.procedure_id as any}
                         onChange={(value) => updateDetail(index, 'procedure_id', value)}
@@ -446,12 +447,12 @@ export default function CreateInvoiceDialog({
                     </div>
 
                     <div className="space-y-2">
-                      <Label>Unit Price</Label>
+                      <Label>{t('unit_price')}</Label>
                       <MoneyInput disabled value={detail.unit_price} onChange={(value) => updateDetail(index, 'unit_price', value)} />
                     </div>
 
                     <div className="space-y-2">
-                      <Label>Quantity</Label>
+                      <Label>{t('quantity')}</Label>
                       <Input
                         type="number"
                         min="1"
@@ -461,7 +462,7 @@ export default function CreateInvoiceDialog({
                     </div>
 
                     <div className="space-y-2">
-                      <Label>Discount Amount</Label>
+                      <Label>{t('discount_amount')}</Label>
                       <MoneyInput
                         value={detail.discount_amount || 0}
                         onChange={(value) => updateDetail(index, 'discount_amount', value)}
@@ -470,7 +471,7 @@ export default function CreateInvoiceDialog({
                     </div>
 
                     <div className="space-y-2">
-                      <Label>Discount %</Label>
+                      <Label>{t('discount_percentage')}</Label>
                       <Input
                         type="number"
                         min="0"
@@ -483,7 +484,7 @@ export default function CreateInvoiceDialog({
                     </div>
 
                     <div className="space-y-2">
-                      <Label>Insurance Cover</Label>
+                      <Label>{t('insurance_cover')}</Label>
                       <MoneyInput
                         value={detail.insurance_cover_amount || 0}
                         onChange={(value) => updateDetail(index, 'insurance_cover_amount', value)}
@@ -493,11 +494,11 @@ export default function CreateInvoiceDialog({
 
                   {(detail.discount_amount || detail.discount_percentage) && (
                     <div className="space-y-2">
-                      <Label>Discount Reason *</Label>
+                      <Label>{t('discount_reason_required')}</Label>
                       <Textarea
                         value={detail.discount_reason || ''}
                         onChange={(e) => updateDetail(index, 'discount_reason', e.target.value)}
-                        placeholder="Please provide a reason for the discount"
+                        placeholder={t('discount_reason_placeholder')}
                         rows={2}
                         className={!detail.discount_reason ? 'border-destructive' : ''}
                       />
@@ -509,12 +510,12 @@ export default function CreateInvoiceDialog({
                   {((detail.discount_amount || detail.discount_percentage || detail.insurance_cover_amount) && detail.unit_price > 0) && (
                     <div className="text-xs text-muted-foreground bg-muted/50 p-2 rounded">
                       <div className="flex justify-between">
-                        <span>Original Price:</span>
+                        <span>{t('original_price')}</span>
                         <span>{money(detail.unit_price * detail.quantity)}</span>
                       </div>
                       {(detail.discount_amount || detail.discount_percentage) && (
                         <div className="flex justify-between">
-                          <span>Discount {detail.discount_percentage ? `(${detail.discount_percentage}%)` : ''}:</span>
+                          <span>{t('discount')} {detail.discount_percentage ? `(${detail.discount_percentage}%)` : ''}:</span>
                           <span>-{money(detail.discount_percentage
                             ? (detail.unit_price * detail.quantity) * (detail.discount_percentage / 100)
                             : detail.discount_amount || 0
@@ -523,12 +524,12 @@ export default function CreateInvoiceDialog({
                       )}
                       {detail.insurance_cover_amount && (
                         <div className="flex justify-between">
-                          <span>Insurance Cover:</span>
+                          <span>{t('insurance_cover')}:</span>
                           <span>-{money(detail.insurance_cover_amount)}</span>
                         </div>
                       )}
                       <div className="flex justify-between font-medium border-t border-border pt-1 mt-1">
-                        <span>Remaining:</span>
+                        <span>{t('remaining')}</span>
                         <span>{money((() => {
                           const subtotal = detail.unit_price * detail.quantity;
                           const discount = detail.discount_percentage
@@ -543,7 +544,7 @@ export default function CreateInvoiceDialog({
 
 
                   <div className="text-sm font-medium text-right">
-                    Subtotal: {money((() => {
+                    {t('subtotal')} {money((() => {
                       const subtotal = detail.unit_price * detail.quantity;
                       let discountAmount = 0;
                       if (detail.discount_percentage) {
@@ -561,10 +562,10 @@ export default function CreateInvoiceDialog({
               <div className="mt-6 rounded-lg border-2 border-primary/20 bg-primary/5 p-5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium text-muted-foreground">Total Amount</span>
+                    <span className="text-sm font-medium text-muted-foreground">{t('total_amount')}</span>
                   </div>
                   <span className="text-xs text-muted-foreground">
-                    {details.length} {details.length === 1 ? 'Item' : 'Items'}
+                    {details.length} {details.length === 1 ? t('item') : t('items')}
                   </span>
                 </div>
                 
@@ -575,16 +576,16 @@ export default function CreateInvoiceDialog({
                 {paymentType === 'installment' && downPayment > 0 && (
                   <div className="mt-4 space-y-2 border-t pt-4">
                     <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">Down Payment</span>
+                      <span className="text-muted-foreground">{t('down_payment')}</span>
                       <span className="font-medium">{money(downPayment)}</span>
                     </div>
                     <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">To be Financed</span>
+                      <span className="text-muted-foreground">{t('to_be_financed')}</span>
                       <span className="font-medium">{money(totalAmount - downPayment)}</span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-muted-foreground">
-                        Per Installment ({installmentPlan.num_installments}x)
+                        {t('per_installment')} ({installmentPlan.num_installments}x)
                       </span>
                       <span className="font-semibold text-primary">
                         {money((totalAmount - downPayment) / installmentPlan.num_installments)}
@@ -599,10 +600,10 @@ export default function CreateInvoiceDialog({
 
         <DialogFooter>
           <Button type="button" variant="outline" onClick={handleClose} disabled={isSubmitting}>
-            Cancel
+            {tCommon('cancel')}
           </Button>
           <Button type="button" onClick={handleSubmit} disabled={isSubmitting}>
-            {isSubmitting ? 'Creating...' : 'Create Invoice'}
+            {isSubmitting ? t('creating') : t('create_invoice')}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -84,7 +84,7 @@ export function MoneyInput({
         onFocus={handleFocus}
         disabled={disabled}
       />
-      <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+      <div className="absolute inset-y-0 end-0 flex items-center pe-3 pointer-events-none">
         <span className="text-muted-foreground text-sm font-medium">
           {currencySymbol}
         </span>

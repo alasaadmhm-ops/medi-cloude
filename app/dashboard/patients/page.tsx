@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import CRUD, { CrudFieldProps } from '@/components/widgets/crud'
 import DoctorPatientsList from '@/components/widgets/doctorPatients'
@@ -74,7 +74,7 @@ const patientSchema = yup.object({
 function FileNumberComponent({ value, onChange }: any) {
   const [isGenerating, setIsGenerating] = useState(false)
   
-  const handleGenerate = async () => {
+  const handleGenerate = useCallback(async () => {
     try {
       setIsGenerating(true)
       const fileNumber = await patientsRepository.generateFileNumber()
@@ -86,15 +86,23 @@ function FileNumberComponent({ value, onChange }: any) {
     } finally {
       setIsGenerating(false)
     }
-  }
+  }, [])
+  
+  useEffect(() => {
+    if (!value)
+      handleGenerate()
+
+    return () => {}
+  }, [handleGenerate])
   
   return (
     <div className="flex gap-2">
       <Input
         value={value?.toString() || ''}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={`MC${new Date().getFullYear()}-000000`}
+        placeholder={isGenerating ? 'Loading...' : `MC${new Date().getFullYear()}-000000`}
         className="flex-1"
+        disabled
       />
       <Button
         type="button"
@@ -136,7 +144,7 @@ const patientFieldConfigs: CrudFieldProps[] = [
   {
     name: 'phone_number',
     label: 'Phone Number',
-    type: 'text' as const,
+    type: 'phone-number' as const,
     placeholder: 'Enter phone number',
     required: true
   },
@@ -310,10 +318,11 @@ export default function Patients() {
   const router = useRouter()
   const hasRole = useAuthStore(state => state.hasRole)
   const isDoctor = hasRole(UserRole.DOCTOR)
-  const t = useTranslations('pages')
+  const pagesT = useTranslations('pages')
+  const t = useTranslations('patients')
   
   // Set page header
-  usePageHeader(Users, t('patients'))
+  usePageHeader(Users, pagesT('patients'))
 
   const handleViewPatient = (patient: any) => {
     router.push(`/dashboard/patients/${patient.id}`)
@@ -329,11 +338,10 @@ export default function Patients() {
       schema={patientSchema}
       fieldConfigs={patientFieldConfigs}
       tableColumns={patientColumns}
-      title="Patients Management"
-      createButtonText="Add New Patient"
+      title={pagesT('patients')}
+      createButtonText={t('add_new_patient')}
       hasPagination={true}
       hasSearch={true}
-      searchPlaceholder="Search patients by name, email, or phone..."
       hasDocumentUpload={true}
       hasViewDocuments={true}
       onView={handleViewPatient}

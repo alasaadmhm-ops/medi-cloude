@@ -118,8 +118,8 @@ export class DocumentsRepository {
     try {
       const response = await apiClient.get(`/patients/${patientId}/documents/${documentId}/download`, {
         responseType: 'blob'
-      });
-      return response.data as any;
+      }) as any;
+      return response;
     } catch (error) {
       throw new Error(
         `Failed to download document: ${

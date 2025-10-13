@@ -1,12 +1,16 @@
+'use client'
+
 import React from 'react'
-import { Formik, Form, Field, FormikHelpers } from 'formik'
+import { useForm } from 'react-hook-form'
+import { yupResolver } from '@hookform/resolvers/yup'
 import * as Yup from 'yup'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { CreatePatientData } from '@/types'
 import { patientsRepository } from '@/lib/repositories/patients.repository'
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
+import PhoneInput from '@/components/form/phoneInput'
 
 interface AddPatientDialogProps {
   open: boolean
@@ -20,29 +24,38 @@ const validationSchema = Yup.object().shape({
     .trim()
     .required('First name is required'),
   last_name: Yup.string()
-    .trim()
-    .optional(),
+    .trim().defined(),
   phone_number: Yup.string()
     .trim()
     .required('Phone number is required'),
   email: Yup.string()
     .trim()
     .email('Invalid email format')
-    .optional()
+    .defined()
 })
 
 const initialValues: CreatePatientData = {
   first_name: '',
   last_name: '',
   phone_number: '',
-  email: ''
+  email: '',
 }
 
 export default function AddPatientDialog({ open, onClose, onPatientCreated }: AddPatientDialogProps) {
-  const handleSubmit = async (
-    values: CreatePatientData,
-    { setSubmitting, resetForm }: FormikHelpers<CreatePatientData>
-  ) => {
+  const form = useForm<CreatePatientData>({
+    resolver: yupResolver(validationSchema),
+    mode: 'onBlur',
+    reValidateMode: 'onChange'
+  })
+
+  // Reset form when dialog opens
+  React.useEffect(() => {
+    if (open) {
+      form.reset(initialValues)
+    }
+  }, [open])
+
+  const handleSubmit = async (values: CreatePatientData) => {
     try {
       const payload = Object.entries(values).reduce((acc, [key, value]) => {
         if (typeof value !== 'undefined' && !!value) {
@@ -52,117 +65,133 @@ export default function AddPatientDialog({ open, onClose, onPatientCreated }: Ad
       }, {} as CreatePatientData)
       const newPatient = await patientsRepository.createSimplePatient(payload)
       onPatientCreated(newPatient)
-      resetForm()
+      form.reset()
       onClose()
     } catch (error) {
       console.error('Failed to create patient:', error)
-    } finally {
-      setSubmitting(false)
     }
   }
 
-  const handleClose = (resetForm: () => void) => {
-    resetForm()
-    onClose()
+  const handleClose = () => {
+    if (!form.formState.isSubmitting) {
+      form.reset()
+      onClose()
+    }
   }
 
   return (
-    <Formik
-      initialValues={initialValues}
-      validationSchema={validationSchema}
-      onSubmit={handleSubmit}
-      enableReinitialize
-    >
-      {({ errors, touched, isSubmitting, resetForm }) => (
-        <Dialog open={open} onOpenChange={(open) => !open && handleClose(resetForm)}>
-          <DialogContent className="sm:max-w-md">
-            <DialogHeader>
-              <DialogTitle>Add New Patient</DialogTitle>
-              <DialogDescription>
-                Add a new patient with basic information. You can edit more details later.
-              </DialogDescription>
-            </DialogHeader>
+    <Dialog open={open} onOpenChange={(open) => !open && handleClose()}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Add New Patient</DialogTitle>
+          <DialogDescription>
+            Add a new patient with basic information. You can edit more details later.
+          </DialogDescription>
+        </DialogHeader>
 
-            <Form>
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="first_name">First Name *</Label>
-                  <Field
-                    as={Input}
-                    id="first_name"
-                    name="first_name"
-                    placeholder="Enter first name"
-                    className={errors.first_name && touched.first_name ? 'border-red-500' : ''}
-                  />
-                  {errors.first_name && touched.first_name && (
-                    <p className="text-sm text-red-500">{errors.first_name}</p>
-                  )}
-                </div>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
+            {/* First Name Field */}
+            <FormField
+              control={form.control}
+              name="first_name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="gap-0">
+                    First Name
+                    <span className="text-destructive ms-0.5">*</span>
+                  </FormLabel>
+                  <FormControl>
+                    <Input
+                      placeholder="Enter first name"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-                <div className="space-y-2">
-                  <Label htmlFor="last_name">Last Name</Label>
-                  <Field
-                    as={Input}
-                    id="last_name"
-                    name="last_name"
-                    placeholder="Enter last name"
-                    className={errors.last_name && touched.last_name ? 'border-red-500' : ''}
-                  />
-                  {errors.last_name && touched.last_name && (
-                    <p className="text-sm text-red-500">{errors.last_name}</p>
-                  )}
-                </div>
+            {/* Last Name Field */}
+            <FormField
+              control={form.control}
+              name="last_name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="gap-0">
+                    Last Name
+                  </FormLabel>
+                  <FormControl>
+                    <Input
+                      placeholder="Enter last name"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-                <div className="space-y-2">
-                  <Label htmlFor="phone_number">Phone Number *</Label>
-                  <Field
-                    as={Input}
-                    id="phone_number"
-                    name="phone_number"
-                    placeholder="Enter phone number"
-                    className={errors.phone_number && touched.phone_number ? 'border-red-500' : ''}
-                  />
-                  {errors.phone_number && touched.phone_number && (
-                    <p className="text-sm text-red-500">{errors.phone_number}</p>
-                  )}
-                </div>
+            {/* Phone Number Field */}
+            <FormField
+              control={form.control}
+              name="phone_number"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="gap-0">
+                    Phone Number
+                    <span className="text-destructive ms-0.5">*</span>
+                  </FormLabel>
+                  <FormControl>
+                    <PhoneInput
+                      value={field.value}
+                      onChange={field.onChange}
+                      placeholder="Enter phone number"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-                <div className="space-y-2">
-                  <Label htmlFor="email">Email</Label>
-                  <Field
-                    as={Input}
-                    id="email"
-                    name="email"
-                    type="email"
-                    placeholder="Enter email address"
-                    className={errors.email && touched.email ? 'border-red-500' : ''}
-                  />
-                  {errors.email && touched.email && (
-                    <p className="text-sm text-red-500">{errors.email}</p>
-                  )}
-                </div>
-              </div>
+            {/* Email Field */}
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Email</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="email"
+                      placeholder="Enter email address"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-              <DialogFooter className="mt-6">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => handleClose(resetForm)}
-                  disabled={isSubmitting}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  type="submit"
-                  disabled={isSubmitting}
-                >
-                  {isSubmitting ? 'Creating...' : 'Create Patient'}
-                </Button>
-              </DialogFooter>
-            </Form>
-          </DialogContent>
-        </Dialog>
-      )}
-    </Formik>
+            <DialogFooter className="mt-6">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleClose}
+                disabled={form.formState.isSubmitting}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                disabled={form.formState.isSubmitting}
+              >
+                {form.formState.isSubmitting ? 'Creating...' : 'Create Patient'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
   )
 }

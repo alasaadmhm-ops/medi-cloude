@@ -73,16 +73,16 @@ function Sidebar() {
         { label: t('dashboard'), description: t('dashboard_description'), href: '/dashboard', icon: Home },
         { label: t('patients'), description: t('patients_description'), href: '/dashboard/patients', icon: Users, canAccess: canAccessPatients() },
         { label: t('doctors'), description: t('doctors_description'), href: '/dashboard/doctors', icon: Users, canAccess: canAccessDoctors() },
-        { label: 'My Leaves', description: 'Manage your leaves', href: '/dashboard/my-leaves', icon: Calendar },
-        { label: 'HR Management', description: 'Manage staff, vacations, and payroll', href: '/dashboard/hr', icon: UserCheck, rowspan: 2, canAccess: canAccessHRManagement() },
+        { label: t('my_leaves'), description: t('my_leaves_description'), href: '/dashboard/my-leaves', icon: Calendar },
+        { label: t('hr_management'), description: t('hr_management_description'), href: '/dashboard/hr', icon: UserCheck, rowspan: 2, canAccess: canAccessHRManagement() },
         { label: t('data'), description: t('data_description'), href: '/dashboard/data', icon: Database, colspan: 2, canAccess: canAccessBackOffice() },
-        { label: 'Security', description: 'Manage roles and permissions', href: '/dashboard/security', icon: Lock, canAccess: canAccessRoleManagement() },
-        { label: 'Users', description: 'Manage users', href: '/dashboard/users', icon: Users, canAccess: canAccessUsers() },
-        { label: 'Lab', description: 'Manage lab items, categories and orders', href: '/dashboard/lab', icon: FlaskConical, canAccess: canViewLabOrders() },
-        { label: 'Treatment Plans', description: 'Manage patient treatment plans', href: '/dashboard/treatment-plans', icon: FileText, canAccess: canAccessTreatmentPlans() },
-        { label: 'Inventory', description: 'Manage inventory items', href: '/dashboard/inventory', icon: Package },
-        { label: 'Offers', description: 'Manage special offers and discounts', href: '/dashboard/offers', icon: Percent },
-        { label: 'Billing', description: 'Manage invoices, payments, and billing', href: '/dashboard/billing', icon: Receipt, canAccess: canAccessBilling() },
+        { label: t('security'), description: t('security_description'), href: '/dashboard/security', icon: Lock, canAccess: canAccessRoleManagement() },
+        { label: t('users'), description: t('users_description'), href: '/dashboard/users', icon: Users, canAccess: canAccessUsers() },
+        { label: t('lab'), description: t('lab_description'), href: '/dashboard/lab', icon: FlaskConical, canAccess: canViewLabOrders() },
+        { label: t('treatment_plans'), description: t('treatment_plans_description'), href: '/dashboard/treatment-plans', icon: FileText, canAccess: canAccessTreatmentPlans() },
+        { label: t('inventory'), description: t('inventory_description'), href: '/dashboard/inventory', icon: Package },
+        { label: t('offers'), description: t('offers_description'), href: '/dashboard/offers', icon: Percent },
+        { label: t('billing'), description: t('billing_description'), href: '/dashboard/billing', icon: Receipt, canAccess: canAccessBilling() },
         // { label: t('calendar'), description: t('calendar_description'), href: '/dashboard/calendar', icon: Calendar },
         // { label: t('materials'), description: t('materials_description'), href: '/dashboard/materials', icon: FileIcon },
         // { label: t('laser'), description: t('laser_description'), href: '/dashboard/Laser', icon: Zap },
@@ -146,6 +146,7 @@ function Header() {
         setLoggingOut(false)
     }, [logout, router])
     const t = useTranslations('roles')
+    const tCommon = useTranslations('common')
     return (
         <header className="grid grid-cols-3 h-16 gap-4 border-b border-border bg-background px-4">
             <div className='flex items-center gap-3.5'>
@@ -188,7 +189,7 @@ function Header() {
                             ))}
                         </div>
                         <DropdownMenuItem onClick={handleLogout} disabled={loggingOut}>
-                            {loggingOut ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Logout'}
+                            {loggingOut ? <Loader2 className="h-5 w-5 animate-spin" /> : tCommon('logout')}
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>

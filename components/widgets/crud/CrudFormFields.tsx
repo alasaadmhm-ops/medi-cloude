@@ -39,6 +39,7 @@ import MedicalRecordsField from '@/components/form/medicalRecordsField'
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { SensitivityTypeSelectCrudField } from './fields/SensitivityTypeSelectCrudField'
 import { UnitSelectCrudField } from './fields/UnitSelectCrudField'
+import { PhoneNumberInputCrudField } from './fields/PhoneNumberInputCrudField'
 
 type FieldType =
   | 'text'
@@ -81,6 +82,7 @@ type FieldType =
   | 'items-select'
   | 'procedure-select'
   | 'unit-select'
+  | 'phone-number'
   | 'custom'
 
 // Configuration types (used for fieldConfigs array)
@@ -295,6 +297,11 @@ interface UnitSelectFieldConfig extends BaseFieldConfig {
   placeholder?: string
 }
 
+interface PhoneNumberFieldConfig extends BaseFieldConfig {
+  type: 'phone-number'
+  placeholder?: string
+}
+
 
 
 interface CustomFieldComponentProps extends BaseFieldComponentProps {
@@ -342,6 +349,7 @@ type CrudFieldProps =
   | TreatmentPlanDoctorsFieldConfig
   | TreatmentPlanProceduresFieldConfig
   | UnitSelectFieldConfig
+  | PhoneNumberFieldConfig
 
 // Internal component types (with control prop)
 interface BaseFieldComponentProps extends BaseFieldConfig {
@@ -527,6 +535,11 @@ interface InvoiceSelectFieldComponentProps extends BaseFieldComponentProps {
   placeholder?: string
 }
 
+interface PhoneNumberFieldComponentProps extends BaseFieldComponentProps {
+  type: 'phone-number'
+  placeholder?: string
+}
+
 type CrudFieldComponentProps =
   | TextFieldComponentProps
   | NumberFieldComponentProps
@@ -566,6 +579,7 @@ type CrudFieldComponentProps =
   | CustomFieldComponentProps
   | UnitSelectFieldComponentProps
   | InvoiceSelectFieldComponentProps
+  | PhoneNumberFieldComponentProps
 
 export function CrudFormField(props: CrudFieldComponentProps) {
   const { name, label, control, required, type, serverError } = props
@@ -1007,7 +1021,7 @@ export function CrudFormField(props: CrudFieldComponentProps) {
             <FormItem>
               <FormLabel>{label}</FormLabel>
               <FormControl>
-                <CustomComponent 
+                <CustomComponent
                   value={field.value}
                   onChange={field.onChange}
                   error={fieldState.error?.message || serverError}
@@ -1023,6 +1037,17 @@ export function CrudFormField(props: CrudFieldComponentProps) {
           )}
         />
       )
+
+    case 'phone-number':
+      return (
+        <PhoneNumberInputCrudField
+          control={control}
+          name={name}
+          label={label}
+          placeholder={props.placeholder}
+          required={required}
+          serverError={serverError}
+        />)
 
     default:
       return null

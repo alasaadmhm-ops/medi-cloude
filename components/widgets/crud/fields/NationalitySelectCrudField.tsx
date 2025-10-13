@@ -276,14 +276,14 @@ export function NationalitySelectCrudField({
   label,
   placeholder = 'Select nationality',
   required
-, serverError}: NationalitySelectCrudFieldProps) {
+  , serverError }: NationalitySelectCrudFieldProps) {
   return (
     <FormField
       control={control}
       name={name}
       render={({ field }) => {
         const selectedCountry = countries.find(country => country.code === field.value)
-        
+
         return (
           <FormItem className="flex flex-col">
             <FormLabel className='gap-0'>
@@ -337,7 +337,7 @@ export function NationalitySelectCrudField({
               </PopoverContent>
             </Popover>
             <FormMessage />
-          <ServerErrorDisplay serverError={serverError} />
+            <ServerErrorDisplay serverError={serverError} />
           </FormItem>
         )
       }}

@@ -26,25 +26,25 @@ interface CreateAppointmentDialogProps {
 }
 
 const appointmentTypes = [
-    { value: 'consultation', label: 'Consultation' },
-    { value: 'follow_up', label: 'Follow Up' },
-    { value: 'emergency', label: 'Emergency' },
-    { value: 'routine_checkup', label: 'Routine Checkup' }
+    { value: 'consultation', labelKey: 'appointment_types.consultation' },
+    { value: 'follow_up', labelKey: 'appointment_types.follow_up' },
+    { value: 'emergency', labelKey: 'appointment_types.emergency' },
+    { value: 'routine_checkup', labelKey: 'appointment_types.routine_checkup' }
 ] as const
 
-// Yup validation schema
-const appointmentSchema = yup.object({
-    patient_id: yup.number().required('Patient is required').positive('Patient is required'),
-    doctor_id: yup.number().required('Doctor is required').positive('Doctor is required'),
+// Yup validation schema factory function
+const getAppointmentSchema = (t: (key: string) => string) => yup.object({
+    patient_id: yup.number().required(t('validation.patient_required')).positive(t('validation.patient_required')),
+    doctor_id: yup.number().required(t('validation.doctor_required')).positive(t('validation.doctor_required')),
     clinic_id: yup.number().transform((value, originalValue) => {
         return originalValue === '' || originalValue === null || originalValue === undefined ? undefined : value
-    }).positive('Please select a valid clinic').optional(),
-    appointment_date: yup.string().required('Appointment date is required'),
-    start_time: yup.string().required('Start time is required'),
-    end_time: yup.string().required('End time is required'),
+    }).positive(t('validation.valid_clinic')).optional(),
+    appointment_date: yup.string().required(t('validation.date_required')),
+    start_time: yup.string().required(t('validation.start_time_required')),
+    end_time: yup.string().required(t('validation.end_time_required')),
     appointment_type: yup.string()
         .oneOf(['consultation', 'follow_up', 'emergency', 'routine_checkup'] as const)
-        .required('Appointment type is required'),
+        .required(t('validation.type_required')),
     notes: yup.string().default(''),
 }).required()
 
@@ -61,6 +61,7 @@ type AppointmentFormData = {
 
 export default function CreateAppointmentDialog(props: CreateAppointmentDialogProps) {
     const t = useTranslations('appointmentSchedule');
+    const tCommon = useTranslations('common');
 
     const appointmentInfo = useMemo(() => {
         if (!props.state.open) return null;
@@ -82,7 +83,7 @@ export default function CreateAppointmentDialog(props: CreateAppointmentDialogPr
 
     // Initialize form
     const form = useForm<AppointmentFormData>({
-        resolver: yupResolver(appointmentSchema) as any,
+        resolver: yupResolver(getAppointmentSchema(t)) as any,
         defaultValues: {
             appointment_type: 'consultation',
             appointment_date: appointmentInfo?.formattedDate || '',
@@ -136,13 +137,13 @@ export default function CreateAppointmentDialog(props: CreateAppointmentDialogPr
             }
 
             const newAppointment = await appointmentsRepository.createAppointment(appointmentData)
-            toast.success('Appointment created successfully')
+            toast.success(t('created_successfully'))
             props.onCreatedAppointment(newAppointment)
             form.reset()
             props.onClose()
         } catch (error: any) {
             console.error('Failed to create appointment:', error)
-            toast.error(error?.message || 'Failed to create appointment')
+            toast.error(error?.message || t('failed_to_create'))
         }
     }, [props, form])
     const handleClose = useCallback(() => {
@@ -175,7 +176,7 @@ export default function CreateAppointmentDialog(props: CreateAppointmentDialogPr
                             name="clinic_id"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Clinic</FormLabel>
+                                    <FormLabel>{t('clinic')}</FormLabel>
                                     <FormControl>
                                         <ClinicSelect
                                             value={field.value?.toString() || ''}
@@ -201,7 +202,7 @@ export default function CreateAppointmentDialog(props: CreateAppointmentDialogPr
                                 name="appointment_date"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Date</FormLabel>
+                                        <FormLabel>{t('date')}</FormLabel>
                                         <FormControl>
                                             <Input
                                                 {...field}
@@ -219,7 +220,7 @@ export default function CreateAppointmentDialog(props: CreateAppointmentDialogPr
                                 name="start_time"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Start Time</FormLabel>
+                                        <FormLabel>{t('start_time')}</FormLabel>
                                         <FormControl>
                                             <Input
                                                 {...field}
@@ -236,7 +237,7 @@ export default function CreateAppointmentDialog(props: CreateAppointmentDialogPr
                                 name="end_time"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>End Time</FormLabel>
+                                        <FormLabel>{t('end_time')}</FormLabel>
                                         <FormControl>
                                             <Input
                                                 {...field}
@@ -256,7 +257,7 @@ export default function CreateAppointmentDialog(props: CreateAppointmentDialogPr
                             name="patient_id"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Patient *</FormLabel>
+                                    <FormLabel>{t('patient')} *</FormLabel>
                                     <FormControl>
                                         <PatientSelect
                                             value={field.value?.toString() || ''}
@@ -277,7 +278,7 @@ export default function CreateAppointmentDialog(props: CreateAppointmentDialogPr
                             name="doctor_id"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Doctor *</FormLabel>
+                                    <FormLabel>{t('doctor')} *</FormLabel>
                                     <FormControl>
                                         <DoctorSelect
                                             value={field.value?.toString() || ''}
@@ -301,7 +302,7 @@ export default function CreateAppointmentDialog(props: CreateAppointmentDialogPr
                             name="appointment_type"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Appointment Type *</FormLabel>
+                                    <FormLabel>{t('appointment_type')} *</FormLabel>
                                     <Select
                                         onValueChange={field.onChange}
                                         defaultValue={field.value}
@@ -309,13 +310,13 @@ export default function CreateAppointmentDialog(props: CreateAppointmentDialogPr
                                     >
                                         <FormControl>
                                             <SelectTrigger className='w-full'>
-                                                <SelectValue placeholder="Select appointment type" />
+                                                <SelectValue placeholder={t('select_appointment_type')} />
                                             </SelectTrigger>
                                         </FormControl>
                                         <SelectContent>
                                             {appointmentTypes.map((type) => (
                                                 <SelectItem key={type.value} value={type.value}>
-                                                    {type.label}
+                                                    {t(type.labelKey)}
                                                 </SelectItem>
                                             ))}
                                         </SelectContent>
@@ -331,12 +332,12 @@ export default function CreateAppointmentDialog(props: CreateAppointmentDialogPr
                             name="notes"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Notes</FormLabel>
+                                    <FormLabel>{t('notes')}</FormLabel>
                                     <FormControl>
                                         <Textarea
                                             {...field}
                                             rows={3}
-                                            placeholder="Add any additional notes..."
+                                            placeholder={t('notes_placeholder')}
                                         />
                                     </FormControl>
                                     <FormMessage />
@@ -346,7 +347,7 @@ export default function CreateAppointmentDialog(props: CreateAppointmentDialogPr
 
                         <DialogFooter className='mt-8'>
                             <Button type="button" variant="outline" onClick={handleClose} disabled={form.formState.isSubmitting}>
-                                Cancel
+                                {tCommon('cancel')}
                             </Button>
                             <Button type="submit" disabled={form.formState.isSubmitting}>
                                 {form.formState.isSubmitting ? (
@@ -355,7 +356,7 @@ export default function CreateAppointmentDialog(props: CreateAppointmentDialogPr
                                             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                                             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
                                         </svg>
-                                        Creating...
+                                        {t('creating')}
                                     </span>
                                 ) : (
                                     t('add')

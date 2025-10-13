@@ -28,25 +28,25 @@ interface UpdateAppointmentDialogProps {
 }
 
 const appointmentTypes = [
-    { value: 'consultation', label: 'Consultation' },
-    { value: 'follow_up', label: 'Follow Up' },
-    { value: 'emergency', label: 'Emergency' },
-    { value: 'routine_checkup', label: 'Routine Checkup' }
+    { value: 'consultation', labelKey: 'appointment_types.consultation' },
+    { value: 'follow_up', labelKey: 'appointment_types.follow_up' },
+    { value: 'emergency', labelKey: 'appointment_types.emergency' },
+    { value: 'routine_checkup', labelKey: 'appointment_types.routine_checkup' }
 ] as const
 
-// Yup validation schema (same as CreateAppointmentDialog)
-const appointmentSchema = yup.object({
-    patient_id: yup.number().required('Patient is required').positive('Patient is required'),
-    doctor_id: yup.number().required('Doctor is required').positive('Doctor is required'),
+// Yup validation schema factory function
+const getAppointmentSchema = (t: (key: string) => string) => yup.object({
+    patient_id: yup.number().required(t('validation.patient_required')).positive(t('validation.patient_required')),
+    doctor_id: yup.number().required(t('validation.doctor_required')).positive(t('validation.doctor_required')),
     clinic_id: yup.number().transform((value, originalValue) => {
         return originalValue === '' || originalValue === null || originalValue === undefined ? undefined : value
-    }).positive('Please select a valid clinic').optional(),
-    appointment_date: yup.string().required('Appointment date is required'),
-    start_time: yup.string().required('Start time is required'),
-    end_time: yup.string().required('End time is required'),
+    }).positive(t('validation.valid_clinic')).optional(),
+    appointment_date: yup.string().required(t('validation.date_required')),
+    start_time: yup.string().required(t('validation.start_time_required')),
+    end_time: yup.string().required(t('validation.end_time_required')),
     appointment_type: yup.string()
         .oneOf(['consultation', 'follow_up', 'emergency', 'routine_checkup'] as const)
-        .required('Appointment type is required'),
+        .required(t('validation.type_required')),
     notes: yup.string().default(''),
 }).required()
 
@@ -71,11 +71,12 @@ export default function UpdateAppointmentDialog({
     isDeleting
 }: UpdateAppointmentDialogProps) {
     const t = useTranslations('appointmentSchedule')
+    const tCommon = useTranslations('common')
     const [showDeleteDialog, setShowDeleteDialog] = useState(false)
 
     // Initialize form with React Hook Form
     const form = useForm<AppointmentFormData>({
-        resolver: yupResolver(appointmentSchema) as any,
+        resolver: yupResolver(getAppointmentSchema(t)) as any,
         defaultValues: {
             appointment_type: 'consultation',
             appointment_date: '',
@@ -146,9 +147,9 @@ export default function UpdateAppointmentDialog({
             <Dialog open={open} onOpenChange={(open) => !open && handleClose()}>
                 <DialogContent className='sm:max-w-3xl max-h-[90vh] overflow-y-auto'>
                     <DialogHeader>
-                        <DialogTitle>Update Appointment</DialogTitle>
+                        <DialogTitle>{t('update_appointment')}</DialogTitle>
                         <DialogDescription>
-                            Modify the appointment details below
+                            {t('modify_details')}
                         </DialogDescription>
                     </DialogHeader>
 
@@ -161,7 +162,7 @@ export default function UpdateAppointmentDialog({
                                 name="clinic_id"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Clinic</FormLabel>
+                                        <FormLabel>{t('clinic')}</FormLabel>
                                         <FormControl>
                                             <ClinicSelect
                                                 value={field.value?.toString() || ''}
@@ -184,7 +185,7 @@ export default function UpdateAppointmentDialog({
                                     name="appointment_date"
                                     render={({ field }) => (
                                         <FormItem>
-                                            <FormLabel>Date *</FormLabel>
+                                            <FormLabel>{t('date')} *</FormLabel>
                                             <FormControl>
                                                 <Input
                                                     {...field}
@@ -201,7 +202,7 @@ export default function UpdateAppointmentDialog({
                                     name="start_time"
                                     render={({ field }) => (
                                         <FormItem>
-                                            <FormLabel>Start Time *</FormLabel>
+                                            <FormLabel>{t('start_time')} *</FormLabel>
                                             <FormControl>
                                                 <Input
                                                     {...field}
@@ -218,7 +219,7 @@ export default function UpdateAppointmentDialog({
                                     name="end_time"
                                     render={({ field }) => (
                                         <FormItem>
-                                            <FormLabel>End Time *</FormLabel>
+                                            <FormLabel>{t('end_time')} *</FormLabel>
                                             <FormControl>
                                                 <Input
                                                     {...field}
@@ -238,7 +239,7 @@ export default function UpdateAppointmentDialog({
                                 name="patient_id"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Patient *</FormLabel>
+                                        <FormLabel>{t('patient')} *</FormLabel>
                                         <FormControl>
                                             <PatientSelect
                                                 value={field.value?.toString() || ''}
@@ -259,7 +260,7 @@ export default function UpdateAppointmentDialog({
                                 name="doctor_id"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Doctor *</FormLabel>
+                                        <FormLabel>{t('doctor')} *</FormLabel>
                                         <FormControl>
                                             <DoctorSelect
                                                 value={field.value?.toString() || ''}
@@ -280,7 +281,7 @@ export default function UpdateAppointmentDialog({
                                 name="appointment_type"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Appointment Type *</FormLabel>
+                                        <FormLabel>{t('appointment_type')} *</FormLabel>
                                         <Select
                                             onValueChange={field.onChange}
                                             defaultValue={field.value}
@@ -289,13 +290,13 @@ export default function UpdateAppointmentDialog({
                                         >
                                             <FormControl>
                                                 <SelectTrigger className='w-full'>
-                                                    <SelectValue placeholder="Select appointment type" />
+                                                    <SelectValue placeholder={t('select_appointment_type')} />
                                                 </SelectTrigger>
                                             </FormControl>
                                             <SelectContent>
                                                 {appointmentTypes.map((type) => (
                                                     <SelectItem key={type.value} value={type.value}>
-                                                        {type.label}
+                                                        {t(type.labelKey)}
                                                     </SelectItem>
                                                 ))}
                                             </SelectContent>
@@ -311,12 +312,12 @@ export default function UpdateAppointmentDialog({
                                 name="notes"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Notes</FormLabel>
+                                        <FormLabel>{t('notes')}</FormLabel>
                                         <FormControl>
                                             <Textarea
                                                 {...field}
                                                 rows={3}
-                                                placeholder="Add any additional notes..."
+                                                placeholder={t('notes_placeholder')}
                                                 disabled={isUpdating || isDeleting}
                                             />
                                         </FormControl>
@@ -332,25 +333,25 @@ export default function UpdateAppointmentDialog({
                                     onClick={handleClose}
                                     disabled={isUpdating || isDeleting}
                                 >
-                                    Cancel
+                                    {tCommon('cancel')}
                                 </Button>
                                 <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
                                     <AlertDialogTrigger asChild>
                                         <Button type="button" variant="destructive" disabled={isDeleting || isUpdating}>
-                                            {isDeleting ? 'Deleting...' : 'Delete Appointment'}
+                                            {isDeleting ? t('deleting') : t('delete_appointment')}
                                         </Button>
                                     </AlertDialogTrigger>
                                     <AlertDialogContent>
                                         <AlertDialogHeader>
-                                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                            <AlertDialogTitle>{t('delete_confirmation')}</AlertDialogTitle>
                                             <AlertDialogDescription>
-                                                This action cannot be undone. This will permanently delete the appointment.
+                                                {t('delete_description')}
                                             </AlertDialogDescription>
                                         </AlertDialogHeader>
                                         <AlertDialogFooter>
-                                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                            <AlertDialogCancel>{tCommon('cancel')}</AlertDialogCancel>
                                             <AlertDialogAction onClick={handleDelete}>
-                                                Delete
+                                                {tCommon('delete')}
                                             </AlertDialogAction>
                                         </AlertDialogFooter>
                                     </AlertDialogContent>
@@ -363,10 +364,10 @@ export default function UpdateAppointmentDialog({
                                                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                                                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
                                             </svg>
-                                            Updating...
+                                            {t('updating')}
                                         </span>
                                     ) : (
-                                        'Update Appointment'
+                                        t('update_appointment')
                                     )}
                                 </Button>
                             </DialogFooter>

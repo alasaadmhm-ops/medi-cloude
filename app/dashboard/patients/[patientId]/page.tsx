@@ -26,6 +26,7 @@ export default function PatientDetailsPage() {
   const router = useRouter()
   const patientId = parseInt(params.patientId as string)
   const t = useTranslations('pages')
+  const tPatient = useTranslations('patients')
 
   const [patient, setPatient] = useState<Patient | null>(null)
   const [appointments, setAppointments] = useState<any[]>([])
@@ -60,7 +61,7 @@ export default function PatientDetailsPage() {
       setAppointmentsSummary(patientDetails.appointments.summary)
       setInvoicesSummary(patientDetails.invoices.summary)
     } catch (error: any) {
-      toast.error('Failed to load patient details')
+      toast.error(tPatient('failed_to_load_patient_details'))
       console.error('Error loading patient:', error)
     } finally {
       setLoading(false)
@@ -101,11 +102,11 @@ export default function PatientDetailsPage() {
     return (
       <div className="container mx-auto py-6">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">Patient Not Found</h1>
-          <p className="text-gray-600 mb-6">The patient you're looking for doesn't exist.</p>
+          <h1 className="text-2xl font-bold text-gray-900 mb-4">{tPatient('patient_not_found')}</h1>
+          <p className="text-gray-600 mb-6">{tPatient('patient_not_found_description')}</p>
           <Button onClick={() => router.push('/dashboard/patients')}>
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back to Patients
+            <ArrowLeft className="h-4 w-4 me-2" />
+            {tPatient('back_to_patients')}
           </Button>
         </div>
       </div>
@@ -119,7 +120,7 @@ export default function PatientDetailsPage() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">{patient.first_name} {patient.last_name}</h1>
           <p className="text-muted-foreground">
-            File Number: {patient.file_number}
+            {tPatient('file_number')} {patient.file_number}
           </p>
         </div>
         <div className="flex gap-2">
@@ -129,7 +130,7 @@ export default function PatientDetailsPage() {
             className="flex items-center gap-2"
           >
             <ArrowLeft className="h-4 w-4" />
-            Back to Patients
+            {tPatient('back_to_patients')}
           </Button>
         </div>
       </div>
@@ -138,46 +139,46 @@ export default function PatientDetailsPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center">
-            <User className="h-5 w-5 mr-2" />
-            Patient Information
+            <User className="h-5 w-5 me-2" />
+            {tPatient('patient_information')}
           </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <div>
-              <p className="text-sm font-medium text-gray-600">Email</p>
-              <p className="text-lg">{patient.email || 'Not provided'}</p>
+              <p className="text-sm font-medium text-gray-600">{tPatient('email')}</p>
+              <p className="text-lg">{patient.email || tPatient('not_provided')}</p>
             </div>
             <div>
-              <p className="text-sm font-medium text-gray-600">Phone Number</p>
+              <p className="text-sm font-medium text-gray-600">{tPatient('phone_number')}</p>
               <p className="text-lg">{patient.phone_number}</p>
             </div>
             <div>
-              <p className="text-sm font-medium text-gray-600">Gender</p>
-              <p className="text-lg">{patient.gender === true ? 'Male' : patient.gender === false ? 'Female' : 'Not specified'}</p>
+              <p className="text-sm font-medium text-gray-600">{tPatient('gender')}</p>
+              <p className="text-lg">{patient.gender === true ? tPatient('male') : patient.gender === false ? tPatient('female') : tPatient('not_specified')}</p>
             </div>
             <div>
-              <p className="text-sm font-medium text-gray-600">Birth Date</p>
-              <p className="text-lg">{patient.birthdate ? moment(patient.birthdate).format('MMM DD, YYYY') : 'Not provided'}</p>
+              <p className="text-sm font-medium text-gray-600">{tPatient('birth_date')}</p>
+              <p className="text-lg">{patient.birthdate ? moment(patient.birthdate).format('MMM DD, YYYY') : tPatient('not_provided')}</p>
             </div>
             <div>
-              <p className="text-sm font-medium text-gray-600">Nationality</p>
-              <p className="text-lg">{patient.nationality || 'Not provided'}</p>
+              <p className="text-sm font-medium text-gray-600">{tPatient('nationality')}</p>
+              <p className="text-lg">{patient.nationality || tPatient('not_provided')}</p>
             </div>
             <div>
-              <p className="text-sm font-medium text-gray-600">Citizen Number</p>
-              <p className="text-lg">{patient.citizen_number || 'Not provided'}</p>
+              <p className="text-sm font-medium text-gray-600">{tPatient('citizen_number')}</p>
+              <p className="text-lg">{patient.citizen_number || tPatient('not_provided')}</p>
             </div>
           </div>
           {patient.address && (
             <div className="mt-4">
-              <p className="text-sm font-medium text-gray-600">Address</p>
+              <p className="text-sm font-medium text-gray-600">{tPatient('address')}</p>
               <p className="text-lg">{patient.address}</p>
             </div>
           )}
           {patient.notes && (
             <div className="mt-4">
-              <p className="text-sm font-medium text-gray-600">Notes</p>
+              <p className="text-sm font-medium text-gray-600">{tPatient('notes')}</p>
               <p className="text-lg whitespace-pre-wrap">{patient.notes}</p>
             </div>
           )}
@@ -188,19 +189,19 @@ export default function PatientDetailsPage() {
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList>
           <TabsTrigger value="appointments">
-            <Calendar className="h-4 w-4 mr-2" />
-            Appointments ({appointmentsSummary.total})
+            <Calendar className="h-4 w-4 me-2" />
+            {tPatient('appointments')} ({appointmentsSummary.total})
           </TabsTrigger>
           <TabsTrigger value="invoices">
-            Invoices ({invoicesSummary.total})
+            {tPatient('invoices')} ({invoicesSummary.total})
           </TabsTrigger>
           <TabsTrigger value="medical-records">
-            <Activity className="h-4 w-4 mr-2" />
-            Medical Records
+            <Activity className="h-4 w-4 me-2" />
+            {tPatient('medical_records')}
           </TabsTrigger>
           <TabsTrigger value="insurance-records">
-            <Shield className="h-4 w-4 mr-2" />
-            Insurance Records
+            <Shield className="h-4 w-4 me-2" />
+            {tPatient('insurance_records')}
           </TabsTrigger>
         </TabsList>
 

@@ -6,6 +6,7 @@ import { type AuthStore, type AuthStoreApi, createAuthStore, defaultAuthState, i
 import { AuthState } from '@/types/auth'
 import { useRouter } from 'next/navigation'
 import { authEvents } from '@/lib/api'
+import { toast } from 'sonner'
 
 const AuthStoreContext = createContext<AuthStoreApi | undefined>(undefined)
 
@@ -25,6 +26,7 @@ export const AuthProvider = ({ children, initialState }: AuthProviderProps) => {
     const unsubscribe = authEvents.on('unauthorized', async () => {
       await storeRef.current?.getState().logout(false)
       router.push('/auth/login')
+      toast.error('Session expired. Please login again.')
       unsubscribe()
     })
 

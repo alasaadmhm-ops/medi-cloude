@@ -98,7 +98,7 @@ const AppointmentBlock = React.memo(function AppointmentBlock({
                     <LoaderIcon className="animate-spin" />
                 </div>
             ) : (
-                <div className="text-xs text-left truncate">
+                <div className="text-xs text-start truncate">
                     <div className="font-medium text-foreground leading-tight">
                         {appointment.title || 'Appointment'}
                     </div>

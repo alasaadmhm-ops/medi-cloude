@@ -164,7 +164,12 @@ function BirthdatePicker({ value, onChange, placeholder }: BirthdatePickerProps)
           mode="single"
           selected={value}
           onSelect={(date) => {
-            onChange(date)
+            if(date) onChange(new Date(Date.UTC(
+              date.getFullYear(),
+              date.getMonth(),
+              date.getDate(),
+              0, 0, 0, 0
+            )))
             setIsOpen(false)
           }}
           month={viewDate}
